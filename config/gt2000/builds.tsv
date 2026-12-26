@@ -1,0 +1,4 @@
+# The Emotion Engine executables this tree builds or inspects, with each executable's release label,
+# optional linker script, source directory, header root, explicit defines, format, and target SHA-256.
+program	executable	build	command file	objects in	headers in	define	logical program	sha256
+PAPX	PAPX_902.03	japan	-	src	include	-	gt2000	c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949

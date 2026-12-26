@@ -1,0 +1,33 @@
+# Flat binary address geometry and owned ELF32 link layout declarations (section sequence, load
+# origins, output folds, and explicit linker symbols).
+kind	owner	name	value
+owned-link	default	enabled	yes
+owned-link	default	segment_alignment	0x1000
+owned-link	default	archive_search	gnu_cyclic_group
+owned-link	default	commons_order	discovery
+owned-link	default	packing	packed_with_write_execute
+owned-link	default	strip_symbols	yes
+owned-link	default	packed_nobits_offset	vma_gap
+owned-link	default	shstrtab_order	[".symtab",".strtab",".shstrtab",".text",".reginfo",".data",".rodata",".rdata",".gcc_except_table",".lit4",".sdata",".sbss",".bss"]
+owned-link	default	reginfo_mode	{"after_load":".text","entry_size":1,"mask":"first_object","mode":"non_alloc","preserve_address":true}
+fold	default	fold-0	{"members":[{"group":".data","optional":false},{"group":".eh_frame","optional":true},{"group":".ctors","optional":true},{"group":".dtors","optional":true}],"trailing_zeros":0}
+sequence-start	default	start	0x00200000
+sequence-group	default	.text	align=0x80,gap=0x0,optional=no
+sequence-group	default	.data	align=0x80,gap=0x18,optional=yes
+sequence-group	default	.eh_frame	align=0x4,gap=0x0,optional=yes
+sequence-group	default	.ctors	align=0x4,gap=0x0,optional=yes
+sequence-group	default	.dtors	align=0x4,gap=0x0,optional=yes
+sequence-group	default	.rodata	align=0x80,gap=0x0,optional=yes
+sequence-group	default	.rdata	align=0x80,gap=0x0,optional=yes
+sequence-group	default	.gcc_except_table	align=0x80,gap=0x0,optional=yes
+sequence-group	default	.lit4	align=0x80,gap=0x0,optional=yes
+sequence-group	default	.sdata	align=0x80,gap=0x0,optional=yes
+sequence-group	default	.sbss	align=0x80,gap=0x0,optional=yes
+sequence-group	default	.bss	align=0x80,gap=0x0,optional=yes
+linker-symbol	default	_end	assign boundary .bss end
+linker-symbol	default	_fbss	assign boundary .sbss start
+linker-symbol	default	_gp	assign absolute 0x002ba3f0
+linker-symbol	default	_heap_size	provide absolute 0xffffffff
+linker-symbol	default	_stack	provide absolute 0x01f00000
+linker-symbol	default	_stack_size	provide absolute 0x00100000
+linker-symbol	default	end	assign boundary .bss end

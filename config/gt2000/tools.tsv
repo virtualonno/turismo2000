@@ -1,0 +1,11 @@
+# The pinned Emotion Engine tools and held tool servers this tree builds with, grouped by toolchain
+# slot with each binary's basename, version string, size in bytes, and SHA-256.
+toolchain	role	tool	version	size	sha256	used as
+default	cc	ee-gcc	ee-gcc 2.9-ee-990721	154179	b0ab3ba80dfb799248a4eaa0f582ed113e826978a63fddc7648fb678ac7f59fc	C compiler
+default	cxx	ee-gcc	ee-gcc 2.9-ee-990721 (C++)	154179	b0ab3ba80dfb799248a4eaa0f582ed113e826978a63fddc7648fb678ac7f59fc	C++ compiler
+default	as	ee-as	ee-as 2.9-ee-991111-01 (tc20)	1794879	cb909465e826106e8ad11f11bb201476a0b64a5012829cd2a440ca3eaf732a03	assembler
+default	owned-link	owned-ee-linker	-	-	-	in-process ELF32/raw linker
+default	server:compile	cc1	2.9-ee-990721-fdiv	-	-	held server (judge)
+default	server:compile-cxx	cc1plus	2.9-ee-990721-fdiv	-	-	held server (judge)
+default	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)
+default	server:preprocess	ee-cpp	2.9-ee-990721	-	-	held server (judge)
