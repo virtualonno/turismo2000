@@ -2,6 +2,8 @@
 
 A matching decompilation and disassembly of **Gran Turismo 2000** (*グランツーリスモ2000*, Polyphony Digital / Sony Computer Entertainment) for PlayStation 2. This is the Japanese PlayStation Festival 2000 Taikenban from February 2000. The source rebuilds the demo’s Emotion Engine executable, `PAPX_902.03`, in C++, C, and R5900/VU0 assembly.
 
+The full technical book and matching reference are published at [virtualonno.github.io/turismo2000](https://virtualonno.github.io/turismo2000/) ([read the book](https://virtualonno.github.io/turismo2000/book/program-map.html) · [single-page / print edition](https://virtualonno.github.io/turismo2000/book/complete.html)).
+
 ![Matching progress](https://github.com/virtualonno/turismo2000/blob/pages/assets/progress.png?raw=true)
 
 ![Naming progress](https://github.com/virtualonno/turismo2000/blob/pages/assets/naming.png?raw=true)
@@ -15,9 +17,9 @@ The 737,888-byte executable relinks **100% byte-exactly** from 379 source object
 
 Matching proves the output bytes, not the original source text or every name. The disc archive, movies, streamed audio and IOP modules remain on the original media. See [Build and verification](docs/building.md) for the required inputs and period tools.
 
-## Documentation
+## Technical Book & Documentation
 
-Read the [static reference](https://virtualonno.github.io/turismo2000/) or start with the [program map](docs/program-map.md). It follows the frame thread from boot through the menu and race loops, with links to the graphics, simulation, sound and movie subsystems.
+Read the full technical book online at [virtualonno.github.io/turismo2000](https://virtualonno.github.io/turismo2000/) ([start at the Program Map](https://virtualonno.github.io/turismo2000/book/program-map.html) or open the [single-page / print edition](https://virtualonno.github.io/turismo2000/book/complete.html)), or browse the 35 Markdown chapters directly in [`docs/`](docs/program-map.md). The book follows the frame thread from boot through the menu and race loops, with complete chapters covering the graphics, simulation, sound, and movie subsystems.
 
 - [Program map](docs/program-map.md)
 - [Build and verification](docs/building.md)
