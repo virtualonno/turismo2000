@@ -119,9 +119,7 @@ __int32_t __ieee754_rem_pio2f(float x, float *y)
 	    }
 	}
 	if(ix<=0x43490f80) { /* |x| ~<= 2^7*(pi/2), medium size */
-	    /* Newlib calls its own fabsf rather than the EE abs.s builtin. */
-	    extern float libm_fabsf(float) __asm__("fabsf");
-	    t  = libm_fabsf(x);
+	    t  = fabsf(x);
 	    n  = (__int32_t) (t*invpio2+half);
 	    fn = (float)n;
 	    r  = t-fn*pio2_1;

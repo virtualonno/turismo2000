@@ -2,7 +2,7 @@
 
 The original's code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no loop compiles alike. Each one below is in the source because the original's bytes need it; the first list says what each is and why, the second keeps the few whose cause is not established.
 
-60 constructs in 24 routines: 19 whose cause is established and 41 whose cause is not; 96 more in 10 routines written so in a published source.
+20 constructs in 11 routines: 19 whose cause is established and 1 whose cause is not; 96 more in 10 routines written so in a published source.
 
 ## What the original has, and why
 
@@ -39,34 +39,8 @@ An operation and its inverse that compute nothing, which the original's code sti
 
 ## Kept with the cause not established
 
-Inline assembly substituting for ordinary C operations rather than hardware-only instructions. (41)
+Inline assembly substituting for ordinary C operations rather than hardware-only instructions. (1)
 
-- `src/graphics/pgl/pgl_accum.c`, `pglAccumulate`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_accum.c`, `pglClear`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_accum.c`, `pglFogColor3f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (3 places)
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_accum.c`, `pglScaleAccum`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_alpha.c`, `pglAlphaFunc`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_alpha.c`, `pglBlendFunc`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_color.c`, `pglColor3f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v));` (8 places)
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_color.c`, `pglColor4f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v));` (8 places)
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_color_pack.c`, `pglPackColor`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (4 places)
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_depth_buffer.c`, `pglDepthBuffer`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_lighting.c`, `pglLightVertices`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (6 places)
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_primitives.c`, `pglTexRectf`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (4 places)
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/graphics/pgl/pgl_viewport.c`, `pglOffsetY`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
-  Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
 - `src/system/print_format.cpp`, `formatToTarget`: `__asm__ ("li %2, 0x380\n\t"`
 
 ## Written so in a published source

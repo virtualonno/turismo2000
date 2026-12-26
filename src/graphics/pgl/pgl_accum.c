@@ -9,15 +9,8 @@ void pglClear(unsigned int mask)
         return;
     pgluFlushRegisters();
     if (mask & (PGL_COLOR_BUFFER | PGL_DEPTH_BUFFER)) {
-        float converted;
-        int depthInt;
-        unsigned int depth;
+        unsigned int depth = eeFloatToInt(ctx->clearDepth * ctx->depthScale);
         unsigned long test;
-
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(depthInt)
-                          : "f"(ctx->clearDepth * ctx->depthScale));
-        depth = depthInt;
 
         if (!(mask & PGL_COLOR_BUFFER))
             test = PGL_TEST_DEPTH_ONLY;
@@ -83,8 +76,7 @@ void pglScaleAccum(struct PglContext *ctx, int alpha, float value)
     unsigned long xy0, xy1;
     int count;
 
-    __asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));
-    fixed = eeFloatToIntBits(scaled);
+    fixed = eeFloatToInt(scaled);
 
     if (!ctx->path) {
         ctx->dirty |= PGL_DIRTY_DTHE | ((PGL_DIRTY_ALPHA | PGL_DIRTY_TEST) & PGL_DIRTY_CONTEXT_1);
@@ -130,8 +122,7 @@ void pglAccumulate(struct PglContext *ctx, struct PglFrame *dst, struct PglFrame
     int count;
     unsigned int x, y0, y1;
 
-    __asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));
-    fixed = eeFloatToIntBits(scaled);
+    fixed = eeFloatToInt(scaled);
 
     if (!ctx->path) {
         /* TEST, ALPHA, TEX0, TEX1 and CLAMP have separate GS register
@@ -265,27 +256,9 @@ unsigned int pglFogColor3f(float r, float g, float b)
     r = clampFloat(r, 1.0f, 0.0f);
     g = clampFloat(g, 1.0f, 0.0f);
     b = clampFloat(b, 1.0f, 0.0f);
-    ctx->fogcol.r = ({
-        float value = r * 255.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
-    ctx->fogcol.g = ({
-        float value = g * 255.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
-    ctx->fogcol.b = ({
-        float value = b * 255.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
+    ctx->fogcol.r = eeFloatToInt(r * 255.0f);
+    ctx->fogcol.g = eeFloatToInt(g * 255.0f);
+    ctx->fogcol.b = eeFloatToInt(b * 255.0f);
     ctx->dirty |= PGL_DIRTY_FOGCOL;
     return previous;
 }

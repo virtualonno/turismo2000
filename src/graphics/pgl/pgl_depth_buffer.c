@@ -3,7 +3,6 @@
 void pglDepthBuffer(unsigned int base, unsigned int format)
 {
     struct PglContext *ctx = &gPglContext;
-    float converted;
     int depth;
 
     switch (format) {
@@ -20,8 +19,7 @@ void pglDepthBuffer(unsigned int base, unsigned int format)
     default:
         printf("%s: Invalid enumerate.\n", "pglDepthBuffer");
     }
-    __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                      : "=f"(converted), "=r"(depth) : "f"(ctx->depthScale));
+    depth = eeFloatToInt(ctx->depthScale);
     ctx->vertexDepth = (unsigned int)depth | 0xff000000;
     ctx->zbuf.zbp = base >> 11;
     ctx->zbuf.psm = format;

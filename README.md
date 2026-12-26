@@ -16,14 +16,14 @@ The full technical book and matching reference are published at [virtualonno.git
 | Retained game `.S` units | `3/259`: `src/app/crt0.S`, `src/sound/sound_voice.S`, `src/graphics/pgl/pglu_vu0.S` |
 | Standard-library/runtime `.s` units | `11/259`: 8 `libc`, 2 `libkernl`, 1 `libmpeg` unit |
 | Data-only assembly | `1/259`: `src/graphics/pgl/vu0_microcode.s`; synthetic `src/data/` files: `0` |
-| Hardware intrinsic boundary | `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`; 14 owner-reviewed `cvt.w.s`/`%F` routines documented in [Assembly](docs/assembly.md) plus 2 file-scope `.eh_frame` linker aliases |
+| Hardware intrinsic boundary | `include/system/ee_vu0.h`, `include/system/ee_fpu.h` (including `cvt.w.s` helpers), `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`; `1` owner-reviewed `%F` inline-assembly block in `src/system/print_format.cpp` documented in [Assembly](docs/assembly.md) (`0` unwrapped hardware or linker-alias `__asm__` lines in C/C++ units) |
 
 The 737,888-byte executable relinks **100% byte-exactly** from 259 source objects (0 archive members, 0 differing bytes, all 2,269 routines, 103,583 instructions, and 826 initialized data items matching). A 256-byte relocation shift check passes with all relocations resolved. The rebuilt and retail executables also agree across all 180 steps of the `boot_title_japan` boot/title check; a complete race remains unverified.
 
 - Disc serial: `PAPX-90203`
 - Executable SHA-256: `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`
 
-The game source is organized by domain under `src/app/`, `src/menu/`, `src/race/`, `src/hud/`, `src/physics/`, `src/ai/`, `src/camera/`, `src/sound/`, `src/movie/`, `src/graphics/`, and `src/system/`, with reconstructed Sony SDK 1.4.4 C modules under `src/sdk/` and upstream GNU/Sony runtime code under `src/lib/`. Target-specific hardware intrinsics stay in `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`, while the 14 owner-reviewed `cvt.w.s` and `%F` inline-assembly exceptions are inventoried with binary witnesses in [Assembly](docs/assembly.md).
+The game source is organized by domain under `src/app/`, `src/menu/`, `src/race/`, `src/hud/`, `src/physics/`, `src/ai/`, `src/camera/`, `src/sound/`, `src/movie/`, `src/graphics/`, and `src/system/`, with reconstructed Sony SDK 1.4.4 C modules under `src/sdk/` and upstream GNU/Sony runtime code under `src/lib/`. Target-specific hardware intrinsics (including the 41 `cvt.w.s` float-to-integer conversions) stay in `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`, leaving `src/system/print_format.cpp`'s single owner-reviewed `%F` widening block as the only `__asm__` statement in C/C++ source (documented with binary witnesses in [Assembly](docs/assembly.md)).
 
 Matching proves the output bytes, not the original source text or every name. The disc archive, movies, streamed audio, and IOP modules remain on the original media. See [Build and verification](docs/building.md) for the required inputs and period tools, and [Assembly](docs/assembly.md) for the provenance class and binary witness of every assembly unit.
 

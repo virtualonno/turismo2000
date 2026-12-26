@@ -10,34 +10,10 @@ unsigned int pglPackColor(float r, float g, float b, float a)
     g = clampFloat(g, 1.0f, 0.0f);
     b = clampFloat(b, 1.0f, 0.0f);
     a = clampFloat(a, 1.0f, 0.0f);
-    red = ({
-        float value = r * 255.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
-    green = ({
-        float value = g * 255.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
-    blue = ({
-        float value = b * 255.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
-    alpha = ({
-        float value = a * 255.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
+    red = eeFloatToInt(r * 255.0f);
+    green = eeFloatToInt(g * 255.0f);
+    blue = eeFloatToInt(b * 255.0f);
+    alpha = eeFloatToInt(a * 255.0f);
     return (alpha << 24) | (blue << 16) | (green << 8) | red;
 }
 

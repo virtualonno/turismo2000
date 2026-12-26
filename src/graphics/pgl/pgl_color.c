@@ -14,18 +14,18 @@ void pglColor3f(float red, float green, float blue)
 
     ctx->color = ({
         float scale = 255.0f;
-        unsigned int r = ({ float v = red * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int g = ({ float v = green * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int b = ({ float v = blue * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int a = ({ float v = alpha * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
+        unsigned int r = eeFloatToInt(red * scale + 0.5f);
+        unsigned int g = eeFloatToInt(green * scale + 0.5f);
+        unsigned int b = eeFloatToInt(blue * scale + 0.5f);
+        unsigned int a = eeFloatToInt(alpha * scale + 0.5f);
         (a << 24) | (b << 16) | (g << 8) | r;
     });
     ctx->texturedColor = ({
         float scale = 128.0f;
-        unsigned int r = ({ float v = red * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int g = ({ float v = green * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int b = ({ float v = blue * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int a = ({ float v = alpha * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
+        unsigned int r = eeFloatToInt(red * scale + 0.5f);
+        unsigned int g = eeFloatToInt(green * scale + 0.5f);
+        unsigned int b = eeFloatToInt(blue * scale + 0.5f);
+        unsigned int a = eeFloatToInt(alpha * scale + 0.5f);
         (a << 24) | (b << 16) | (g << 8) | r;
     });
     if (ctx->colorMaterial)
@@ -43,18 +43,18 @@ void pglColor4f(float red, float green, float blue, float alpha)
 
     ctx->color = ({
         float scale = 255.0f;
-        unsigned int r = ({ float v = red * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int g = ({ float v = green * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int b = ({ float v = blue * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int a = ({ float v = alpha * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
+        unsigned int r = eeFloatToInt(red * scale + 0.5f);
+        unsigned int g = eeFloatToInt(green * scale + 0.5f);
+        unsigned int b = eeFloatToInt(blue * scale + 0.5f);
+        unsigned int a = eeFloatToInt(alpha * scale + 0.5f);
         (a << 24) | (b << 16) | (g << 8) | r;
     });
     ctx->texturedColor = ({
         float scale = 128.0f;
-        unsigned int r = ({ float v = red * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int g = ({ float v = green * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int b = ({ float v = blue * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
-        unsigned int a = ({ float v = alpha * scale + 0.5f, c; int i; __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v)); i; });
+        unsigned int r = eeFloatToInt(red * scale + 0.5f);
+        unsigned int g = eeFloatToInt(green * scale + 0.5f);
+        unsigned int b = eeFloatToInt(blue * scale + 0.5f);
+        unsigned int a = eeFloatToInt(alpha * scale + 0.5f);
         (a << 24) | (b << 16) | (g << 8) | r;
     });
     if (ctx->colorMaterial)

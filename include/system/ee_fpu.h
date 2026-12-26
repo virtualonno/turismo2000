@@ -47,6 +47,24 @@ static __inline__ float inverseSquareRoot(float value)
     return result;
 }
 
+/* Converts a single-precision float to a 32-bit integer word in place in COP1. */
+static __inline__ float eeConvertFloatToWord(float value)
+{
+    __asm__ volatile ("cvt.w.s %0, %0" : "+f"(value));
+    return value;
+}
+
+/* Converts a single-precision float to a 32-bit integer in COP1 and moves it
+   into a general-purpose register. */
+static __inline__ int eeFloatToInt(float value)
+{
+    float converted;
+    int result;
+    __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
+                      : "=f"(converted), "=r"(result) : "f"(value));
+    return result;
+}
+
 /* Reads the 32-bit FPU register word directly into a general-purpose register. */
 static __inline__ int eeFloatToIntBits(float value)
 {

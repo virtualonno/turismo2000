@@ -9,8 +9,7 @@ void pglAlphaFunc(unsigned int func, float ref)
         PGL_ERROR("pglAlphaFunc", "Invalid enumerate");
     ctx->test.atst = func;
     scaled = clampFloat(ref * 128.0f, 255.0f, 0.0f);
-    __asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));
-    ctx->test.aref = eeFloatToIntBits(scaled);
+    ctx->test.aref = eeFloatToInt(scaled);
     ctx->dirty |= PGL_DIRTY_TEST;
 }
 
@@ -21,8 +20,7 @@ void pglBlendFunc(unsigned int mode, float ref)
 
     ctx->alpha.mode = mode;
     scaled = clampFloat(ref * 128.0f, 255.0f, 0.0f);
-    __asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));
-    ctx->alpha.fix = eeFloatToIntBits(scaled);
+    ctx->alpha.fix = eeFloatToIntBits(eeConvertFloatToWord(scaled));
     ctx->dirty |= PGL_DIRTY_ALPHA;
 }
 

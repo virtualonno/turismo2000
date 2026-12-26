@@ -197,10 +197,6 @@ unsigned int isceSifSendCmd(unsigned int command, void *packet, int packetSize,
                           (unsigned char *)src, (unsigned char *)dest, size);
 }
 
-/* The SDK declares isceSifSetDChain without a result. Here it was called as a function that
-   returns one, which decides the registers of the dispatcher. */
-extern int rearmSifDmaChain(void) __asm__("isceSifSetDChain");
-
 int dispatchSifCommand(int channel)
 {
     u_long128 packet[7];
@@ -222,7 +218,7 @@ int dispatchSifCommand(int channel)
     for (i = 0; i < n; ++i)
         packet[i] = *src++;
 
-    rearmSifDmaChain();
+    ((int (*)(void))isceSifSetDChain)();
     header = (sceSifCmdHdr *)packet;
     if (header->fcode & SIF_CMDI_SYSTEM) {
         n = header->fcode & ~SIF_CMDI_SYSTEM;

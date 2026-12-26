@@ -35,17 +35,18 @@ coprocessor microcode payload, not an EE code unit and not a synthetic `src/data
 
 ## Hardware intrinsic boundary
 
-VU0 macro-mode operations, hardware FPU instructions (`max.s`, `min.s`, `sqrt.s`, `rsqrt.s`, `mfc1`, `mtc1`),
-CPU-control instructions, 128-bit MMI operations, and cache/synchronization instructions are confined to four narrow
-headers: `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`
-(leaving zero raw inline `__asm__` in `include/graphics/pgl_context.h`). Outside those four headers, the only remaining
-inline assembly in non-library C/C++ source consists of the 15 evidenced `cvt.w.s` and `%F` routines inventoried below,
-two file-scope `.eh_frame` linker aliases (`src/system/allocator_frames.cpp` and `src/system/pad_stick_response.cpp`),
-and one SDK return-type declaration alias (`src/sdk/libkernl/sif_dispatch.c`):
+VU0 macro-mode operations, hardware FPU instructions (`max.s`, `min.s`, `sqrt.s`, `rsqrt.s`, `cvt.w.s`, `mfc1`,
+`mtc1`), CPU-control instructions, 128-bit MMI operations, and cache/synchronization instructions are confined to four
+narrow headers: `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and
+`include/system/ee_mmi.h` (leaving zero raw inline `__asm__` in `include/graphics/pgl_context.h`). Across all 244
+compiled C/C++ translation units (`src/**/*.c`, `src/**/*.cc`, `src/**/*.cpp`), zero files carry unwrapped hardware
+inline assembly, file-scope `.eh_frame` aliases, or library/SDK symbol-alias `__asm__` directives; the sole remaining
+`__asm__` statement in C/C++ source is the owner-reviewed `%F` float-to-double widening block in `formatToTarget()`
+(`src/system/print_format.cpp`) documented below:
 
 | Instructions | Defining headers and primary callers |
 | --- | --- |
-| `max.s`, `min.s`, `sqrt.s`, `rsqrt.s` | `include/system/ee_fpu.h` (including `fourthRoot()` in `src/menu/menu_drawables.cpp`). |
+| `max.s`, `min.s`, `sqrt.s`, `rsqrt.s`, `cvt.w.s` | `include/system/ee_fpu.h` (including `fourthRoot()` in `src/menu/menu_drawables.cpp` and `eeFloatToInt()` / `eeConvertFloatToWord()` across the 14 PGL and festival routines that emit all 41 `cvt.w.s` conversions in `PAPX_902.03`; `ee-gcc 2.9-ee-990721` disables `fix_truncsfsi2` and lowers plain `(int)x` casts to `fptosi`). |
 | VU0 macro-mode (`lqc2`, `qmtc2`, `vmadd`, `vclipw`, `vmove`, `vlqi`, etc.) and 128-bit MMI (`pextlw`, `pcpyld`, `ppacb`, etc.) | `include/system/ee_vu0.h` and `include/system/ee_mmi.h`; called by `include/graphics/pgl_context.h`, `src/graphics/pgl/pgl_*.c`, `src/graphics/pgl/pglu_*.c`, `src/graphics/mesh_submit.cpp`, and `src/movie/videodec.c`. |
 | `mfc1`, `mtc1` | `include/system/ee_fpu.h` and `include/system/ee_mmi.h` for bitwise float/integer transfers (e.g., `src/race/race_step.cpp`). |
 | `di`, `ei`, `mfc0` | Sony SDK `DI`/`EI` macros and `include/system/ee_cpu.h` (`src/system/allocator.cpp`, `src/graphics/pgl/pgl_path.c`). |
@@ -55,17 +56,8 @@ and one SDK return-type declaration alias (`src/sdk/libkernl/sif_dispatch.c`):
 
 ## Inline assembly where C has a syntax
 
-Fifteen routines retain evidenced inline assembly where standard C has an expression syntax (each backed by an
-owner-reviewed binary witness):
-
-### Float to integer: `cvt.w.s` (14 routines, 41 instructions)
-
-Fourteen routines convert single-precision floats directly with `cvt.w.s` and `mfc1`: `pglAlphaFunc()`,
-`pglBlendFunc()`, `pglOffsetY()`, `pglDepthBuffer()`, `pglClear()`, `pglScaleAccum()`, `pglAccumulate()`,
-`pglFogColor3f()`, `pglColor3f()`, `pglColor4f()`, `pglPackColor()`, `pglLightVertices()`, `pglTexRectf()`, and
-`RacePS2Festival::draw()`. Every `cvt.w.s` instruction in `PAPX_902.03` (41 in total) resides in these 14 routines.
-`ee-gcc 2.9-ee-990721` disables its R5900 `fix_truncsfsi2` pattern and emits calls to `fptosi` for plain `(int)x`
-casts, so no plain C cast can emit `cvt.w.s`.
+One routine retains evidenced inline assembly directly in C/C++ source where standard C has an expression syntax
+(backed by an owner-reviewed binary witness):
 
 ### Float to double: `%F` in `formatToTarget()`
 

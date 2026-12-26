@@ -247,13 +247,7 @@ void RacePS2Festival::draw(BackgroundSurface *surface)
     pgluRotateX(16.0f);
     pgluTransformVector(vector, vector);
     pglPopMatrix();
-    {
-        float converted;
-        int alpha;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(alpha) : "f"(255.0f));
-        flare->color = (alpha << 24) | 0x2074cc;
-    }
+    flare->color = (eeFloatToInt(255.0f) << 24) | 0x2074cc;
     pgluProjectFlare(flare, vector[0], vector[1], vector[2]);
     sky.bind();
     drawCourseSky(scene);

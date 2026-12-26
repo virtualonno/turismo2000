@@ -250,14 +250,7 @@ void pglLightVertices(struct PglContext *ctx, unsigned int *out, float *vertex, 
                     if (dot <= 0.0f || dot < light->cosCutoff)
                         spot = 0.0f;
                     else if (light->spotTable) {
-                        int index = ({
-                            float value = clampFloat(dot, 1.0f, 0.0f) * light->spotScale;
-                            float converted;
-                            int result;
-                            __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                                              : "=f"(converted), "=r"(result) : "f"(value));
-                            result;
-                        });
+                        int index = eeFloatToInt(clampFloat(dot, 1.0f, 0.0f) * light->spotScale);
                         spot = light->spotTable[index];
                     } else
                         spot = pglPowEncoded(light->encodedExponent, dot);
@@ -307,13 +300,7 @@ void pglLightVertices(struct PglContext *ctx, unsigned int *out, float *vertex, 
                 dot *= inverseSquareRoot(hx*hx + hy*hy + hz*hz);
                 dot = minFloat(dot, 1.0f);
                 if (m->highlightTable) {
-                    int index = ({
-                        float value = dot * m->highlightScale + 0.5f, converted;
-                        int result;
-                        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                                          : "=f"(converted), "=r"(result) : "f"(value));
-                        result;
-                    });
+                    int index = eeFloatToInt(dot * m->highlightScale + 0.5f);
                     dot = m->highlightTable[index];
                 } else
                     dot = pglPowEncoded(m->exponent, dot);
@@ -326,34 +313,10 @@ void pglLightVertices(struct PglContext *ctx, unsigned int *out, float *vertex, 
             g += dot * (ag + dg + sg);
             b += dot * (ab + db + sb);
         }
-        red = ({
-            float value = clampFloat(r * scale, 255.0f, 0.0f), converted;
-            int result;
-            __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                              : "=f"(converted), "=r"(result) : "f"(value));
-            result;
-        });
-        green = ({
-            float value = clampFloat(g * scale, 255.0f, 0.0f), converted;
-            int result;
-            __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                              : "=f"(converted), "=r"(result) : "f"(value));
-            result;
-        });
-        blue = ({
-            float value = clampFloat(b * scale, 255.0f, 0.0f), converted;
-            int result;
-            __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                              : "=f"(converted), "=r"(result) : "f"(value));
-            result;
-        });
-        alpha = ({
-            float value = clampFloat(a * scale, scale, 0.0f), converted;
-            int result;
-            __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                              : "=f"(converted), "=r"(result) : "f"(value));
-            result;
-        });
+        red = eeFloatToInt(clampFloat(r * scale, 255.0f, 0.0f));
+        green = eeFloatToInt(clampFloat(g * scale, 255.0f, 0.0f));
+        blue = eeFloatToInt(clampFloat(b * scale, 255.0f, 0.0f));
+        alpha = eeFloatToInt(clampFloat(a * scale, scale, 0.0f));
         *out++ = (alpha << 24) | (blue << 16) | (green << 8) | red;
         vertex += 3;
         normal += 3;

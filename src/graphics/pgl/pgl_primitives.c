@@ -244,35 +244,11 @@ void pglTexRectf(float x0, float y0, float x1, float y1,
     ox = ctx->viewportX * 16.0f;
     oy = ctx->viewportY * 16.0f;
     offsetX = ctx->frame.start.xy.x;
-    left = offsetX + ({
-        float value = ox + x0 * 16.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
+    left = offsetX + eeFloatToInt(ox + x0 * 16.0f);
     offsetY = ctx->frame.start.xy.y;
-    top = offsetY + ({
-        float value = oy + y0 * scaleY, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
-    right = offsetX + ({
-        float value = ox + x1 * 16.0f, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
-    bottom = offsetY + ({
-        float value = oy + y1 * scaleY, converted;
-        int result;
-        __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                          : "=f"(converted), "=r"(result) : "f"(value));
-        result;
-    });
+    top = offsetY + eeFloatToInt(oy + y0 * scaleY);
+    right = offsetX + eeFloatToInt(ox + x1 * 16.0f);
+    bottom = offsetY + eeFloatToInt(oy + y1 * scaleY);
     uv0 = packTexelCenter(uStart, vStart);
     uv1 = packTexelCenter(uEnd, vEnd);
 

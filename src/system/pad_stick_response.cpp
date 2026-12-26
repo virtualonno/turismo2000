@@ -15,5 +15,3 @@ extern "C" const unsigned char g_stickResponse[256] __attribute__((aligned(8))) 
     215, 217, 218, 220, 222, 224, 225, 227, 229, 230, 232, 234, 235, 237, 239, 240, 242, 244, 245, 247, 249, 250,
     252, 254, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255, 255
 };
-
-__asm__(".globl g_padFrames\ng_padFrames = __FRAME_BEGIN__\n");

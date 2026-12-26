@@ -48,12 +48,8 @@ void pglField(int mode)
 void pglOffsetY(float delta)
 {
     struct PglContext *ctx = &gPglContext;
-    float converted;
-    int offset;
 
-    __asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"
-                      : "=f"(converted), "=r"(offset) : "f"(delta * 16.0f));
-    ctx->offset.y += offset;
+    ctx->offset.y += eeFloatToInt(delta * 16.0f);
     ctx->dirty |= PGL_DIRTY_XYOFFSET;
 }
 

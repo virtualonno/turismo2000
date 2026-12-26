@@ -206,7 +206,7 @@ unit	src/lib/libm/sf_sin.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
 unit	src/lib/libm/wf_atan2.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
 unit	src/lib/libm/wf_sqrt.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
 unit	src/lib/libm/ef_atan2.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-
-unit	src/lib/libm/ef_rem_pio2.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
+unit	src/lib/libm/ef_rem_pio2.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-
 unit	src/lib/libm/ef_sqrt.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
 unit	src/lib/libm/kernels.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
 unit	src/lib/libm/s_matherr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
