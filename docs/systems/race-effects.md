@@ -1,11 +1,11 @@
 # Race effects
 
 Three separate rendering effects run at the tail of each race frame after all cars are drawn: a 256-entry tire-smoke
-billboard pool (`UTexPool` in `src/boot/texture_pool.cpp`, emitted by `emitTireSmoke()` in
-`src/boot/steering_feedback.cpp`), a 500-particle camera-wrapped drift field (`ParticleField`, `PARTICLE_COUNT = 500`,
+billboard pool (`UTexPool` in `src/race/texture_pool.cpp`, emitted by `emitTireSmoke()` in
+`src/physics/steering_feedback.cpp`), a 500-particle camera-wrapped drift field (`ParticleField`, `PARTICLE_COUNT = 500`,
 32 bytes per `Particle`), and a screen-space sun lens flare (`PgluFlare`). Both the particle field and lens flare live
-at the end of `src/boot/videodec.c` alongside the MPEG video decoder, with flare drawing in `src/boot/pglu_sprites.c`
-(`include/particle_field.h`, `include/texture_pool.h`, `src/data/texture_floats.c`).
+at the end of `src/movie/videodec.c` alongside the MPEG video decoder, with flare drawing in `src/graphics/pgl/pglu_sprites.c`
+(`include/movie/particle_field.h`, `include/race/texture_pool.h`).
 
 ## Three effect stores and lifecycle
 
@@ -43,9 +43,9 @@ flowchart TD
 
 ## Worked tire-smoke pool boundary trace
 
-In `src/boot/texture_pool.cpp`, `UTexPool::reset()` sets `activeHead = -1`, `freeHead = 0`, chains
-`entries[i].next = i + 1` through `entries[255].next = -1`, and zeroes `addCount`. `g_litLowestSmokeOpacity` is
-`0.498f` (`src/data/texture_floats.c`):
+In `src/race/texture_pool.cpp`, `UTexPool::reset()` sets `activeHead = -1`, `freeHead = 0`, chains
+`entries[i].next = i + 1` through `entries[255].next = -1`, and zeroes `addCount`. The minimum smoke opacity threshold
+is `0.498f`:
 
 1. **Below opacity threshold:** calling `UTexPool::add()` with `opacity = 0.497f` returns immediately; `freeHead` stays
    `0` and `addCount` stays `0`.
@@ -56,4 +56,4 @@ In `src/boot/texture_pool.cpp`, `UTexPool::reset()` sets `activeHead = -1`, `fre
    even for `opacity = 1.0f`. During `UTexPool::update()`, each active entry grows scale by `+0.05`, rises by
    `+0.018` in Y, decays opacity by `-0.01`, and returns to `freeHead` once `opacity <= 0.04f`.
 
-Proof: `src/boot/race_festival.cpp`, `RacePS2Festival::start()`, `RacePS2Festival::update()`, `RacePS2Festival::draw()`; `src/boot/videodec.c`, `seedParticleRandom()`, `nextParticleRandom()`, `randomParticleRange()`, `spawnParticle()`, `initializeParticleField()`, `configureParticleField()`, `updateParticleField()`, `drawParticleField()`, `pgluInitFlare()`, `pgluProjectFlare()`; `src/boot/texture_pool.cpp`, `UTexPool::reset()`, `UTexPool::add()`, `UTexPool::update()`, `UTexPool::draw()`; `src/boot/steering_feedback.cpp`, `emitTireSmoke()`; `src/boot/pglu_sprites.c`, `pgluDrawFlare()`; `include/particle_field.h`, `include/texture_pool.h`; `src/data/texture_floats.c`.
+Proof: `src/race/race_festival.cpp`, `RacePS2Festival::start()`, `RacePS2Festival::update()`, `RacePS2Festival::draw()`; `src/movie/videodec.c`, `seedParticleRandom()`, `nextParticleRandom()`, `randomParticleRange()`, `spawnParticle()`, `initializeParticleField()`, `configureParticleField()`, `updateParticleField()`, `drawParticleField()`, `pgluInitFlare()`, `pgluProjectFlare()`; `src/race/texture_pool.cpp`, `UTexPool::reset()`, `UTexPool::add()`, `UTexPool::update()`, `UTexPool::draw()`; `src/physics/steering_feedback.cpp`, `emitTireSmoke()`; `src/graphics/pgl/pglu_sprites.c`, `pgluDrawFlare()`; `include/movie/particle_field.h`, `include/race/texture_pool.h`.

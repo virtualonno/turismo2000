@@ -1,9 +1,9 @@
 # Meshes and reflections
 
-Scene and car rendering sits above PGL in `src/boot/car_model.cpp`, `src/boot/mesh_submit.cpp`,
-`src/boot/material_callback.cpp`, `src/boot/model_submit.cpp`, `src/boot/course_background.cpp`,
-`src/boot/background_quad.cpp`, `src/boot/race_entry.cpp`, and `src/boot/race_festival.cpp` (`include/car_model.h`,
-`include/mesh.h`, `include/material_callback.h`, `include/pglu_texture.h`).
+Scene and car rendering sits above PGL in `src/graphics/car_model.cpp`, `src/graphics/mesh_submit.cpp`,
+`src/graphics/material_callback.cpp`, `src/graphics/model_submit.cpp`, `src/race/course_background.cpp`,
+`src/race/background_quad.cpp`, `src/race/race_entry.cpp`, and `src/race/race_festival.cpp` (`include/graphics/car_model.h`,
+`include/graphics/mesh.h`, `include/graphics/material_callback.h`, `include/graphics/pglu_texture.h`).
 
 ## Model archive, pass lists, and VU0 clip flags
 
@@ -13,7 +13,7 @@ bounding-box corners (`MeshCorner`) and six pass slots: `MESH_SOLID`, `MESH_SOLI
 `MESH_REFLECTION`, `MESH_REFLECTION_LIGHT`, and `MESH_OVERLAY`.
 
 - **VU0 part culling:** `drawMeshPart()` and `drawMesh()` load the combined transform into VU0 (`pgluLoadVuTransform()`
-  followed by `vu0Nop()` — four `vnop` instructions in `include/ee_vu0.h` before reading clip flags) and test all eight
+  followed by `vu0Nop()` — four `vnop` instructions in `include/system/ee_vu0.h` before reading clip flags) and test all eight
   bounding-box corners against `CLIP_ALL = 0x3f`. When `rejectClippedMeshParts(1)` is active (enabled for course
   scenery, disabled for cars and showroom), any corner hitting `CLIP_FAR = 0x10` rejects the part immediately.
 - **Pass ordering:** `drawMesh()` renders all visible parts in six sequential passes (alpha-tested `MESH_SOLID`,
@@ -38,13 +38,13 @@ flowchart TD
 
 Before drawing the main 640×224 race scene, `RacePS2Festival::draw()` uploads `scene->environmentTextures` and
 `scene->skyTextures` into the two `TransientTextureBuffers` slots, places `DynamicEnvmapCamera` at the focus car
-(15 degrees pitch, 0.8 m height, looking backward), and calls `renderEnvironmentMap()` (`src/boot/course_background.cpp`)
+(15 degrees pitch, 0.8 m height, looking backward), and calls `renderEnvironmentMap()` (`src/race/course_background.cpp`)
 to render four 120-degree faces of simplified scenery into a 256×256 `PGL_PSMCT16` target, compositing
 `scene->reflectionImage` additively on top.
 
 Each strip's 16-bit material ID splits into `newTexture = id & 0x1ff` (bits `0..8`) and `newMaterial = id >> 9` (bits
-`9..15`). `CarModelMaterialCallback::onMaterial()` (`src/boot/car_model.cpp`) reads `g_carColorCounts` (`0x0029b418`
-in `src/data/car_model.c`) and `g_carDefaultColors`:
+`9..15`). `CarModelMaterialCallback::onMaterial()` (`src/graphics/car_model.cpp`) reads `g_carColorCounts` (`0x0029b418`
+in `src/graphics/car_model.cpp`) and `g_carDefaultColors`:
 
 ### Worked material ID and LOD trace
 
@@ -62,4 +62,4 @@ Suppose car index `1` (which has `g_carColorCounts[1] = 8` colours and `g_carDef
 5. **Coarse LOD:** at `level == 2`, `CarModel::drawBody()` draws the body mesh while `drawWheel()` and `drawShadow()`
    return before calling `drawMeshPart()`.
 
-Proof: `src/boot/car_model.cpp`, `loadCarModels()`, `relocateCarModelFile()`, `CarModelMaterialCallback::onMaterial()`, `CarModel::selectLevel()`, `CarModel::drawWheel()`, `CarModel::drawShadow()`; `src/boot/mesh_submit.cpp`, `relocateMesh()`, `drawMeshPart()`, `drawMesh()`, `getMeshPartWidth()`; `src/boot/material_callback.cpp`; `src/boot/model_submit.cpp`, `relocateCourseScene()`, `drawCourseSky()`, `drawCourseBackground()`, `drawCourseMesh()`; `src/boot/course_background.cpp`, `renderEnvironmentMap()`; `src/boot/background_quad.cpp`; `src/boot/race_entry.cpp`, `RaceEntryCar::draw()`; `src/boot/race_festival.cpp`, `RacePS2Festival::draw()`; `include/car_model.h`, `include/mesh.h`, `include/material_callback.h`, `include/pglu_texture.h`; `src/data/car_model.c`.
+Proof: `src/graphics/car_model.cpp`, `loadCarModels()`, `relocateCarModelFile()`, `CarModelMaterialCallback::onMaterial()`, `CarModel::selectLevel()`, `CarModel::drawWheel()`, `CarModel::drawShadow()`; `src/graphics/mesh_submit.cpp`, `relocateMesh()`, `drawMeshPart()`, `drawMesh()`, `getMeshPartWidth()`; `src/graphics/material_callback.cpp`; `src/graphics/model_submit.cpp`, `relocateCourseScene()`, `drawCourseSky()`, `drawCourseBackground()`, `drawCourseMesh()`; `src/race/course_background.cpp`, `renderEnvironmentMap()`; `src/race/background_quad.cpp`; `src/race/race_entry.cpp`, `RaceEntryCar::draw()`; `src/race/race_festival.cpp`, `RacePS2Festival::draw()`; `include/graphics/car_model.h`, `include/graphics/mesh.h`, `include/graphics/material_callback.h`, `include/graphics/pglu_texture.h`.

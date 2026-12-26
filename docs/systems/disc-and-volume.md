@@ -1,9 +1,9 @@
 # Disc and volume
 
 All non-streamed game assets live inside a single sector-aligned disc archive, `GT2K.VOL`, read through 2,048-byte CD
-sectors (`DISC_SECTOR_SIZE = 2048`). `src/boot/disc_read.cpp`, `src/boot/volume_directory.cpp`, and
-`src/boot/volume_read.cpp` layer archive lookup and synchronous sector reads atop Sony's `libcdvd` RPC client
-(`src/boot/cdvd_rpc.c`, `include/volume.h`), separate from the asynchronous CD streaming paths used by `RACE.PCM`
+sectors (`DISC_SECTOR_SIZE = 2048`). `src/system/disc_read.cpp`, `src/system/volume_directory.cpp`, and
+`src/system/volume_read.cpp` layer archive lookup and synchronous sector reads atop Sony's `libcdvd` RPC client
+(`src/sdk/libcdvd/cdvd_rpc.c`, `include/system/volume.h`), separate from the asynchronous CD streaming paths used by `RACE.PCM`
 ([banks, sequencer, and stream](banks-sequencer-and-stream.md)) and `.PSS` movies ([movie player](movie-player.md)).
 
 ## Directory buffer and read pipeline
@@ -14,7 +14,7 @@ At startup, `main()` calls `openVolume("gt2k.vol")`:
    `sceCdDiskReady(0) != SCECdNotReady`, calls `sceCdSearchFile()`, clears any error with `sceCdGetError()`, and stores
    the archive's starting logical sector number in `g_volumeSector` (returning `0` on failure).
 2. `readDiscSectors()` reads 2 sectors (4,096 bytes) from `g_volumeSector` into the `.bss` buffer `g_volumeDirectory`
-   (`0x006e31d0`, offset `+4390792` in `src/data/bss_game.c`).
+   (`0x006e31d0`, in `src/system/volume_directory.cpp`).
 
 ```mermaid
 flowchart TD
@@ -62,4 +62,4 @@ Suppose `g_volumeSector = 100` and `g_volumeDirectory` begins with the 10-byte e
 5. For `"b"`, `compareVolumeName()` returns `'a' - 'b' = -1`, advances `p` by `1 + 8 = 9` bytes to the `00` sentinel,
    and `findVolumeFile()` returns `-1`, causing `loadVolumeFile()` to return `0` without calling `malloc()`.
 
-Proof: `src/boot/disc_read.cpp`, `findDiscFile()`, `readDiscSectors()`; `src/boot/volume_directory.cpp`, `openVolume()`, `compareVolumeName()`, `findVolumeFile()`; `src/boot/volume_read.cpp`, `loadVolumeFile()`; `src/boot/cdvd_rpc.c`, `sceCdSearchFile()`, `sceCdRead()`, `sceCdSync()`; `include/volume.h`; `src/data/bss_game.c`, `g_volumeDirectory`.
+Proof: `src/system/disc_read.cpp`, `findDiscFile()`, `readDiscSectors()`; `src/system/volume_directory.cpp`, `openVolume()`, `compareVolumeName()`, `findVolumeFile()`, `g_volumeDirectory`; `src/system/volume_read.cpp`, `loadVolumeFile()`; `src/sdk/libcdvd/cdvd_rpc.c`, `sceCdSearchFile()`, `sceCdRead()`, `sceCdSync()`; `include/system/volume.h`.

@@ -16,10 +16,10 @@ No inference about a development cut or author intent follows from unused capaci
 call site. No global dead-code count is defensible from direct call graphs alone: indirect calls, virtual tables,
 startup constructor arrays, interrupt registrations, thread entry pointers, and data-table callbacks reach routines that
 have no direct call instruction in `.text`. For example, `drawRacePosition()` passes rows of `g_positionPixels`
-(`src/data/race_hud.c`, 64 × 256 × 4 = 65,536 bytes) directly to DMA uploads, and `main()` calls `runTopMenu()` and
+(`src/hud/race_hud.cpp`, 64 × 256 × 4 = 65,536 bytes) directly to DMA uploads, and `main()` calls `runTopMenu()` and
 `playRaceMusic()`.
 
-Proof: `src/boot/main.cpp`, `main()`, `runTopMenu()`, `playRaceMusic()`; `src/boot/race_hud.cpp`, `drawRacePosition()`; `src/data/race_hud.c`, `g_positionPixels`.
+Proof: `src/app/main.cpp`, `main()`, `runTopMenu()`, `playRaceMusic()`; `src/hud/race_hud.cpp`, `drawRacePosition()`, `g_positionPixels`.
 
 ## Startup, memory, and runtime
 
@@ -32,7 +32,7 @@ writing zero through `0x006f0e6f` before `0x006f0e60 < 0x006f0e54` evaluates fal
 `0x006f0e70 - 0x006f0e54 = 0x1c` (28 bytes) past `_end`. Kernel heap setup (`SetupHeap` with `_end` and `_heap_size`)
 runs immediately afterward; no live allocation exists during that clear.
 
-Proof: `src/boot/crt0.s`, `_start`; `docs/program-map.md`.
+Proof: `src/app/crt0.S`, `_start`; `docs/program-map.md`.
 
 ### The allocator issues `ei` only when the saved interrupt bit was clear
 
@@ -44,7 +44,7 @@ entering with interrupts already disabled executes `ei` on exit. Failed allocati
 This proves the local instruction contract of the allocator critical section, not that the whole program runs with
 interrupts disabled.
 
-Proof: `src/boot/allocator.cpp`, `disableInterrupts()`, `restoreInterrupts()`, `Allocator::allocate()`, `Allocator::free()`; `include/ee_cpu.h`, `eeDisableInterruptsSave()`, `eeEnableInterruptsBarrier()`; `src/boot/entry_factory.cpp`, `RaceBase::operator new`, `RaceBase::operator delete`.
+Proof: `src/system/allocator.cpp`, `disableInterrupts()`, `restoreInterrupts()`, `Allocator::allocate()`, `Allocator::free()`; `include/system/ee_cpu.h`, `eeDisableInterruptsSave()`, `eeEnableInterruptsBarrier()`; `src/race/entry_factory.cpp`, `RaceBase::operator new`, `RaceBase::operator delete`.
 
 ### The race heap receives at most half the allocation made for it
 
@@ -54,7 +54,7 @@ alignment displacement from `size`, and masks `size` down to a multiple of 16 by
 pointer exposes 16,384 bytes (including block headers); a 1-byte misalignment exposes `(16384 - 15) & ~15 = 16368` bytes.
 This establishes the exposed heap span without speculating on why `0x8000` bytes were requested.
 
-Proof: `src/boot/main.cpp`, `initializeCarData()`; `src/boot/entry_factory.cpp`, `addRaceHeapMemory()`; `src/boot/allocator.cpp`, `Allocator::setMemory()`.
+Proof: `src/app/main.cpp`, `initializeCarData()`; `src/race/entry_factory.cpp`, `addRaceHeapMemory()`; `src/system/allocator.cpp`, `Allocator::setMemory()`.
 
 ### The IOP progress message prints an empty module name
 
@@ -64,7 +64,7 @@ preceding `printf("Loading IOP module `%s' ... ", name)` receives the terminatin
 `Loading IOP module `' ... `. On a negative return value, the error branch prints `path` (`"Can't load module %s.\n"`)
 and calls `exit(0)`.
 
-Proof: `src/boot/main.cpp`, `initializeIop()`, `loadIopModule()`.
+Proof: `src/app/main.cpp`, `initializeIop()`, `loadIopModule()`.
 
 ### The buffer formatter stops at the format terminator without appending one
 
@@ -75,7 +75,7 @@ bytes of its stack buffer before calling `sprintf()`, and `drawTimeLimit()` zero
 diagnostics in `_Error1()` pass an uninitialized 256-byte stack buffer to `sprintf()`, so trailing bytes after the
 formatted text depend on prior stack contents.
 
-Proof: `src/boot/sprintf.cpp`, `sprintf()`; `src/boot/vsprintf.cpp`, `vsprintf()`, `PrintTarget::put()`; `src/boot/print_format.cpp`, `formatToTarget()`; `src/boot/race_hud.cpp`, `drawSpeed()`, `drawTimeLimit()`; `src/boot/mpeg_sequence.c`, `_Error1()`.
+Proof: `src/system/sprintf.cpp`, `sprintf()`; `src/system/vsprintf.cpp`, `vsprintf()`, `PrintTarget::put()`; `src/system/print_format.cpp`, `formatToTarget()`; `src/hud/race_hud.cpp`, `drawSpeed()`, `drawTimeLimit()`; `src/sdk/libmpeg/mpeg_sequence.c`, `_Error1()`.
 
 ### The `%F` widening test includes two fraction bits
 
@@ -87,7 +87,7 @@ to zero and produces `0.0`. Positive subnormal `0x00200000` (exact value $2^{-12
 `0x0004000000000000`, and adds `0x3800000000000000`, yielding double bits `0x3804000000000000` ($1.25 \times 2^{-127}$)
 before decimal conversion.
 
-Proof: `src/boot/print_format.cpp`, `formatToTarget()`, `GET_ARG`.
+Proof: `src/system/print_format.cpp`, `formatToTarget()`, `GET_ARG`.
 
 ### The matched `%F` block fixes an instruction order, not original authorship
 
@@ -99,18 +99,19 @@ distinct compiler schedules, all placing the `0x7fe0` load before `dsll`. Those 
 than rerun here; they justify keeping an inline assembly block to reproduce the schedule, without proving the original
 source language of that block.
 
-Proof: `src/boot/print_format.cpp`, `formatToTarget()`; `docs/assembly.md`.
+Proof: `src/system/print_format.cpp`, `formatToTarget()`; `docs/assembly.md`.
 
 ### An empty constructor has a startup table entry
 
-`constructMenuNothing()` (`src/boot/menu_stub.cpp`, `0x00212f78`) has an empty body, yet `g_collect2Tables`
-(`src/data/collect2_tables.c`) lists both its constructor pointer (`constructMenuNothing__Fv`) and its `.eh_frame` entry
-(`menuStubFrames`). Its address is therefore taken at link time and executed by static constructor dispatch even though
-no source function calls it directly. Similarly, `CourseScene` includes a fifth mesh slot (`extra`) that
-`relocateCourseScene()` relocates and `drawCourseExtraMesh()` renders; `drawCourseScene()` and `RacePS2Festival::draw()`
-call only sky, background, course, and environment draws rather than `drawCourseExtraMesh()`.
+`constructMenuNothing()` (`src/menu/menu_stub.cpp`, `0x00212f78`) has an empty body, yet the linker-synthesized
+`collect2` tables (declared under `config/gt2000/`) list both its constructor pointer
+(`constructMenuNothing__Fv`) and its `.eh_frame` entry (`_GLOBAL_$F$constructMenuNothing__Fv`). Its address is therefore
+taken at link time and executed by static constructor dispatch even though no source function calls it directly.
+Similarly, `CourseScene` includes a fifth mesh slot (`extra`) that `relocateCourseScene()` relocates and
+`drawCourseExtraMesh()` renders; `drawCourseScene()` and `RacePS2Festival::draw()` call only sky, background, course,
+and environment draws rather than `drawCourseExtraMesh()`.
 
-Proof: `src/boot/menu_stub.cpp`, `constructMenuNothing()`; `src/data/collect2_tables.c`, `g_collect2Tables`; `src/boot/model_submit.cpp`, `relocateCourseScene()`, `drawCourseScene()`, `drawCourseExtraMesh()`.
+Proof: `src/menu/menu_stub.cpp`, `constructMenuNothing()`; `src/graphics/model_submit.cpp`, `relocateCourseScene()`, `drawCourseScene()`, `drawCourseExtraMesh()`.
 
 ## Menu, showroom, and presentation
 
@@ -122,23 +123,22 @@ Proof: `src/boot/menu_stub.cpp`, `constructMenuNothing()`; `src/data/collect2_ta
 1-second fade from 0.0 to 0.5, the per-frame step is `0.5 / 1.0 * 60.0 = 30.0` instead of `1 / 120` (`0.008333...`).
 `ADD_CLAMPED` saturates corner 0 to `1.0` on the first frame, corners 1–3 copy corner 0, and on the 61st invocation
 `--frames < 0` snaps all four corners to `0.5` and advances `index`. A zero duration (`values[4] == 0.0f`) skips the
-division and writes the endpoint immediately. `fadeToColor()` occupies slot 16 of `g_menuScriptHandlers`, while the
-menu's named fade-in and fade-out scripts (`g_menuFadeInScript`, `g_menuFadeOutScript`) instead use
+division and writes the endpoint immediately. `fadeToColor()` occupies slot 16 of `kMenuScriptHandlers`, while the
+menu's named fade-in and fade-out scripts (`kMenuFadeInScript`, `kMenuFadeOutScript`) instead use
 `MENU_SCRIPT_STEP_COLOR` (`ScriptTrack::stepColor()`).
 
-Proof: `src/boot/menu_script.cpp`, `ScriptTrack::run()`, `ScriptTrack::fadeToColor()`, `ScriptTrack::stepColor()`; `include/menu_drawable.h`, `ADD_CLAMPED`; `include/menu_script.h`, `MenuScriptOpcode`; `src/data/command_handlers.c`, `g_menuScriptHandlers`; `src/data/menu_dispatch.c`, `g_menuFadeInScript`, `g_menuFadeOutScript`; `src/boot/taiken_sequence.cpp`, `createMenuFadeIn()`, `createMenuFadeOut()`.
+Proof: `src/menu/menu_script.cpp`, `ScriptTrack::run()`, `ScriptTrack::fadeToColor()`, `ScriptTrack::stepColor()`, `kMenuScriptHandlers`; `include/menu/menu_drawable.h`, `ADD_CLAMPED`; `include/menu/menu_script.h`, `MenuScriptOpcode`; `src/menu/taiken_sequence.cpp`, `kMenuFadeInScript`, `kMenuFadeOutScript`, `createMenuFadeIn()`, `createMenuFadeOut()`.
 
 ### Showroom toe and camber undergo a second angle conversion
 
 Car setup stores toe and camber in Q12 turns (4,096 units = 360 degrees). `MenuShowroom::drawCar()` multiplies each
 angle by `6.283185307f / 4096.0f`, converting Q12 turns to radians, and passes the result to `pgluRotateY()` and
-`pgluRotateZ()`, both of which expect degrees and invoke `pgluSinCosDegrees()`, multiplying again by
-`g_litRadiansPerDegree` (`0.017453292f`). For a test toe of 64 Q12 units (5.625 degrees), the first product is
+`pgluRotateZ()`, both of which expect degrees and invoke `pgluSinCosDegrees()`, multiplying again by $\pi / 180$ (`0.017453292f`). For a test toe of 64 Q12 units (5.625 degrees), the first product is
 `0.09817477` radians, which `pgluRotateY()` treats as 0.098175 degrees (scaled down by $\pi / 180$). Even wheels negate
 toe; odd wheels add `180.0f` after the first conversion, so the 180-degree wheel reversal retains full degree scale.
 Camber undergoes the same double conversion without the 180-degree offset.
 
-Proof: `src/boot/car_setup.cpp`, `buildCarPhysicsFromSpec()`; `src/boot/showroom.cpp`, `MenuShowroom::drawCar()`; `src/boot/pglu_vu0.s`, `pgluRotateY()`, `pgluRotateZ()`, `pgluSinCosDegrees()`; `src/data/angle_floats.c`, `g_litRadiansPerDegree`.
+Proof: `src/physics/car_setup.cpp`, `buildCarPhysicsFromSpec()`; `src/menu/showroom.cpp`, `MenuShowroom::drawCar()`; `src/graphics/pgl/pglu_vu0.S`, `pgluRotateY()`, `pgluRotateZ()`, `pgluSinCosDegrees()`.
 
 ### Holding Select changes the showroom pass count and shoulder buttons light the brakes
 
@@ -150,7 +150,7 @@ accumulation (`0.5f`) and `pglOffsetY(0.25f)` on the second pass; setting `antia
 branch. Mirrored draws never enter the two-pass branch. `MenuShowroom::draw()` maps `brakeLights != 0` to
 `CarModel::Lit` and `0` to `CarModel::Dark`.
 
-Proof: `src/boot/taiken_sequence.cpp`, `TaikenSequence::update()`; `include/taiken_sequence.h`, `TaikenSequence::getHeldButtons()`; `src/boot/menu_model.cpp`, `Model::draw()`; `src/boot/showroom.cpp`, `MenuShowroom::draw()`.
+Proof: `src/menu/taiken_sequence.cpp`, `TaikenSequence::update()`; `include/menu/taiken_sequence.h`, `TaikenSequence::getHeldButtons()`; `src/menu/menu_model.cpp`, `Model::draw()`; `src/menu/showroom.cpp`, `MenuShowroom::draw()`.
 
 ## Race rules, physics, and cameras
 
@@ -163,11 +163,11 @@ updating car sounds, checking pause input, or stepping `updateParticleField()`. 
 `0x0141`, failing the equality and resuming normal updates. Because `runFrameThread()` continues running outside
 `update()`, controller polling, sequencer and voice updates, and `RacePS2Festival::draw()` remain active.
 
-Proof: `include/control.h`, `BUTTON_L2`, `BUTTON_SELECT`, `BUTTON_CROSS`; `src/boot/control.cpp`, `Control::getHeldButtons()`; `src/boot/race_festival.cpp`, `RacePS2Festival::update()`; `src/boot/game_object.cpp`, `runFrameThread()`.
+Proof: `include/system/control.h`, `BUTTON_L2`, `BUTTON_SELECT`, `BUTTON_CROSS`; `src/system/control.cpp`, `Control::getHeldButtons()`; `src/race/race_festival.cpp`, `RacePS2Festival::update()`; `src/app/game_object.cpp`, `runFrameThread()`.
 
 ### The six-entry start path selects at most seven of fourteen specification rows
 
-`g_carSpecsAndAngleTables` (`src/data/engine_sound.c`, starting at `0x002910c8`) holds 14 `CarSpec` rows of 448 bytes
+`g_raceCarSpecs` (`src/race/race_step.cpp`, starting at `0x002910c8`) holds 14 `CarSpec` rows of 448 bytes
 each (6,272 bytes) ahead of `g_sineTable` and `g_cosineTable`; rows 12 and 13 carry code string `"-null"`.
 `createRaceContext()` creates six `RaceEntryCar` entries with `input = 0`, and `RacePS2Festival::start()` binds player
 input only to entry 0 outside `RACE_DEMO`. In `initializeRaceSimulation()`, AI entries select spec index `2 * i` and an
@@ -177,19 +177,19 @@ calls `buildCarPhysicsForModel(&physics, 0)`, which reads row 0 (`2 * 0`). Rows 
 strings of the preceding even rows, establishing a selection bound of seven rows rather than seven distinct unshown
 vehicles.
 
-Proof: `src/data/engine_sound.c`, `g_carSpecsAndAngleTables`, `g_raceCarSpecs`, `g_sineTable`; `src/boot/entry_factory.cpp`, `createRaceContext()`; `src/boot/race_entry.cpp`, `RaceEntryCar::RaceEntryCar()`; `src/boot/race_festival.cpp`, `RacePS2Festival::start()`; `src/boot/main.cpp`, `main()`; `src/boot/race_step.cpp`, `initializeRaceSimulation()`; `src/boot/showroom.cpp`, `MenuShowroom::initialize()`; `src/boot/model_setup.cpp`, `buildCarPhysicsForModel()`.
+Proof: `src/race/race_step.cpp`, `g_raceCarSpecs`, `g_sineTable`, `initializeRaceSimulation()`; `src/race/entry_factory.cpp`, `createRaceContext()`; `src/race/race_entry.cpp`, `RaceEntryCar::RaceEntryCar()`; `src/race/race_festival.cpp`, `RacePS2Festival::start()`; `src/app/main.cpp`, `main()`; `src/menu/showroom.cpp`, `MenuShowroom::initialize()`; `src/physics/model_setup.cpp`, `buildCarPhysicsForModel()`.
 
 ### The frame clock, not the two-lap helper, supplies the festival timeout
 
 `createRaceContext()` initializes `context->timeLimit` to `2 * 60 * FRAME_RATE = 7200` frames (120 seconds at 60 Hz).
 `RacePS2Festival::update()` finishes a race when `isRaceInputRecordingDone()` triggers (player or replay) or when
 `RaceContext::isTimeUp()` returns nonzero (`timeLimit && timeRemaining <= 0`). Separately, `hasCarFinished()` in
-`src/boot/ai_line_control.cpp` checks a fixed `lapLimit()` of 2 (incremented to 3 when `linePosition` is in the first
+`src/ai/ai_line_control.cpp` checks a fixed `lapLimit()` of 2 (incremented to 3 when `linePosition` is in the first
 half of the lap) and a `timeLimited` timeout against `2 * 60 * 60 * CLOCK_SECOND = 21600000` clock units (two hours).
 Neither expression governs the festival countdown; player input recording capacity is `RECORDING_LENGTH = 7260` frames
 (121 seconds), one second longer than the default frame clock.
 
-Proof: `src/boot/entry_factory.cpp`, `createRaceContext()`; `src/boot/entry_list.cpp`, `RaceContext::isTimeUp()`; `src/boot/race_festival.cpp`, `RacePS2Festival::update()`; `src/boot/ai_line_control.cpp`, `lapLimit()`, `hasCarFinished()`; `src/boot/race_input.cpp`, `RECORDING_LENGTH`.
+Proof: `src/race/entry_factory.cpp`, `createRaceContext()`; `src/race/entry_list.cpp`, `RaceContext::isTimeUp()`; `src/race/race_festival.cpp`, `RacePS2Festival::update()`; `src/ai/ai_line_control.cpp`, `lapLimit()`, `hasCarFinished()`; `src/race/race_input.cpp`, `RECORDING_LENGTH`.
 
 ### The roll spring uses track-based gains while roll damping uses axle-based gains
 
@@ -203,7 +203,7 @@ In `integrateBodyMotion()`, roll angular acceleration sums `(springForces[0] - s
 instead of `17`. A strict sign reversal zeroes `rollVelocity`; otherwise it clamps to `[-16384, 16383]` and `roll`
 clamps to `±512` (`±DEGREES(45)`), zeroing `rollVelocity` on clamp.
 
-Proof: `src/boot/suspension.cpp`, `integrateBodyMotion()`; `src/boot/car_setup.cpp`, `buildCarPhysicsFromSpec()`; `include/fixed_point.h`, `mulShift()`, `DEGREES`; `include/car_physics.h`, `FRAME_TIME`.
+Proof: `src/physics/suspension.cpp`, `integrateBodyMotion()`; `src/physics/car_setup.cpp`, `buildCarPhysicsFromSpec()`; `include/physics/fixed_point.h`, `mulShift()`, `DEGREES`; `include/physics/car_physics.h`, `FRAME_TIME`.
 
 ### All four longitudinal brake projections read wheel zero's lateral force
 
@@ -214,7 +214,7 @@ After `computeLateralForces()` populates `wheels[0..3].lateralForce`, the nonzer
 and `wheels[1].lateralForce = 200`, the braking sum is `-(2048 * 800 / 4096) = -400` rather than `-100`. The loop
 reuses `wheels[0].lateralForce` as an operand without overwriting `wheels[1..3]`.
 
-Proof: `src/boot/drivetrain.cpp`, `updateDrivetrainAndTireForces()`, `computeLateralForces()`, `integrateLongitudinalMotion()`.
+Proof: `src/physics/drivetrain.cpp`, `updateDrivetrainAndTireForces()`, `computeLateralForces()`, `integrateLongitudinalMotion()`.
 
 ### Swapping two cars across the start line need not negate their gap
 
@@ -231,7 +231,7 @@ Because `adjustTimeScaleForGap()` sets `trailing = (distance > 0)` when `laps ==
 car as trailing. Race ranking in `compareCarProgress()` compares adjusted laps before `linePosition`, so ordering is
 unaffected by this sign error.
 
-Proof: `src/boot/race_order.cpp`, `getAdjustedLap()`, `getCarProgressDifference()`, `compareCarProgress()`; `src/boot/race_step.cpp`, `getCourseLengthFixed()`, `stepRaceSimulation()`; `src/boot/race_gaps.cpp`, `adjustTimeScaleForGap()`.
+Proof: `src/race/race_order.cpp`, `getAdjustedLap()`, `getCarProgressDifference()`, `compareCarProgress()`; `src/race/race_step.cpp`, `getCourseLengthFixed()`, `stepRaceSimulation()`; `src/race/race_gaps.cpp`, `adjustTimeScaleForGap()`.
 
 ### Inserting an earlier sector time shifts times but not car identities
 
@@ -243,18 +243,18 @@ writes `sectorTimes[sector][place] = time` and `sectorCars[sector][place] = inde
 prior unshifted byte rather than receiving `2`. Equal timestamps break the backward scan (`time >= sectorTimes[j - 1]`)
 and append at the end. On-screen race positions are maintained separately by `updateRacePositions()`.
 
-Proof: `src/boot/race_timing.cpp`, `recordSectorCrossing()`, `processLapAndSplitCrossings()`; `include/race_simulation.h`, `RaceSimulation`; `src/boot/race_order.cpp`, `updateRacePositions()`.
+Proof: `src/race/race_timing.cpp`, `recordSectorCrossing()`, `processLapAndSplitCrossings()`; `include/race/race_simulation.h`, `RaceSimulation`; `src/race/race_order.cpp`, `updateRacePositions()`.
 
 ### The class-one impact penalty cannot fire through the demo's mode query
 
 In `updateCarCollisions()`, a nonzero `impactStrength` clamps at 4,096 and sets `car->penaltyFlags = 1` only when
 `getCarModeRuleClass(car) == 1`, `car->penaltyFlags == 0`, and `car->impactStrength > 4096 / 6` (682). Because
-`getCarModeRuleClass()` in `src/boot/vehicle_stubs.cpp` returns `0` unconditionally, even `impactStrength = 683` with
+`getCarModeRuleClass()` in `src/race/vehicle_stubs.cpp` returns `0` unconditionally, even `impactStrength = 683` with
 clear `penaltyFlags` cannot trigger this write. The subsequent independent test still promotes `impactTimer < 36`
 (`FRAME_RATE * 3 / 5`) to `60` (`FRAME_RATE`). This rules out that penalty branch, not every possible writer of
 `penaltyFlags`.
 
-Proof: `src/boot/collision_step.cpp`, `updateCarCollisions()`; `src/boot/vehicle_stubs.cpp`, `getCarModeRuleClass()`; `include/car_physics.h`, `FRAME_RATE`.
+Proof: `src/physics/collision_step.cpp`, `updateCarCollisions()`; `src/race/vehicle_stubs.cpp`, `getCarModeRuleClass()`; `include/physics/car_physics.h`, `FRAME_RATE`.
 
 ### The pit lift has a five-second curve while body integration calls a constant-zero hook
 
@@ -264,7 +264,7 @@ evaluate `(300 - frames) * 1228 / 30` with no lower clamp (frame 285 gives `614`
 `-40`). `integrateBodyMotion()` checks `car->drivingMode == AI_MODE_STOPPED || applyPitLift(vehicle, car)`, and
 `applyPitLift()` unconditionally returns `0`. The pit lift curve is therefore not reachable across that call edge.
 
-Proof: `src/boot/suspension.cpp`, `evaluatePitLift()`, `applyPitLift()`, `integrateBodyMotion()`; `include/car_physics.h`, `FRAME_RATE`.
+Proof: `src/physics/suspension.cpp`, `evaluatePitLift()`, `applyPitLift()`, `integrateBodyMotion()`; `include/physics/car_physics.h`, `FRAME_RATE`.
 
 ### Both pit slots bypass relocation even when line data needs conversion
 
@@ -276,7 +276,7 @@ below contains `LINE_PIT_STOP` surface and distance logic. A version-1 block the
 slots. In the same routine, local `int debug = 0;` is never reassigned, so the `debug == 2` trace branches never print.
 This proves the EE initialization behaviour without making any claim about pit data present in `oldcourse/seattle.ene`.
 
-Proof: `src/boot/enemy_line.cpp`, `initializeEnemyLines()`; `include/enemy_lines.h`, `EnemyLines`, `LINE_PIT_IN`, `LINE_PIT_STOP`.
+Proof: `src/ai/enemy_line.cpp`, `initializeEnemyLines()`; `include/ai/enemy_lines.h`, `EnemyLines`, `LINE_PIT_IN`, `LINE_PIT_STOP`.
 
 ### Split and lap hooks return without logging while timing still advances
 
@@ -290,7 +290,7 @@ while its caller still increments `car->lap`, resets `car->lapTopSpeed` and `car
 only two minute characters via repeated subtraction of 600,000 ms: an input of 6,000,000 ms (100 minutes) writes
 `'0' + 10 = ':'` as the first character.
 
-Proof: `src/boot/race_timing.cpp`, `processLapAndSplitCrossings()`; `src/boot/lap_time.cpp`, `recordSplitTime()`, `handleLapCompletion()`, `formatLapTime()`; `include/race_simulation.h`, `NO_LAP_TIME`, `CLOCK_STEP`.
+Proof: `src/race/race_timing.cpp`, `processLapAndSplitCrossings()`; `src/race/lap_time.cpp`, `recordSplitTime()`, `handleLapCompletion()`, `formatLapTime()`; `include/race/race_simulation.h`, `NO_LAP_TIME`, `CLOCK_STEP`.
 
 ### The curved camera sampler searches at a 16-byte stride and evaluates at 56 bytes
 
@@ -303,7 +303,7 @@ first curve) rather than `curves[1].start.length` (offset 56). Given two curves 
 and the loop terminates with `i = 2`, indexing `path->curves[2]` out of bounds even after clamping `distance` to
 `[0.0, 1.0]`.
 
-Proof: `include/course.h`, `CameraPathPoint`, `CameraPathCurve`, `CameraPath`; `src/boot/course_surface.cpp`, `getCurvedPathLength()`, `sampleCurvedPath()`.
+Proof: `include/race/course.h`, `CameraPathPoint`, `CameraPathCurve`, `CameraPath`; `src/race/course_surface.cpp`, `getCurvedPathLength()`, `sampleCurvedPath()`.
 
 ## Sound and moving pictures
 
@@ -318,7 +318,7 @@ magnitude `difference`, `remainder < 0` is always false and the remainder correc
 `-9` in reverse); any change smaller than `ticks` returns only zeros. `updateSequencer()` calls `stepVolumeFade()` for
 both per-sequence and global sequencer fades.
 
-Proof: `src/boot/bank_upload.c`, `startVolumeFade()`, `stepVolumeFade()`; `src/boot/sequencer.c`, `updateSequencer()`; `include/sound_driver.h`, `SeqFadeState`.
+Proof: `src/sound/bank_upload.c`, `startVolumeFade()`, `stepVolumeFade()`; `src/sound/sequencer.c`, `updateSequencer()`; `include/sound/sound_driver.h`, `SeqFadeState`.
 
 ### The last two effect priorities can wrap before the engine priority does
 
@@ -329,7 +329,7 @@ priority is `252`: turbo (`254`) and kerb (`255`) remain near the bottom of the 
 and off-road (`257 mod 256 = 1`) wrap to the highest priorities before the engine voice wraps at `distance = 43`
 (`258 mod 256 = 2`). The primary car starts at priority `0` regardless of distance.
 
-Proof: `src/boot/entry_sound.cpp`, `EntrySound::update()`; `src/boot/sound_voice_params.cpp`, `updateEffectVoice()`; `src/boot/sequencer.c`, `setEngineSoundPriority()`; `include/sound_driver.h`, `SoundVoice`; `src/boot/sound_voice.s`, `allocateSoundVoice()`, `setVoicePriority()`.
+Proof: `src/race/entry_sound.cpp`, `EntrySound::update()`; `src/sound/sound_voice_params.cpp`, `updateEffectVoice()`; `src/sound/sequencer.c`, `setEngineSoundPriority()`; `include/sound/sound_driver.h`, `SoundVoice`; `src/sound/sound_voice.S`, `allocateSoundVoice()`, `setVoicePriority()`.
 
 ### Positive pan favours opposite channels for sustained effects and impacts
 
@@ -341,18 +341,18 @@ to `panSoundVolume()`, which multiplies left by `g_soundPanTable[127 - 127] = g_
 `g_soundPanTable[127] = 16384`, shifting right by 14 to yield `0` on the left and full level on the right. This is the
 exact channel arithmetic of both code paths, independent of external speaker wiring.
 
-Proof: `src/boot/entry_sound.cpp`, `EntrySound::update()`; `src/boot/sound_voice_params.cpp`, `playSoundEffect()`, `playSoundSample()`; `src/boot/voice_update.c`, `panSoundVolume()`; `src/data/control_tables.c`, `g_soundPanTable`.
+Proof: `src/race/entry_sound.cpp`, `EntrySound::update()`; `src/sound/sound_voice_params.cpp`, `playSoundEffect()`, `playSoundSample()`; `src/sound/voice_update.c`, `panSoundVolume()`; `src/sound/bank_upload.c`, `g_soundPanTable`.
 
 ### A movie callback with no direct calls is registered by the C++ player
 
-`videoCallback()` (`src/boot/movie_demux.c`) has no direct call instruction in the tree, because
+`videoCallback()` (`src/movie/movie_demux.c`) has no direct call instruction in the tree, because
 `tmpMpeg::beginPlayback()` passes its function pointer to `videoDecSetStream()` for stream `(0, 0)`. In the same
 subsystem, `tmpMpeg::startMainThread()` assigns `tmpMpeg::mainThread` as a kernel thread entry point,
 `displayMpegPath3::init()` registers `handleMovieVblank()` and `handleMovieDmaDone()` with the EE interrupt and DMA
-controllers, and `g_displayMpegConstants` (`src/data/movie_vtables.c`) populates nine-slot virtual tables for both
-`displayMpegPath3` and `displayMpegPath2` (placing `displayMpegPath2::fini` in slot 2).
+controllers, and the compiler-emitted nine-slot virtual tables for `displayMpegPath3` and `displayMpegPath2` place
+`displayMpegPath2::fini` in slot 2.
 
-Proof: `src/boot/tmpmpeg.cpp`, `tmpMpeg::beginPlayback()`, `tmpMpeg::startMainThread()`; `src/boot/movie_demux.c`, `videoCallback()`; `src/boot/display_mpeg_path3.cpp`, `displayMpegPath3::init()`, `handleMovieVblank()`, `handleMovieDmaDone()`; `src/data/movie_vtables.c`, `g_displayMpegConstants`.
+Proof: `src/movie/tmpmpeg.cpp`, `tmpMpeg::beginPlayback()`, `tmpMpeg::startMainThread()`; `src/movie/movie_demux.c`, `videoCallback()`; `src/movie/display_mpeg_path3.cpp`, `displayMpegPath3::init()`, `handleMovieVblank()`, `handleMovieDmaDone()`; `src/movie/display_mpeg_path2.cpp`, `displayMpegPath2::fini()`.
 
 ## Toolchain, SDK, and lineage forensics
 
@@ -364,14 +364,14 @@ spacing:
 
 | Tag string (verbatim) | Source object |
 | --- | --- |
-| `"PsIIlibgraph14"` | `src/data/pglu_renderer.c`, `g_pglTables` |
-| `"PsIIlibpad  143"` (two spaces before `143`) | `src/data/sdk_runtime.c`, `gSdkTables` |
-| `"PsIIlibcdvd 144"` | `src/data/sdk_runtime.c`, `gSdkTables` |
-| `"PsIIlibmpeg 14"` | `src/data/sdk_runtime.c`, `gSdkTables` |
-| `"PsIIlibipu  14"` (two spaces before `14`) | `src/data/sdk_runtime.c`, `gSdkTables` |
-| `"PsIIlibkernl144"` | `src/data/libkernl.c`, `gLibkernlVersion` |
+| `"PsIIlibgraph14"` | `src/graphics/pgl/pglu_textures.c`, `gLibgraphVersion` |
+| `"PsIIlibpad  143"` (two spaces before `143`) | `src/sdk/libpad/libpad.c`, `gPadVersion` |
+| `"PsIIlibcdvd 144"` | `src/sdk/libcdvd/cdvd_rpc.c`, `gCdvdVersion` |
+| `"PsIIlibmpeg 14"` | `src/sdk/libmpeg/mpeg_stream.c`, `gMpegVersion` |
+| `"PsIIlibipu  14"` (two spaces before `14`) | `src/sdk/libipu/libipu.c`, `gIpuVersion` |
+| `"PsIIlibkernl144"` | `src/sdk/libkernl/kernel_runtime.c`, `gLibkernlVersion` |
 
-Proof: `src/boot/main.cpp`, `initializeIop()`; `src/data/sdk_runtime.c`, `gSdkTables`; `src/data/pglu_renderer.c`, `g_pglTables`; `src/data/libkernl.c`, `gLibkernlVersion`.
+Proof: `src/app/main.cpp`, `initializeIop()`; `src/graphics/pgl/pglu_textures.c`, `gLibgraphVersion`; `src/sdk/libpad/libpad.c`, `gPadVersion`; `src/sdk/libcdvd/cdvd_rpc.c`, `gCdvdVersion`; `src/sdk/libmpeg/mpeg_stream.c`, `gMpegVersion`; `src/sdk/libipu/libipu.c`, `gIpuVersion`; `src/sdk/libkernl/kernel_runtime.c`, `gLibkernlVersion`.
 
 ### The reproduction recipe uses the July compiler with three distinct fixes
 
@@ -384,23 +384,23 @@ with `push_topmost_sequence` and `pop_topmost_sequence`, and the 4 November 1999
 `_vfprintf_r` in `src/lib/libc/stdio/vfprintf.c` while keeping July's `float_to_si` library-call codegen. This
 identifies a reproducing toolchain rather than a unique studio installation or build date.
 
-Proof: `docs/building.md`; `src/boot/race_step.cpp`, `initializeRaceSimulation()`; `src/boot/pgl_material.c`, `pglApplyColorMaterial()`; `src/boot/pgl_material_float.c`, `pglMaterialfv()`; `src/lib/libc/stdio/vfprintf.c`; `src/lib/libgcc/fp-bit.c`.
+Proof: `docs/building.md`; `src/race/race_step.cpp`, `initializeRaceSimulation()`; `src/graphics/pgl/pgl_material.c`, `pglApplyColorMaterial()`; `src/graphics/pgl/pgl_material_float.c`, `pglMaterialfv()`; `src/lib/libc/stdio/vfprintf.c`; `src/lib/libgcc/fp-bit.c`.
 
 ### The Gran Turismo 2 voice scan grows by four bytes per record while the sector insertion asymmetry survives
 
 Comparing `PAPX_902.03` against the PlayStation release of *Gran Turismo 2* (separate comparative source, not a second
 PS2 build) shows two direct code-level correspondences:
 
-- In `allocateSoundVoice()` (`src/boot/sound_voice.s`), the EE voice-table address arithmetic computes `(4i + i) * 8 + 4i = 44i`
+- In `allocateSoundVoice()` (`src/sound/sound_voice.S`), the EE voice-table address arithmetic computes `(4i + i) * 8 + 4i = 44i`
   bytes per `SoundVoice` entry, adding one 4-byte word to the PlayStation *Gran Turismo 2* resident voice allocator's
   `(4i + i) * 8 = 40i` stride (growing the 24-voice array by 96 bytes). Both implementations offset by `+8` from the
   state base, wrap after index 23, test and lock the status byte at displacement `+4`, and recheck byte `+0` after a
   PlayStation-era load-delay `nop`.
-- In `recordSectorCrossing()` (`src/boot/race_timing.cpp`), inserting an earlier sector timestamp shifts `sectorTimes`
+- In `recordSectorCrossing()` (`src/race/race_timing.cpp`), inserting an earlier sector timestamp shifts `sectorTimes`
   without shifting `sectorCars`, matching the exact insertion omission in *Gran Turismo 2*'s PlayStation race overlay
   sector-timing routine.
 
 These two correspondences establish direct code lineage in the sound driver and race timing without claiming identity
 of complete instruction streams or source trees.
 
-Proof: `src/boot/sound_voice.s`, `allocateSoundVoice()`; `include/sound_driver.h`, `SoundVoice`; `src/boot/race_timing.cpp`, `recordSectorCrossing()`. Comparative reference: PlayStation *Gran Turismo 2* resident sound-voice allocator and race-overlay sector-crossing routine.
+Proof: `src/sound/sound_voice.S`, `allocateSoundVoice()`; `include/sound/sound_driver.h`, `SoundVoice`; `src/race/race_timing.cpp`, `recordSectorCrossing()`. Comparative reference: PlayStation *Gran Turismo 2* resident sound-voice allocator and race-overlay sector-crossing routine.

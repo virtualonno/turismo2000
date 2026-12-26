@@ -1,9 +1,9 @@
 # MPEG and IPU
 
-MPEG-2 video decoding combines Sony's `libmpeg` (`src/boot/mpeg_stream.c`, `mpeg_sequence.c`, `mpeg_picture.c`,
-`mpeg_slice.c`, `mpeg_motion.c`, `mpeg_dma.c`, `src/lib/libmpeg/mm.s`), `libipu` (`src/boot/libipu.c`), and the
-application's `ViBuf` DMA ring controller in `src/boot/videodec.c` (`include/mpeg_decode.h`, `include/ee_hw_regs.h`,
-`include/movie_decoder.h`, `src/data/small_sdk_b.c`). Two EE DMA channels feed the Image Processing Unit (IPU):
+MPEG-2 video decoding combines Sony's `libmpeg` (`src/sdk/libmpeg/mpeg_stream.c`, `mpeg_sequence.c`, `mpeg_picture.c`,
+`mpeg_slice.c`, `mpeg_motion.c`, `mpeg_dma.c`, `src/lib/libmpeg/mm.s`), `libipu` (`src/sdk/libipu/libipu.c`), and the
+application's `ViBuf` DMA ring controller in `src/movie/videodec.c` (`include/sdk/mpeg_decode.h`, `include/system/ee_hw_regs.h`,
+`include/movie/movie_decoder.h`). Two EE DMA channels feed the Image Processing Unit (IPU):
 channel 4 (`toIPU`, `D4_*`) streams 2,048-byte compressed video blocks into the IPU input FIFO, and channel 3
 (`fromIPU`, `D3_*`) reads decoded DCT blocks and CSC RGB output back out.
 
@@ -11,12 +11,12 @@ channel 4 (`toIPU`, `D4_*`) streams 2,048-byte compressed video blocks into the 
 
 - **Compressed video ring (`ViBuf`):** 256 blocks × 2,048 bytes (`524,288` bytes) paired with 257 uncached 16-byte DMA
   tags (`256` `VI_TAG_REF` tags plus a wraparound `VI_TAG_NEXT` tag at index `256` pointing back to tag `0`).
-- **EE scratchpad layout (`0x70000000`, `_clearOnce()` in `src/boot/mpeg_stream.c`):** two double-buffered
+- **EE scratchpad layout (`0x70000000`, `_clearOnce()` in `src/sdk/libmpeg/mpeg_stream.c`):** two double-buffered
   `MpegScratchBuffer` structures (`MPEG_SCRATCH_BUFFERS` at `0x70000000`), each holding
   `4 × 4 × 384 + 384 × 2 = 6,912` bytes (`references` + `samples`), spanning `0x70000000`–`0x700035ff` (`0x3600` bytes).
   Immediately afterward, `gMpegPrediction` (`MPEG_SCRATCH_PREDICTION`) sits at `0x70003600` (384 halfwords). The
-  64-element reference DMA tag array `gMpegReferenceDmaTags` sits in main RAM `.bss` at `0x006e7700`
-  (`gMpegInputDmaTags - 64`, `src/data/small_sdk_b.c`).
+  64-element reference DMA tag array `gMpegReferenceDmaTagBuffer` (pointed to by `gMpegReferenceDmaTags`) sits in main RAM `.bss` at `0x006e7700`
+  (`src/sdk/libmpeg/mpeg_sequence.c`).
 - **Reference vs output macroblock size:** internal YCbCr 4:2:0 reference frames use `MPEG_MACROBLOCK_SIZE = 384` bytes
   per 16×16 macroblock (256 luma + 64 Cb + 64 Cr), whereas final IPU colour-space-converted RGBA32 output macroblocks
   in `VoBuf` occupy `16 × 16 × 4 = 1,024` bytes.
@@ -35,13 +35,13 @@ flowchart TD
 
 When `libmpeg` must load a default quantization matrix (`_setDefaultQM()`) or suspend bitstream DMA, it dispatches
 `sceMpegCbStopDMA` / `sceMpegCbRestartDMA` -> `viBufStopDMA()` / `viBufRestartDMA()` (or `_defStopDMA()` /
-`_defRestartDMA()` -> `sceIpuStopDMA()` / `sceIpuRestartDMA()` in `src/boot/libipu.c`), saving `D4_*`, `D3_*`,
+`_defRestartDMA()` -> `sceIpuStopDMA()` / `sceIpuRestartDMA()` in `src/sdk/libipu/libipu.c`), saving `D4_*`, `D3_*`,
 `IPU_BP`, and `IPU_CTRL` and rewinding `D4_MADR` by the buffered quadword count on restart.
 
 ## Worked reference-dimension and `ViBuf` ring traces
 
-1. **Interlaced vs progressive macroblock rounding (`_initSeq()`, `_initRefImages()`, `src/boot/mpeg_sequence.c`,
-   `src/boot/mpeg_dma.c`):**
+1. **Interlaced vs progressive macroblock rounding (`_initSeq()`, `_initRefImages()`, `src/sdk/libmpeg/mpeg_sequence.c`,
+   `src/sdk/libmpeg/mpeg_dma.c`):**
    - For MPEG-2 interlaced 720×480 (`gMpegIsMpeg2 = 1`, `gMpegProgressiveSequence = 0`):
      `gMpegMbWidth = (720 + 15) / 16 = 45` columns;
      `gMpegMbHeight = 2 * ((480 + 31) / 32) = 2 * 15 = 30` rows (`gMpegFrameWidth = 720`, `gMpegFrameHeight = 480`).
@@ -50,7 +50,7 @@ When `libmpeg` must load a default quantization matrix (`_setDefaultQM()`) or su
      (`+0x3f480`) bytes before uncached conversion.
    - At height `481`: interlaced MPEG-2 rounds `2 * ((481 + 31) / 32) = 32` macroblock rows (`512` lines), whereas a
      progressive sequence rounds `(481 + 15) / 16 = 31` macroblock rows (`496` lines).
-2. **`ViBuf` free-space guard (`viBufBeginPut()`, `src/boot/videodec.c`):**
+2. **`ViBuf` free-space guard (`viBufBeginPut()`, `src/movie/videodec.c`):**
    `inFlightBlocks = buf->dmaBlocks + 2` (reserving two safety blocks beyond active DMA blocks) and
    `freeBytes = (buf->blocks - inFlightBlocks) * 2048 - buf->readBytes`:
    - On an empty 256-block ring at `dmaStart = 0`, `dmaBlocks = 0`, `readBytes = 0`: `pos = 0`,
@@ -59,4 +59,4 @@ When `libmpeg` must load a default quantization matrix (`_setDefaultQM()`) or su
    - Whenever `freeBytes > buf->size - pos`, `dest0 = buf->data + pos` receives `len0 = buf->size - pos` up to the tail
      of the ring and `dest1 = buf->data` receives the wrapped remainder `len1 = freeBytes - (buf->size - pos)`.
 
-Proof: `src/boot/videodec.c`, `viBufCreate()`, `viBufReset()`, `viBufBeginPut()`, `viBufEndPut()`, `viBufAddDMA()`, `viBufStopDMA()`; `src/boot/mpeg_stream.c`, `_clearOnce()`; `src/boot/mpeg_sequence.c`, `_initSeq()`, `_setDefaultQM()`; `src/boot/mpeg_picture.c`; `src/boot/mpeg_slice.c`; `src/boot/mpeg_motion.c`; `src/boot/mpeg_dma.c`, `_initRefImages()`, `_doMC()`, `_pictureData0()`, `_slice0()`; `src/boot/libipu.c`, `sceIpuStopDMA()`, `sceIpuRestartDMA()`; `src/lib/libmpeg/mm.s`; `include/mpeg_decode.h`, `include/ee_hw_regs.h`, `include/movie_decoder.h`; `src/data/small_sdk_b.c`.
+Proof: `src/movie/videodec.c`, `viBufCreate()`, `viBufReset()`, `viBufBeginPut()`, `viBufEndPut()`, `viBufAddDMA()`, `viBufStopDMA()`; `src/sdk/libmpeg/mpeg_stream.c`, `_clearOnce()`; `src/sdk/libmpeg/mpeg_sequence.c`, `_initSeq()`, `_setDefaultQM()`; `src/sdk/libmpeg/mpeg_picture.c`; `src/sdk/libmpeg/mpeg_slice.c`; `src/sdk/libmpeg/mpeg_motion.c`; `src/sdk/libmpeg/mpeg_dma.c`, `_initRefImages()`, `_doMC()`, `_pictureData0()`, `_slice0()`; `src/sdk/libipu/libipu.c`, `sceIpuStopDMA()`, `sceIpuRestartDMA()`; `src/lib/libmpeg/mm.s`; `include/sdk/mpeg_decode.h`, `include/system/ee_hw_regs.h`, `include/movie/movie_decoder.h`.

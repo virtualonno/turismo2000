@@ -4,12 +4,12 @@
 simulation clock (`race->clock`, advancing by `CLOCK_STEP = 50` per step so `clock / 3` equals elapsed milliseconds),
 and each vehicle's scaled Q16 integration step (`vehicle->timeStep = (car->timeScale * FRAME_TIME) >> 12`, nominal
 `FRAME_TIME = 1092`). Default race rules live in `g_defaultRaceSettings` at `0x0028f130` (4 bytes into
-`src/data/hud_digits.cpp`), configuring four timed sectors (`RACE_SECTORS = 4`), six cars, `scaleByNeighbour = 1`,
+`src/physics/default_race_settings.cpp`), configuring four timed sectors (`RACE_SECTORS = 4`), six cars, `scaleByNeighbour = 1`,
 `basePercent = 100`, `slowdownPercent = 10` (`10–20 m`), and `boostPercent = 10` (`15–30 m`).
 
 ## Per-step execution order (`stepRaceSimulation()`)
 
-`stepRaceSimulation()` (`src/boot/race_step.cpp`) executes all vehicles in strict stage order rather than stepping one
+`stepRaceSimulation()` (`src/race/race_step.cpp`) executes all vehicles in strict stage order rather than stepping one
 car from start to finish:
 
 ```mermaid
@@ -66,4 +66,4 @@ Because `updateRaceTrackProgress()` runs **before** `advanceRaceClock()`, sector
      `base = 4096 >> 12` (`4505` unchanged).
    - If `car->lapFlags & LAP_IN_PIT_LANE` is set, `setTrailingTimeScale()` returns `4096` regardless of distance.
 
-Proof: `src/boot/race_step.cpp`, `getCourseLengthFixed()`, `getSectorDistance()`, `stepRaceSimulation()`; `src/boot/race_timing.cpp`, `recordSectorCrossing()`, `processLapAndSplitCrossings()`, `updateRaceTrackProgress()`, `advanceRaceClock()`; `src/boot/race_order.cpp`, `getAdjustedLap()`, `getCarProgressDifference()`, `compareCarProgress()`, `updateRacePositions()`; `src/boot/race_gaps.cpp`, `configureGapTimeScaling()`, `setTrailingTimeScale()`, `setLeadingTimeScale()`, `adjustTimeScaleForGap()`, `updateVehicleTimeStep()`; `src/boot/lap_time.cpp`, `recordSplitTime()`, `handleLapCompletion()`, `formatLapTime()`; `include/race_simulation.h`, `include/car_physics.h`; `src/data/hud_digits.cpp`.
+Proof: `src/race/race_step.cpp`, `getCourseLengthFixed()`, `getSectorDistance()`, `stepRaceSimulation()`; `src/race/race_timing.cpp`, `recordSectorCrossing()`, `processLapAndSplitCrossings()`, `updateRaceTrackProgress()`, `advanceRaceClock()`; `src/race/race_order.cpp`, `getAdjustedLap()`, `getCarProgressDifference()`, `compareCarProgress()`, `updateRacePositions()`; `src/race/race_gaps.cpp`, `configureGapTimeScaling()`, `setTrailingTimeScale()`, `setLeadingTimeScale()`, `adjustTimeScaleForGap()`, `updateVehicleTimeStep()`; `src/race/lap_time.cpp`, `recordSplitTime()`, `handleLapCompletion()`, `formatLapTime()`; `include/race/race_simulation.h`, `include/physics/car_physics.h`; `src/physics/default_race_settings.cpp`.

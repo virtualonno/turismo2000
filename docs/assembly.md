@@ -1,69 +1,62 @@
 # Assembly
 
-Compiled code in `PAPX_902.03` is reconstructed in C and C++. Sixteen `.s` files appear in the build: fourteen
-executable R5900/VU0 assembly code units (three in `src/boot/` and eleven in `src/lib/`) and two data-only assembly
-files in `src/data/`. Inside C and C++ translation units, inline assembly covers Emotion Engine hardware instructions
-without C operators, 41 `cvt.w.s` float-to-integer conversions across 14 routines, and one 12-instruction `%F`
-float-to-double widening block in `formatToTarget()`.
+`PAPX_902.03` contains 15 assembly source units: three game `.S` units, eleven standard-library/runtime `.s` units, and
+one data-only VU0 microcode payload. The other 244 of 259 source units (`94.2%`: 118 `.c`, 6 `.cc`, 120 `.cpp`) are
+compiled C or C++. The game inventory below classifies every retained non-library assembly unit by provenance; a
+matching byte stream alone does not prove that its original source was assembly.
 
-## Executable assembly units (14 units)
+## Game assembly units (3 units)
 
-### Game assembly (`src/boot/`, 3 units)
-
-| Unit | `.text` range | Role |
+| Unit | Category | Binary role and witness |
 | --- | --- | --- |
-| `src/boot/crt0.s` | `0x00200000`–`0x002000c0` | Program entry (`_start`), 16-byte `.sbss`/`.bss` clear, `SetupThread`/`SetupHeap` syscalls, `main()` invocation, `_exit`, `_root`. |
-| `src/boot/sound_voice.s` | `0x00231b3c`–`0x00231ef8` | 24-voice allocator (`allocateSoundVoice()`) and voice parameter mutators (`detachVoiceHandle()`, `stopSoundVoice()`, `startSoundVoice()`, `setVoicePitch()`, `setVoicePriority()`, `setVoiceVolume()`). |
-| `src/boot/pglu_vu0.s` | `0x0024555c`–`0x00245c18` | VU0 persistent matrix stack (`vf28`–`vf31`), degree trigonometry (`pgluSinCosDegrees()`), transforms, and reflection texture coordinates. |
+| `src/app/crt0.S` | `abi_trampoline_or_crt` | `_start` clears the 16-byte `.sbss`/`.bss` span, performs `SetupThread` and `SetupHeap` syscalls before entering `main()`, then provides `_exit` and `_root`; range `0x00200000`–`0x002000c0`. |
+| `src/sound/sound_voice.S` | `handwritten_asm_proven` | The 24-voice driver (`allocateSoundVoice()`, `detachVoiceHandle()`, `stopSoundVoice()`, `startSoundVoice()`, `setVoicePitch()`, `setVoicePriority()`, `setVoiceVolume()`) retains the PlayStation R3000A load-delay `nop` schedule of Polyphony Digital's PS1 *Gran Turismo 2* resident voice driver and computes the widened 44-byte `SoundVoice` stride as `(4i + i) * 8 + 4i` in `$at`; range `0x00231b3c`–`0x00231ef8` ([findings.md](findings.md)). |
+| `src/graphics/pgl/pglu_vu0.S` | `handwritten_asm_proven` | `pgluMultMatrix()` (`0x002457dc`) branches into the middle of `pgluMultiplyVuMatrix()` (`0x002457c4`), `pgluTransformVector()` (`0x00245a20`) branches backward into shared setup before its own entry point, `pgluScaleInverseY()` (`0x0024589c`) falls directly through into `pgluScale()` (`0x002458b0`), `pgluSinCosDegrees()` returns sine and cosine in VU0 registers, `pgluTransformReflectionTexCoords()` loops with trapping `addi`, and the active 4×4 matrix persists in VU0 `vf28`–`vf31`; range `0x0024555c`–`0x00245c18`. |
 
-`src/boot/sound_voice.s` shares the instruction sequence and register allocation of the PlayStation *Gran Turismo 2*
-resident voice allocator and voice control routines, differing in record stride (44 bytes per `SoundVoice` instead of
-40 bytes, computed via `(4i + i) * 8 + 4i` in `$at`) while keeping PlayStation load-delay `nop` slots ([findings.md](findings.md)).
+`src/app/crt0.S` is an ABI/CRT startup unit, not a game algorithm. The two `handwritten_asm_proven` game units carry
+binary witnesses that ordinary `ee-gcc 2.9` C/C++ does not express as a single routine: cross-entry control flow,
+persistent VU0 coprocessor register state, trapping `addi` loops, and retained R3000A load-delay scheduling. All three
+game `.S` units use `#include <regdef.h>` with named GPRs (`0` numeric GPR operands). No game unit is classified as
+`compiler_unresolved`.
 
-`src/boot/pglu_vu0.s` exhibits hand-written conventions never emitted by `ee-gcc`:
+## Standard-library/runtime assembly (11 units)
 
-- `pgluSinCosDegrees()` returns sine and cosine in VU0 registers, and the active 4×4 matrix persists in `vf28`–`vf31`
-  across calls.
-- `pgluMultMatrix()` (`0x002457dc`) branches into the middle of `pgluMultiplyVuMatrix()` (`0x002457c4`), and
-  `pgluTransformVector()` (`0x00245a20`) branches backward into shared setup before its own entry point.
-- `pgluScaleInverseY()` (`0x0024589c`) falls directly through into `pgluScale()` (`0x002458b0`).
-- `pgluTransformReflectionTexCoords()` loops with trapping `addi` rather than the compiler's `addiu`.
-
-### Library assembly (`src/lib/`, 11 units)
-
-| Directory | Units | Role |
+| Library area | Units | Provenance |
 | --- | --- | --- |
 | `src/lib/libc/machine/` | `memchr.s`, `memcpy.s`, `memmove.s`, `memset.s`, `strcmp.s`, `strcpy.s`, `strlen.s`, `strncpy.s` | `newlib` R5900 16-byte quadword string and memory routines. |
 | `src/lib/libkernl/` | `klib.s`, `sif_cache.s` | EE kernel syscall stubs and `sceSifWriteBackDCache`. |
 | `src/lib/libmpeg/` | `mm.s` | MMI/VU0 MPEG-2 motion-compensation predictors (8 luma, 8 chroma) and macroblock copy/add writers (`_copyRefImage`, `_copyAddRefImage`). |
 
-## Data-only assembly files (`src/data/`, 2 files)
+## Data-only assembly (1 unit)
 
-Two `.s` files emit data sections rather than EE instructions:
+`src/graphics/pgl/vu0_microcode.s` (`.rdata`, `0x002b1900`–`0x002b1ae8`, 488 bytes) emits 61 eight-byte VU0 microcode
+instructions uploaded to VU0 micro-memory at startup by `pglInit()` (`pglUploadVuProgram()`). It is a read-only
+coprocessor microcode payload, not an EE code unit and not a synthetic `src/data/` split.
 
-- `src/data/vu0_microcode.s` (`.rdata`, `0x002b1900`–`0x002b1ae8`, 488 bytes): 61 8-byte VU0 microcode instructions
-  uploaded to VU0 micro-memory at startup by `pglInit()` (`pglUploadVuProgram()`).
-- `src/data/sbss_globals.s` (`.sbss`, `0x002b2f80`–`0x002b3084`, 260 bytes): small uninitialized globals and base-class
-  RTTI storage in exact link order.
+## Hardware intrinsic boundary
 
-## Hardware instructions without C operators
-
-Hardware-only R5900, COP0, FPU, MMI, and VU0 inline-assembly wrappers live in `include/ee_fpu.h`, `include/ee_vu0.h`,
-`include/ee_mmi.h`, `include/ee_cpu.h`, and `include/pgl_context.h`:
+VU0 macro-mode operations, hardware FPU instructions (`max.s`, `min.s`, `sqrt.s`, `rsqrt.s`, `mfc1`, `mtc1`),
+CPU-control instructions, 128-bit MMI operations, and cache/synchronization instructions are confined to four narrow
+headers: `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`
+(leaving zero raw inline `__asm__` in `include/graphics/pgl_context.h`). Outside those four headers, the only remaining
+inline assembly in non-library C/C++ source consists of the 15 evidenced `cvt.w.s` and `%F` routines inventoried below,
+two file-scope `.eh_frame` linker aliases (`src/system/allocator_frames.cpp` and `src/system/pad_stick_response.cpp`),
+and one SDK return-type declaration alias (`src/sdk/libkernl/sif_dispatch.c`):
 
 | Instructions | Defining headers and primary callers |
 | --- | --- |
-| `max.s`, `min.s`, `sqrt.s`, `rsqrt.s` | `include/ee_fpu.h` (including `fourthRoot()` used in `src/boot/menu_drawables.cpp`). |
-| VU0 macro-mode (`lqc2`, `qmtc2`, `vmadd`, `vclipw`, etc.) and 128-bit MMI (`pextlw`, `pcpyld`, `ppacb`, etc.) | `include/ee_vu0.h`, `include/ee_mmi.h`, and `include/pgl_context.h`; called by `src/boot/pgl_*.c`, `src/boot/pglu_*.c`, `src/boot/mesh_submit.cpp`, and `src/boot/videodec.c`. |
-| `mfc1`, `mtc1` | `include/ee_fpu.h` and `include/ee_mmi.h` for bitwise float/integer transfers (e.g., `src/boot/race_step.cpp`). |
-| `di`, `ei`, `mfc0` | Sony SDK `DI`/`EI` macros and `include/ee_cpu.h` (`src/boot/allocator.cpp`, `src/boot/pgl_path.c`). |
-| `sync`, `sync.l`, `cache` | `include/ee_cpu.h` before DMA chains (`src/boot/pgl_dma.c`, `src/boot/pgl_end_frame.c`, `src/boot/mpeg_motion.c`) and in `src/boot/kernel_io.c`. |
-| `pref` | `include/ee_cpu.h` in triangle and wall scan loops (`src/boot/course_surface.cpp`). |
-| `mfpc`, `mtpc`, `mtps` | `include/ee_cpu.h` for EE performance counters in `src/boot/pglu_textures.c`. |
+| `max.s`, `min.s`, `sqrt.s`, `rsqrt.s` | `include/system/ee_fpu.h` (including `fourthRoot()` in `src/menu/menu_drawables.cpp`). |
+| VU0 macro-mode (`lqc2`, `qmtc2`, `vmadd`, `vclipw`, `vmove`, `vlqi`, etc.) and 128-bit MMI (`pextlw`, `pcpyld`, `ppacb`, etc.) | `include/system/ee_vu0.h` and `include/system/ee_mmi.h`; called by `include/graphics/pgl_context.h`, `src/graphics/pgl/pgl_*.c`, `src/graphics/pgl/pglu_*.c`, `src/graphics/mesh_submit.cpp`, and `src/movie/videodec.c`. |
+| `mfc1`, `mtc1` | `include/system/ee_fpu.h` and `include/system/ee_mmi.h` for bitwise float/integer transfers (e.g., `src/race/race_step.cpp`). |
+| `di`, `ei`, `mfc0` | Sony SDK `DI`/`EI` macros and `include/system/ee_cpu.h` (`src/system/allocator.cpp`, `src/graphics/pgl/pgl_path.c`). |
+| `sync`, `sync.l`, `cache` | `include/system/ee_cpu.h` before DMA chains (`src/graphics/pgl/pgl_dma.c`, `src/graphics/pgl/pgl_end_frame.c`, `src/sdk/libmpeg/mpeg_motion.c`) and in `src/sdk/libkernl/kernel_io.c`. |
+| `pref` | `include/system/ee_cpu.h` in triangle and wall scan loops (`src/race/course_surface.cpp`). |
+| `mfpc`, `mtpc`, `mtps` | `include/system/ee_cpu.h` for EE performance counters in `src/graphics/pgl/pglu_textures.c`. |
 
 ## Inline assembly where C has a syntax
 
-Fifteen routines use inline assembly where standard C has an expression syntax.
+Fifteen routines retain evidenced inline assembly where standard C has an expression syntax (each backed by an
+owner-reviewed binary witness):
 
 ### Float to integer: `cvt.w.s` (14 routines, 41 instructions)
 
@@ -76,7 +69,7 @@ casts, so no plain C cast can emit `cvt.w.s`.
 
 ### Float to double: `%F` in `formatToTarget()`
 
-The `%F` branch of `formatToTarget()` (`src/boot/print_format.cpp`) widens a 32-bit float bit pattern to IEEE-754
+The `%F` branch of `formatToTarget()` (`src/system/print_format.cpp`) widens a 32-bit float bit pattern to IEEE-754
 double bits using one 12-instruction inline assembly block at `[0x00247278, 0x002472a8)`. That it was hand-written
 inline assembly in the original source is **inferred, not proven**:
 

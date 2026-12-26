@@ -1,14 +1,14 @@
 # Controllers
 
-Controller I/O crosses from `SIO2MAN.IRX` and `PADMAN.IRX` on the IOP through `src/boot/libpad.c` into 256-byte
+Controller I/O crosses from `SIO2MAN.IRX` and `PADMAN.IRX` on the IOP through `src/sdk/libpad/libpad.c` into 256-byte
 DMA-aligned buffers in `g_padDmaBuffers` (`0x006e29d0`, 2 ports × 4 slots × 256 bytes = 2,048 bytes in
-`src/data/bss_game.c`). Although `ControlManagerClass` reserves eight `PSPort` descriptors (`SLOT_COUNT = 8`,
+`src/system/pad_port.cpp`). Although `ControlManagerClass` reserves eight `PSPort` descriptors (`SLOT_COUNT = 8`,
 `SLOTS_PER_PORT = 4`), `ControlManagerClass::initialize()` and `ControlManagerClass::update()` open and poll only slot
 `0` of each port (`slots[0]` and `slots[4]`).
 
 ## Per-frame polling and motor output
 
-On every frame, `runFrameThread()` calls `g_controllerManager.update()` (`src/boot/pad_manager.cpp`) before stepping
+On every frame, `runFrameThread()` calls `g_controllerManager.update()` (`src/system/pad_manager.cpp`) before stepping
 the active `GameObject`:
 
 ```mermaid
@@ -30,7 +30,7 @@ sequenceDiagram
   Note over Race: During race step: RaceInput::read() records or replays 12-byte DriverInput; setMotors() writes next-frame motors[]
 ```
 
-- **Device identification and pressure activation:** `PSPort::update()` (`src/boot/pad_port.cpp`) checks
+- **Device identification and pressure activation:** `PSPort::update()` (`src/system/pad_port.cpp`) checks
   `scePadRead(port, slot, report) <= 0 || report[0]`. A nonzero status marks `CONTROL_DISCONNECTED`. When connected,
   `report[1]` is matched against `g_padTypes` to set `mode` (`CONTROL_DIGITAL` or `CONTROL_PRESSURE`) and `type`. If
   `mode != CONTROL_PRESSURE` and `scePadInfoPressMode()` returns `1`, `scePadEnterPressMode()` requests analog button
@@ -41,7 +41,7 @@ sequenceDiagram
   `PSPort::update()` sends the queued `motors[]` bytes via `scePadSetActDirect()` and immediately clears `motors[]` for
   the next frame. Returning motor commands are therefore written by consumers during frame $n$ and transmitted during
   frame $n + 1$'s `PSPort::update()`.
-- **Edge detection:** `Control` (`src/boot/control.cpp`, `include/control.h`) exposes `getHeldButtons()` (`buttons`),
+- **Edge detection:** `Control` (`src/system/control.cpp`, `include/system/control.h`) exposes `getHeldButtons()` (`buttons`),
   `getPressedButtons()` (`buttons & ~previousButtons`), and `getReleasedButtons()` (`~buttons & previousButtons`). On
   non-pressure controllers, `Control::update()` populates `analog[ANALOG_LEFT..ANALOG_R2]` with `128` for held bits and
   `0` for released bits.
@@ -53,7 +53,7 @@ sequenceDiagram
    With `previousButtons == 0`, `getPressedButtons()` returns `0x0040`; holding the same bytes on the next frame yields
    `0x0040 & ~0x0040 = 0`. On disconnect (`CONTROL_DISCONNECTED`), `PSPort::read()` sets `mode = type = -1`,
    `buttons = 0`, and zeroes all 16 `analog[]` bytes.
-2. **Digital vs pressure `RaceInput::read()`:** in `src/boot/race_input.cpp`, `CONTROL_DIGITAL` extracts single-bit
+2. **Digital vs pressure `RaceInput::read()`:** in `src/race/race_input.cpp`, `CONTROL_DIGITAL` extracts single-bit
    throttle `(buttons >> 6) & 1 = 1` for Cross and steering `+2` (Left), `-2` (Right), or `0`. In `CONTROL_PRESSURE`,
    `scalePadPressure(p)` computes `min(p * 2, 256)` and `RaceInput::read()` multiplies by 16:
    - Cross pressure `127` gives `scalePadPressure(127) * 16 = 254 * 16 = 4064`.
@@ -65,4 +65,4 @@ sequenceDiagram
    as: if `small == 0`, `small = (large > 96)`; then `large = small`, `small = 64`. Thus with one actuator, vibration
    enabled, live play, and `small = 0`, input `large = 96` writes `(64, 0)` whereas `large = 97` writes `(64, 1)`.
 
-Proof: `src/boot/libpad.c`; `src/boot/pad_port.cpp`, `ControlManagerClass::PSPort::open()`, `ControlManagerClass::PSPort::update()`, `ControlManagerClass::PSPort::read()`; `src/boot/pad_manager.cpp`, `ControlManagerClass::initialize()`, `ControlManagerClass::update()`; `src/boot/control.cpp`, `Control::update()`, `Control::getPressedButtons()`; `src/boot/race_input.cpp`, `scalePadPressure()`, `RaceInput::read()`, `RaceInput::setMotors()`; `include/pad_internal.h`, `include/control.h`, `include/race_input.h`; `src/data/bss_game.c`, `g_padDmaBuffers`.
+Proof: `src/sdk/libpad/libpad.c`; `src/system/pad_port.cpp`, `ControlManagerClass::PSPort::open()`, `ControlManagerClass::PSPort::update()`, `ControlManagerClass::PSPort::read()`, `g_padDmaBuffers`; `src/system/pad_manager.cpp`, `ControlManagerClass::initialize()`, `ControlManagerClass::update()`; `src/system/control.cpp`, `Control::update()`, `Control::getPressedButtons()`; `src/race/race_input.cpp`, `scalePadPressure()`, `RaceInput::read()`, `RaceInput::setMotors()`; `include/sdk/pad_internal.h`, `include/system/control.h`, `include/race/race_input.h`.

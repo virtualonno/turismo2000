@@ -1,8 +1,8 @@
 # Sound
 
 The EE sound driver schedules **24 voices** (`SOUND_VOICE_COUNT = 24`, 44 bytes per `SoundVoice` in
-`g_soundVoiceState`, `include/sound_driver.h`) and forwards batched updates to `RSPU2DRV.IRX` on the IOP through
-`sceSpu2Remote()` (`src/boot/sound_rpc.c`, `include/spu2_remote.h`). One car can occupy up to eight voices simultaneously
+`g_soundVoiceState`, `include/sound/sound_driver.h`) and forwards batched updates to `RSPU2DRV.IRX` on the IOP through
+`sceSpu2Remote()` (`src/sdk/libsdr/sound_rpc.c`, `include/sound/spu2_remote.h`). One car can occupy up to eight voices simultaneously
 (two cross-fading engine loops, two exhaust loops, plus turbo, kerb, squeal, and off-road effects), so the allocator
 arbitrates voice theft by unsigned byte priority, where smaller numbers have higher priority. The driver computes pitch
 for 44,100 Hz samples while the SPU2 plays at 48,000 Hz.
@@ -11,13 +11,13 @@ for 44,100 Hz samples while the SPU2 plays at 48,000 Hz.
 
 | Component | Units | Role |
 | --- | --- | --- |
-| Per-car spatialization | `src/boot/race_entry.cpp`, `src/boot/entry_sound.cpp` | Camera-space distance, pan, Doppler pitch, priority, and impact triggers |
-| Voice allocation & control | `src/boot/sound_voice.s` | Hand-written 24-voice scanner (`allocateSoundVoice()`) and handle mutators |
-| Effects & banks | `src/boot/sound_voice_params.cpp`, `src/boot/sound_banks.cpp` | Sustained effect voices, one-shot samples, and bank memory |
-| Engine loops & sequencer | `src/boot/sequencer.c` | Dual-channel RPM cross-fade and 16-track music sequencer |
-| SPU2 RPC batching | `src/boot/voice_update.c`, `src/boot/sound_rpc.c` | Key status poll, key-off, packed attribute send, key-on, and reverb masks |
+| Per-car spatialization | `src/race/race_entry.cpp`, `src/race/entry_sound.cpp` | Camera-space distance, pan, Doppler pitch, priority, and impact triggers |
+| Voice allocation & control | `src/sound/sound_voice.S` | Hand-written 24-voice scanner (`allocateSoundVoice()`) and handle mutators |
+| Effects & banks | `src/sound/sound_voice_params.cpp`, `src/app/sound_banks.cpp` | Sustained effect voices, one-shot samples, and bank memory |
+| Engine loops & sequencer | `src/sound/sequencer.c` | Dual-channel RPM cross-fade and 16-track music sequencer |
+| SPU2 RPC batching | `src/sound/voice_update.c`, `src/sdk/libsdr/sound_rpc.c` | Key status poll, key-off, packed attribute send, key-on, and reverb masks |
 
-In `runFrameThread()` (`src/boot/game_object.cpp`), `updateSequencer()` and `updateVoicesIfEnabled()` execute at the
+In `runFrameThread()` (`src/app/game_object.cpp`), `updateSequencer()` and `updateVoicesIfEnabled()` execute at the
 **start** of each frame, **before** `g_frameObject->update()` calls `RaceEntryCar::updateSound()`. Car sound mutations
 written during frame $n$ therefore reach the SPU2 on frame $n + 1$'s `updateSoundVoices()`.
 
@@ -50,7 +50,7 @@ sequenceDiagram
 ## Voice handles, theft, and retrigger ordering
 
 Owners retain a `signed char` voice handle (`-1` when unbound) whose address is stored inside `SoundVoice::handle`.
-`allocateSoundVoice()` (`src/boot/sound_voice.s`) scans forward past `lastVoice` (stride 44 bytes via `(4i + i) * 8 + 4i`),
+`allocateSoundVoice()` (`src/sound/sound_voice.S`) scans forward past `lastVoice` (stride 44 bytes via `(4i + i) * 8 + 4i`),
 skipping locked voices. When no voice is idle, a second pass steals an unlocked voice whose priority byte is `>=` the
 request (among equal priorities preferring silent, else oldest; across distinct priorities preferring the later-found
 candidate), writes `-1` to the evicted owner's handle, and returns the locked voice index.
@@ -63,16 +63,16 @@ candidate), writes `-1` to the evicted owner's handle, and returns the locked vo
 
 ## Worked spatialization, priority-wrap, and retrigger traces
 
-1. **Non-primary car at distance 16, lateral +8, pitch 1.25 (`EntrySound::update()`, `src/boot/entry_sound.cpp`):**
+1. **Non-primary car at distance 16, lateral +8, pitch 1.25 (`EntrySound::update()`, `src/race/entry_sound.cpp`):**
    viewing from inside another car (`viewKind != VIEW_OUTSIDE`, so `range = 8.0f`, `primary = 0`):
    - `pan = 8 / 16 = 0.5`; `gain = 8 / 16 = 0.5`.
    - `leftGain = (0.5 + 1.0) * 0.5 * 0.5 = 0.375`; `rightGain = (1.0 - 0.5) * 0.5 * 0.5 = 0.125`.
    - Clamped to `[-1, 1]` and halved: `left = 0.1875`, `right = 0.0625`.
-   - Scaled by `g_litFullVolume = 16383.0f` for a full-volume sustained effect: left `3,071`, right `1,023`.
+   - Scaled by `16383.0f` for a full-volume sustained effect: left `3,071`, right `1,023`.
    - Engine receives priority `16 * 6 = 96`, exhaust `97`, both with `toSpuPitch(1.25f) = 5120`.
 2. **Opposite pan channels for sustained effects vs impacts:** at `pan = +1.0`, sustained sounds compute
    `leftGain = gain` and `rightGain = 0.0`. Impact playback converts the same `pan` to `position = 127` and calls
-   `panSoundVolume()` (`src/boot/voice_update.c`), reading `g_soundPanTable[127 - 127] = 0` for left and
+   `panSoundVolume()` (`src/sound/voice_update.c`), reading `g_soundPanTable[127 - 127] = 0` for left and
    `g_soundPanTable[127] = 16384` for right (`>> 14`), giving zero left and full level right ([findings.md](../findings.md)).
 3. **Unsigned byte priority wrap at distance 42:** `priority = 42 * 6 = 252`. Engine (`252`), exhaust (`253`), turbo
    (`254`), and kerb (`255`) remain low-priority, whereas squeal (`252 + 4 = 256 -> 0`) and off-road (`252 + 5 = 257 -> 1`)
@@ -82,4 +82,4 @@ candidate), writes `-1` to the evicted owner's handle, and returns the locked vo
    `on`, sending `SPU2_SET_KEY(0, 0x08)`, then `SPU2_SET_VOICES` with `voices = 0x08`, `mask = 0x60093`, and scaled
    pitch `3763` (for input `4096`), then `SPU2_SET_KEY(1, 0x08)`.
 
-Proof: `src/boot/game_object.cpp`, `runFrameThread()`; `src/boot/race_festival.cpp`; `src/boot/race_entry.cpp`, `RaceEntryCar::updateSound()`; `src/boot/entry_sound.cpp`, `EntrySound::update()`, `toSpuVolume()`, `toSpuPitch()`; `src/boot/sequencer.c`, `updateEngineSound()`, `setEngineSoundPriority()`, `playSoundVoice()`; `src/boot/sound_voice.s`, `allocateSoundVoice()`, `startSoundVoice()`, `setVoicePriority()`; `src/boot/sound_voice_params.cpp`, `updateEffectVoice()`, `playSoundEffect()`, `playSoundSample()`; `src/boot/voice_update.c`, `updateVoicesIfEnabled()`, `updateSoundVoices()`, `panSoundVolume()`; `src/boot/sound_rpc.c`, `sceSpu2Remote()`; `include/entry_sound.h`, `include/sound_driver.h`, `include/spu2_remote.h`.
+Proof: `src/app/game_object.cpp`, `runFrameThread()`; `src/race/race_festival.cpp`; `src/race/race_entry.cpp`, `RaceEntryCar::updateSound()`; `src/race/entry_sound.cpp`, `EntrySound::update()`, `toSpuVolume()`, `toSpuPitch()`; `src/sound/sequencer.c`, `updateEngineSound()`, `setEngineSoundPriority()`, `playSoundVoice()`; `src/sound/sound_voice.S`, `allocateSoundVoice()`, `startSoundVoice()`, `setVoicePriority()`; `src/sound/sound_voice_params.cpp`, `updateEffectVoice()`, `playSoundEffect()`, `playSoundSample()`; `src/sound/voice_update.c`, `updateVoicesIfEnabled()`, `updateSoundVoices()`, `panSoundVolume()`; `src/sdk/libsdr/sound_rpc.c`, `sceSpu2Remote()`; `include/race/entry_sound.h`, `include/sound/sound_driver.h`, `include/sound/spu2_remote.h`.

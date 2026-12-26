@@ -27,14 +27,16 @@ slots, and memory layouts:
 - **Data and method members:** RTTI names classes, not members. Virtual method names follow vtable slots and call sites;
   fields follow reads, writes, units, and fixed-point scales.
 - **Emitted template and inline copies:** `ee-gcc 2.9-ee-990721` emits template and inline member bodies in each C++
-  translation unit that instantiates them, and the link retained each copy. The virtual tables for `Transitive<1>` point
-  to the copy in `src/boot/taiken_sequence.cpp`; per-unit copies emitted in other menu units are named for their owning
-  unit (for example `updateRulerMpegTransitive1()` in `src/boot/ruler_mpeg.cpp` and `updateBlur2DTransitive1()` in
-  `src/boot/blur_2d.cpp`), and out-of-line inline-member copies carry their original GNU v2 mangled assembler names.
-- **Type-info helpers:** each class's type-info accessor uses `get<Class>TypeInfo()` in source and the GNU v2 `__tf*`
-  assembler name declared in `include/type_info.h` and `include/menu_type_info.h`.
-- **Contiguous data units:** objects laid out back to back in one ELF section are modeled as one typed struct per file
-  in `src/data/`, exporting member addresses through file-scope `.globl` assembly aliases.
+  translation unit that instantiates them (`Transitive<1>::update()` and `Transitive<2>::update()` from
+  `include/menu/menu_transitive.h`), and the original link retained each per-unit copy. Out-of-line inline members emitted
+  through `#pragma implementation` carry their native GNU v2 C++ mangled symbols.
+- **Type-info helpers:** `ee-gcc` emits GNU v2 RTTI (`__tf*` / `__ti*`) natively for game C++ polymorphic classes;
+  a manual RTTI initializer using `include/system/type_info.h` remains only for anonymous-namespace `PrintTarget` in
+  `src/system/vsprintf.cpp` (whose compiler-generated mangled name includes the retail build salt `aUbw41`).
+- **Common-block ordering:** all initialized and zero-initialized globals live in their owning C/C++ translation units;
+  linker-placed `SHN_COMMON` symbols (RTTI descriptors, `errno`, `gPglContext`, `gPglDisplay`, and
+  `gPrintTargetTypeInfo`) follow Sony GNU `ld 2.9` size-clamped alignment and `-G8` `.sbss` routing declared under
+  `config/gt2000/`.
 
 ## Symbols whose spelling affects generated code
 

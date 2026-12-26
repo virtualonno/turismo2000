@@ -7,7 +7,7 @@
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
-        "complete_units": 240,
+        "complete_units": 238,
         "fuzzy_match_percent": 100.0,
         "matched_code": 407476,
         "matched_code_percent": 100.0,
@@ -18,7 +18,7 @@
         "total_code": 407476,
         "total_data": 0,
         "total_functions": 2079,
-        "total_units": 240
+        "total_units": 238
       },
       "name": "Game"
     },
@@ -50,7 +50,7 @@
     "complete_code_percent": 100.0,
     "complete_data": 314020,
     "complete_data_percent": 100.0,
-    "complete_units": 254,
+    "complete_units": 252,
     "fuzzy_match_percent": 100.0,
     "matched_code": 418428,
     "matched_code_percent": 100.0,
@@ -61,7 +61,7 @@
     "total_code": 418428,
     "total_data": 314020,
     "total_functions": 2269,
-    "total_units": 254
+    "total_units": 252
   },
   "units": [
     {
@@ -116,9 +116,9 @@
         "progress_categories": [
           "asm"
         ],
-        "source_path": "src/boot/crt0.s"
+        "source_path": "src/app/crt0.S"
       },
-      "name": "src/boot/crt0.s"
+      "name": "src/app/crt0.S"
     },
     {
       "functions": [
@@ -228,9 +228,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/main.cpp"
+        "source_path": "src/app/main.cpp"
       },
-      "name": "src/boot/main.cpp"
+      "name": "src/app/main.cpp"
     },
     {
       "functions": [
@@ -324,9 +324,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/opening_image.cpp"
+        "source_path": "src/app/opening_image.cpp"
       },
-      "name": "src/boot/opening_image.cpp"
+      "name": "src/app/opening_image.cpp"
     },
     {
       "functions": [
@@ -342,7 +342,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructDmaPacketBuffers",
+          "name": "_GLOBAL_$I$__16DmaPacketBuffers",
           "size": 32
         }
       ],
@@ -370,9 +370,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/dma_buffers.cpp"
+        "source_path": "src/app/dma_buffers.cpp"
       },
-      "name": "src/boot/dma_buffers.cpp"
+      "name": "src/app/dma_buffers.cpp"
     },
     {
       "functions": [
@@ -471,9 +471,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/game_object.cpp"
+        "source_path": "src/app/game_object.cpp"
       },
-      "name": "src/boot/game_object.cpp"
+      "name": "src/app/game_object.cpp"
     },
     {
       "functions": [
@@ -557,9 +557,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/sound_banks.cpp"
+        "source_path": "src/app/sound_banks.cpp"
       },
-      "name": "src/boot/sound_banks.cpp"
+      "name": "src/app/sound_banks.cpp"
     },
     {
       "functions": [
@@ -595,7 +595,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyMenuObjectHeap",
+          "name": "_GLOBAL_$D$update__Q29gt2k_menu7TopMenu",
           "size": 36
         },
         {
@@ -605,7 +605,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructMenuObjectHeap",
+          "name": "_GLOBAL_$I$update__Q29gt2k_menu7TopMenu",
           "size": 36
         },
         {
@@ -668,9 +668,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/top_menu.cpp"
+        "source_path": "src/menu/top_menu.cpp"
       },
-      "name": "src/boot/top_menu.cpp"
+      "name": "src/menu/top_menu.cpp"
     },
     {
       "functions": [
@@ -1311,7 +1311,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateMenuTransitive1",
+          "name": "gt2k_menu::Transitive<1>::update",
           "size": 116
         },
         {
@@ -1321,7 +1321,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateMenuTransitive2",
+          "name": "gt2k_menu::Transitive<2>::update",
           "size": 120
         },
         {
@@ -1534,9 +1534,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/taiken_sequence.cpp"
+        "source_path": "src/menu/taiken_sequence.cpp"
       },
-      "name": "src/boot/taiken_sequence.cpp"
+      "name": "src/menu/taiken_sequence.cpp"
     },
     {
       "functions": [
@@ -1547,7 +1547,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateRulerMpegTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -1587,12 +1587,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getRulerMpegTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyRulerMpegTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -1625,9 +1625,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/ruler_mpeg.cpp"
+        "source_path": "src/menu/ruler_mpeg.cpp"
       },
-      "name": "src/boot/ruler_mpeg.cpp"
+      "name": "src/menu/ruler_mpeg.cpp"
     },
     {
       "functions": [
@@ -1643,7 +1643,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateRulerUnitTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -1688,17 +1688,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getRulerUnitImage1TypeInfo",
+          "name": "__tfQ29gt2k_menut5Image1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getRulerUnitTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyRulerUnitTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -1731,9 +1731,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/ruler_unit.cpp"
+        "source_path": "src/menu/ruler_unit.cpp"
       },
-      "name": "src/boot/ruler_unit.cpp"
+      "name": "src/menu/ruler_unit.cpp"
     },
     {
       "functions": [
@@ -1844,7 +1844,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateSelectColorUnitTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -1854,12 +1854,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getSelectColorUnitRectangle1TypeInfo",
+          "name": "__tfQ29gt2k_menut9Rectangle1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroySelectColorUnitRectangle1",
+          "name": "_$_Q29gt2k_menut9Rectangle1i1",
           "size": 132
         },
         {
@@ -1869,12 +1869,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getSelectColorUnitImage1TypeInfo",
+          "name": "__tfQ29gt2k_menut5Image1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroySelectColorUnitImage1",
+          "name": "_$_Q29gt2k_menut5Image1i1",
           "size": 132
         },
         {
@@ -1884,12 +1884,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getSelectColorUnitTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroySelectColorUnitTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -1922,9 +1922,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/select_color_unit.cpp"
+        "source_path": "src/menu/select_color_unit.cpp"
       },
-      "name": "src/boot/select_color_unit.cpp"
+      "name": "src/menu/select_color_unit.cpp"
     },
     {
       "functions": [
@@ -1970,12 +1970,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getMenuModelTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateMenuModelTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -1985,7 +1985,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyMenuModelTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -2018,9 +2018,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_model.cpp"
+        "source_path": "src/menu/menu_model.cpp"
       },
-      "name": "src/boot/menu_model.cpp"
+      "name": "src/menu/menu_model.cpp"
     },
     {
       "functions": [
@@ -2046,7 +2046,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateMpegImageTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -2081,12 +2081,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getMpegImageTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyMpegImageTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -2119,9 +2119,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mpeg_image.cpp"
+        "source_path": "src/menu/mpeg_image.cpp"
       },
-      "name": "src/boot/mpeg_image.cpp"
+      "name": "src/menu/mpeg_image.cpp"
     },
     {
       "functions": [
@@ -2227,17 +2227,17 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getSideRulerImage1TypeInfo",
+          "name": "__tfQ29gt2k_menut5Image1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getSideRulerTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateSideRulerTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -2247,7 +2247,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroySideRulerTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -2280,9 +2280,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/side_ruler.cpp"
+        "source_path": "src/menu/side_ruler.cpp"
       },
-      "name": "src/boot/side_ruler.cpp"
+      "name": "src/menu/side_ruler.cpp"
     },
     {
       "functions": [
@@ -2298,7 +2298,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updatePeakLightTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -2333,12 +2333,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getPeakLightTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyPeakLightTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -2371,9 +2371,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/peak_light.cpp"
+        "source_path": "src/menu/peak_light.cpp"
       },
-      "name": "src/boot/peak_light.cpp"
+      "name": "src/menu/peak_light.cpp"
     },
     {
       "functions": [
@@ -2424,12 +2424,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getCameraManTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateCameraManTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -2439,7 +2439,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyCameraManTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -2472,9 +2472,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/camera_man.cpp"
+        "source_path": "src/menu/camera_man.cpp"
       },
-      "name": "src/boot/camera_man.cpp"
+      "name": "src/menu/camera_man.cpp"
     },
     {
       "functions": [
@@ -2508,9 +2508,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_range.cpp"
+        "source_path": "src/menu/menu_range.cpp"
       },
-      "name": "src/boot/menu_range.cpp"
+      "name": "src/menu/menu_range.cpp"
     },
     {
       "functions": [
@@ -2574,9 +2574,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_timer.cpp"
+        "source_path": "src/menu/menu_timer.cpp"
       },
-      "name": "src/boot/menu_timer.cpp"
+      "name": "src/menu/menu_timer.cpp"
     },
     {
       "functions": [
@@ -2637,7 +2637,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyMenuShowroom",
+          "name": "_GLOBAL_$D$initialize__12MenuShowroom",
           "size": 60
         },
         {
@@ -2647,7 +2647,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructMenuShowroom",
+          "name": "_GLOBAL_$I$initialize__12MenuShowroom",
           "size": 124
         },
         {
@@ -2680,9 +2680,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/showroom.cpp"
+        "source_path": "src/menu/showroom.cpp"
       },
-      "name": "src/boot/showroom.cpp"
+      "name": "src/menu/showroom.cpp"
     },
     {
       "functions": [
@@ -2713,12 +2713,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyMenuMovie",
+          "name": "MenuMovie::_GLOBAL_$D$open",
           "size": 88
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructMenuMovie",
+          "name": "MenuMovie::_GLOBAL_$I$open",
           "size": 32
         }
       ],
@@ -2746,9 +2746,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_movie.cpp"
+        "source_path": "src/menu/menu_movie.cpp"
       },
-      "name": "src/boot/menu_movie.cpp"
+      "name": "src/menu/menu_movie.cpp"
     },
     {
       "functions": [
@@ -2759,7 +2759,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "updateBlur2DTransitive1",
+          "name": "update__Q29gt2k_menut10Transitive1i1",
           "size": 116
         },
         {
@@ -2794,12 +2794,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getBlur2DTransitive1TypeInfo",
+          "name": "__tfQ29gt2k_menut10Transitive1i1",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyBlur2DTransitive1",
+          "name": "_$_Q29gt2k_menut10Transitive1i1",
           "size": 132
         },
         {
@@ -2832,9 +2832,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/blur_2d.cpp"
+        "source_path": "src/menu/blur_2d.cpp"
       },
-      "name": "src/boot/blur_2d.cpp"
+      "name": "src/menu/blur_2d.cpp"
     },
     {
       "functions": [
@@ -2940,22 +2940,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::getParam3",
+          "name": "gt2k_menu::Drawable::getEffectW",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::getParam2",
+          "name": "gt2k_menu::Drawable::getEffectZ",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::getParam1",
+          "name": "gt2k_menu::Drawable::getEffectY",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::getParam0",
+          "name": "gt2k_menu::Drawable::getEffectX",
           "size": 8
         },
         {
@@ -3025,22 +3025,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::addParam3",
+          "name": "gt2k_menu::Drawable::addEffectW",
           "size": 16
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::addParam2",
+          "name": "gt2k_menu::Drawable::addEffectZ",
           "size": 16
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::addParam1",
+          "name": "gt2k_menu::Drawable::addEffectY",
           "size": 16
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::addParam0",
+          "name": "gt2k_menu::Drawable::addEffectX",
           "size": 16
         },
         {
@@ -3125,22 +3125,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::setParam3",
+          "name": "gt2k_menu::Drawable::setEffectW",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::setParam2",
+          "name": "gt2k_menu::Drawable::setEffectZ",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::setParam1",
+          "name": "gt2k_menu::Drawable::setEffectY",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "gt2k_menu::Drawable::setParam0",
+          "name": "gt2k_menu::Drawable::setEffectX",
           "size": 8
         },
         {
@@ -3353,9 +3353,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_drawables.cpp"
+        "source_path": "src/menu/menu_drawables.cpp"
       },
-      "name": "src/boot/menu_drawables.cpp"
+      "name": "src/menu/menu_drawables.cpp"
     },
     {
       "functions": [
@@ -3481,7 +3481,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyMenuObjectRootInstance",
+          "name": "gt2k_menu::Object::_GLOBAL_$D$insertAfter",
           "size": 36
         },
         {
@@ -3491,7 +3491,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructMenuObjectRootInstance",
+          "name": "gt2k_menu::Object::_GLOBAL_$I$insertAfter",
           "size": 56
         },
         {
@@ -3566,7 +3566,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructMenuObjectAfter",
+          "name": "gt2k_menu::Object::Object",
           "size": 92
         },
         {
@@ -3576,7 +3576,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructMenuObjectBelow",
+          "name": "gt2k_menu::Object::Object",
           "size": 92
         },
         {
@@ -3654,9 +3654,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_object.cpp"
+        "source_path": "src/menu/menu_object.cpp"
       },
-      "name": "src/boot/menu_object.cpp"
+      "name": "src/menu/menu_object.cpp"
     },
     {
       "functions": [
@@ -3875,9 +3875,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_script.cpp"
+        "source_path": "src/menu/menu_script.cpp"
       },
-      "name": "src/boot/menu_script.cpp"
+      "name": "src/menu/menu_script.cpp"
     },
     {
       "functions": [
@@ -3911,9 +3911,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_stub.cpp"
+        "source_path": "src/menu/menu_stub.cpp"
       },
-      "name": "src/boot/menu_stub.cpp"
+      "name": "src/menu/menu_stub.cpp"
     },
     {
       "functions": [
@@ -3952,9 +3952,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/attract_movie.cpp"
+        "source_path": "src/menu/attract_movie.cpp"
       },
-      "name": "src/boot/attract_movie.cpp"
+      "name": "src/menu/attract_movie.cpp"
     },
     {
       "functions": [
@@ -4128,9 +4128,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_base.cpp"
+        "source_path": "src/race/race_base.cpp"
       },
-      "name": "src/boot/race_base.cpp"
+      "name": "src/race/race_base.cpp"
     },
     {
       "functions": [
@@ -4296,12 +4296,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyCourseArena",
+          "name": "_GLOBAL_$D$initializeCourseArena",
           "size": 48
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructCourseArena",
+          "name": "_GLOBAL_$I$initializeCourseArena",
           "size": 56
         },
         {
@@ -4349,9 +4349,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/course_loader.cpp"
+        "source_path": "src/race/course_loader.cpp"
       },
-      "name": "src/boot/course_loader.cpp"
+      "name": "src/race/course_loader.cpp"
     },
     {
       "functions": [
@@ -4550,9 +4550,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/course_surface.cpp"
+        "source_path": "src/race/course_surface.cpp"
       },
-      "name": "src/boot/course_surface.cpp"
+      "name": "src/race/course_surface.cpp"
     },
     {
       "functions": [
@@ -4606,9 +4606,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_display.cpp"
+        "source_path": "src/race/race_display.cpp"
       },
-      "name": "src/boot/race_display.cpp"
+      "name": "src/race/race_display.cpp"
     },
     {
       "functions": [
@@ -4862,9 +4862,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_entry.cpp"
+        "source_path": "src/race/race_entry.cpp"
       },
-      "name": "src/boot/race_entry.cpp"
+      "name": "src/race/race_entry.cpp"
     },
     {
       "functions": [
@@ -4990,7 +4990,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyRaceHeap",
+          "name": "_GLOBAL_$D$addRaceHeapMemory",
           "size": 36
         },
         {
@@ -5000,7 +5000,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructRaceHeap",
+          "name": "_GLOBAL_$I$addRaceHeapMemory",
           "size": 36
         },
         {
@@ -5033,9 +5033,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/entry_factory.cpp"
+        "source_path": "src/race/entry_factory.cpp"
       },
-      "name": "src/boot/entry_factory.cpp"
+      "name": "src/race/entry_factory.cpp"
     },
     {
       "functions": [
@@ -5169,9 +5169,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_input.cpp"
+        "source_path": "src/race/race_input.cpp"
       },
-      "name": "src/boot/race_input.cpp"
+      "name": "src/race/race_input.cpp"
     },
     {
       "functions": [
@@ -5285,9 +5285,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/entry_list.cpp"
+        "source_path": "src/race/entry_list.cpp"
       },
-      "name": "src/boot/entry_list.cpp"
+      "name": "src/race/entry_list.cpp"
     },
     {
       "functions": [
@@ -5371,9 +5371,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/entry_sound.cpp"
+        "source_path": "src/race/entry_sound.cpp"
       },
-      "name": "src/boot/entry_sound.cpp"
+      "name": "src/race/entry_sound.cpp"
     },
     {
       "functions": [
@@ -5457,9 +5457,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_pause.cpp"
+        "source_path": "src/race/race_pause.cpp"
       },
-      "name": "src/boot/race_pause.cpp"
+      "name": "src/race/race_pause.cpp"
     },
     {
       "functions": [
@@ -5628,9 +5628,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_festival.cpp"
+        "source_path": "src/race/race_festival.cpp"
       },
-      "name": "src/boot/race_festival.cpp"
+      "name": "src/race/race_festival.cpp"
     },
     {
       "functions": [
@@ -5719,9 +5719,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/texture_pool.cpp"
+        "source_path": "src/race/texture_pool.cpp"
       },
-      "name": "src/boot/texture_pool.cpp"
+      "name": "src/race/texture_pool.cpp"
     },
     {
       "functions": [
@@ -5785,9 +5785,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/background_quad.cpp"
+        "source_path": "src/race/background_quad.cpp"
       },
-      "name": "src/boot/background_quad.cpp"
+      "name": "src/race/background_quad.cpp"
     },
     {
       "functions": [
@@ -5836,9 +5836,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/course_background.cpp"
+        "source_path": "src/race/course_background.cpp"
       },
-      "name": "src/boot/course_background.cpp"
+      "name": "src/race/course_background.cpp"
     },
     {
       "functions": [
@@ -5927,9 +5927,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_hud.cpp"
+        "source_path": "src/hud/race_hud.cpp"
       },
-      "name": "src/boot/race_hud.cpp"
+      "name": "src/hud/race_hud.cpp"
     },
     {
       "functions": [
@@ -5973,9 +5973,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/axis_q12.cpp"
+        "source_path": "src/physics/axis_q12.cpp"
       },
-      "name": "src/boot/axis_q12.cpp"
+      "name": "src/physics/axis_q12.cpp"
     },
     {
       "functions": [
@@ -6014,9 +6014,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/distance_approx.cpp"
+        "source_path": "src/physics/distance_approx.cpp"
       },
-      "name": "src/boot/distance_approx.cpp"
+      "name": "src/physics/distance_approx.cpp"
     },
     {
       "functions": [
@@ -6055,9 +6055,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/curve_table.cpp"
+        "source_path": "src/physics/curve_table.cpp"
       },
-      "name": "src/boot/curve_table.cpp"
+      "name": "src/physics/curve_table.cpp"
     },
     {
       "functions": [
@@ -6096,9 +6096,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/curve_short.cpp"
+        "source_path": "src/physics/curve_short.cpp"
       },
-      "name": "src/boot/curve_short.cpp"
+      "name": "src/physics/curve_short.cpp"
     },
     {
       "functions": [
@@ -6137,9 +6137,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/curve_pair.cpp"
+        "source_path": "src/physics/curve_pair.cpp"
       },
-      "name": "src/boot/curve_pair.cpp"
+      "name": "src/physics/curve_pair.cpp"
     },
     {
       "functions": [
@@ -6173,9 +6173,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/model_setup.cpp"
+        "source_path": "src/physics/model_setup.cpp"
       },
-      "name": "src/boot/model_setup.cpp"
+      "name": "src/physics/model_setup.cpp"
     },
     {
       "functions": [
@@ -6224,9 +6224,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/vehicle_stubs.cpp"
+        "source_path": "src/race/vehicle_stubs.cpp"
       },
-      "name": "src/boot/vehicle_stubs.cpp"
+      "name": "src/race/vehicle_stubs.cpp"
     },
     {
       "functions": [
@@ -6265,9 +6265,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/feedback_curve.cpp"
+        "source_path": "src/physics/feedback_curve.cpp"
       },
-      "name": "src/boot/feedback_curve.cpp"
+      "name": "src/physics/feedback_curve.cpp"
     },
     {
       "functions": [
@@ -6326,9 +6326,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/aero.cpp"
+        "source_path": "src/physics/aero.cpp"
       },
-      "name": "src/boot/aero.cpp"
+      "name": "src/physics/aero.cpp"
     },
     {
       "functions": [
@@ -6527,9 +6527,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/car_setup.cpp"
+        "source_path": "src/physics/car_setup.cpp"
       },
-      "name": "src/boot/car_setup.cpp"
+      "name": "src/physics/car_setup.cpp"
     },
     {
       "functions": [
@@ -6648,9 +6648,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/vehicle_init.cpp"
+        "source_path": "src/physics/vehicle_init.cpp"
       },
-      "name": "src/boot/vehicle_init.cpp"
+      "name": "src/physics/vehicle_init.cpp"
     },
     {
       "functions": [
@@ -6749,9 +6749,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/enemy_line.cpp"
+        "source_path": "src/ai/enemy_line.cpp"
       },
-      "name": "src/boot/enemy_line.cpp"
+      "name": "src/ai/enemy_line.cpp"
     },
     {
       "functions": [
@@ -6800,9 +6800,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/steering_feedback.cpp"
+        "source_path": "src/physics/steering_feedback.cpp"
       },
-      "name": "src/boot/steering_feedback.cpp"
+      "name": "src/physics/steering_feedback.cpp"
     },
     {
       "functions": [
@@ -6841,9 +6841,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/angle_step.cpp"
+        "source_path": "src/physics/angle_step.cpp"
       },
-      "name": "src/boot/angle_step.cpp"
+      "name": "src/physics/angle_step.cpp"
     },
     {
       "functions": [
@@ -6932,9 +6932,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/engine_performance.cpp"
+        "source_path": "src/physics/engine_performance.cpp"
       },
-      "name": "src/boot/engine_performance.cpp"
+      "name": "src/physics/engine_performance.cpp"
     },
     {
       "functions": [
@@ -6978,9 +6978,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/engine_limits.cpp"
+        "source_path": "src/physics/engine_limits.cpp"
       },
-      "name": "src/boot/engine_limits.cpp"
+      "name": "src/physics/engine_limits.cpp"
     },
     {
       "functions": [
@@ -7044,9 +7044,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/transmission.cpp"
+        "source_path": "src/physics/transmission.cpp"
       },
-      "name": "src/boot/transmission.cpp"
+      "name": "src/physics/transmission.cpp"
     },
     {
       "functions": [
@@ -7090,9 +7090,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/tire_dimensions.cpp"
+        "source_path": "src/physics/tire_dimensions.cpp"
       },
-      "name": "src/boot/tire_dimensions.cpp"
+      "name": "src/physics/tire_dimensions.cpp"
     },
     {
       "functions": [
@@ -7136,9 +7136,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/gear_ratios.cpp"
+        "source_path": "src/physics/gear_ratios.cpp"
       },
-      "name": "src/boot/gear_ratios.cpp"
+      "name": "src/physics/gear_ratios.cpp"
     },
     {
       "functions": [
@@ -7177,9 +7177,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/wheel_slip.cpp"
+        "source_path": "src/physics/wheel_slip.cpp"
       },
-      "name": "src/boot/wheel_slip.cpp"
+      "name": "src/physics/wheel_slip.cpp"
     },
     {
       "functions": [
@@ -7213,9 +7213,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/wheel_contact_gain.cpp"
+        "source_path": "src/physics/wheel_contact_gain.cpp"
       },
-      "name": "src/boot/wheel_contact_gain.cpp"
+      "name": "src/physics/wheel_contact_gain.cpp"
     },
     {
       "functions": [
@@ -7259,9 +7259,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/vehicle_settings.cpp"
+        "source_path": "src/physics/vehicle_settings.cpp"
       },
-      "name": "src/boot/vehicle_settings.cpp"
+      "name": "src/physics/vehicle_settings.cpp"
     },
     {
       "functions": [
@@ -7330,9 +7330,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/steering_assist.cpp"
+        "source_path": "src/ai/steering_assist.cpp"
       },
-      "name": "src/boot/steering_assist.cpp"
+      "name": "src/ai/steering_assist.cpp"
     },
     {
       "functions": [
@@ -7411,9 +7411,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/ai_driver.cpp"
+        "source_path": "src/ai/ai_driver.cpp"
       },
-      "name": "src/boot/ai_driver.cpp"
+      "name": "src/ai/ai_driver.cpp"
     },
     {
       "functions": [
@@ -7642,9 +7642,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/ai_line_control.cpp"
+        "source_path": "src/ai/ai_line_control.cpp"
       },
-      "name": "src/boot/ai_line_control.cpp"
+      "name": "src/ai/ai_line_control.cpp"
     },
     {
       "functions": [
@@ -7688,9 +7688,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/gear_shift.cpp"
+        "source_path": "src/ai/gear_shift.cpp"
       },
-      "name": "src/boot/gear_shift.cpp"
+      "name": "src/ai/gear_shift.cpp"
     },
     {
       "functions": [
@@ -7784,9 +7784,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/differential.cpp"
+        "source_path": "src/physics/differential.cpp"
       },
-      "name": "src/boot/differential.cpp"
+      "name": "src/physics/differential.cpp"
     },
     {
       "functions": [
@@ -7970,9 +7970,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/drivetrain.cpp"
+        "source_path": "src/physics/drivetrain.cpp"
       },
-      "name": "src/boot/drivetrain.cpp"
+      "name": "src/physics/drivetrain.cpp"
     },
     {
       "functions": [
@@ -8041,9 +8041,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/wheel_direction.cpp"
+        "source_path": "src/physics/wheel_direction.cpp"
       },
-      "name": "src/boot/wheel_direction.cpp"
+      "name": "src/physics/wheel_direction.cpp"
     },
     {
       "functions": [
@@ -8177,9 +8177,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/suspension.cpp"
+        "source_path": "src/physics/suspension.cpp"
       },
-      "name": "src/boot/suspension.cpp"
+      "name": "src/physics/suspension.cpp"
     },
     {
       "functions": [
@@ -8223,9 +8223,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/body_corners.cpp"
+        "source_path": "src/physics/body_corners.cpp"
       },
-      "name": "src/boot/body_corners.cpp"
+      "name": "src/physics/body_corners.cpp"
     },
     {
       "functions": [
@@ -8279,9 +8279,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/wheel_offsets.cpp"
+        "source_path": "src/physics/wheel_offsets.cpp"
       },
-      "name": "src/boot/wheel_offsets.cpp"
+      "name": "src/physics/wheel_offsets.cpp"
     },
     {
       "functions": [
@@ -8320,9 +8320,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/wheel_magnitude.cpp"
+        "source_path": "src/physics/wheel_magnitude.cpp"
       },
-      "name": "src/boot/wheel_magnitude.cpp"
+      "name": "src/physics/wheel_magnitude.cpp"
     },
     {
       "functions": [
@@ -8381,9 +8381,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/tire_response.cpp"
+        "source_path": "src/physics/tire_response.cpp"
       },
-      "name": "src/boot/tire_response.cpp"
+      "name": "src/physics/tire_response.cpp"
     },
     {
       "functions": [
@@ -8452,9 +8452,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/wheel_motion.cpp"
+        "source_path": "src/physics/wheel_motion.cpp"
       },
-      "name": "src/boot/wheel_motion.cpp"
+      "name": "src/physics/wheel_motion.cpp"
     },
     {
       "functions": [
@@ -8533,9 +8533,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/suspension_motion.cpp"
+        "source_path": "src/physics/suspension_motion.cpp"
       },
-      "name": "src/boot/suspension_motion.cpp"
+      "name": "src/physics/suspension_motion.cpp"
     },
     {
       "functions": [
@@ -8594,9 +8594,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/car_proximity.cpp"
+        "source_path": "src/physics/car_proximity.cpp"
       },
-      "name": "src/boot/car_proximity.cpp"
+      "name": "src/physics/car_proximity.cpp"
     },
     {
       "functions": [
@@ -8635,9 +8635,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/course_sweep.cpp"
+        "source_path": "src/physics/course_sweep.cpp"
       },
-      "name": "src/boot/course_sweep.cpp"
+      "name": "src/physics/course_sweep.cpp"
     },
     {
       "functions": [
@@ -8761,9 +8761,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/collision_grid.cpp"
+        "source_path": "src/physics/collision_grid.cpp"
       },
-      "name": "src/boot/collision_grid.cpp"
+      "name": "src/physics/collision_grid.cpp"
     },
     {
       "functions": [
@@ -8832,9 +8832,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/collision_step.cpp"
+        "source_path": "src/physics/collision_step.cpp"
       },
-      "name": "src/boot/collision_step.cpp"
+      "name": "src/physics/collision_step.cpp"
     },
     {
       "functions": [
@@ -8878,9 +8878,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/lap_time.cpp"
+        "source_path": "src/race/lap_time.cpp"
       },
-      "name": "src/boot/lap_time.cpp"
+      "name": "src/race/lap_time.cpp"
     },
     {
       "functions": [
@@ -8949,9 +8949,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_gaps.cpp"
+        "source_path": "src/race/race_gaps.cpp"
       },
-      "name": "src/boot/race_gaps.cpp"
+      "name": "src/race/race_gaps.cpp"
     },
     {
       "functions": [
@@ -9015,9 +9015,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_order.cpp"
+        "source_path": "src/race/race_order.cpp"
       },
-      "name": "src/boot/race_order.cpp"
+      "name": "src/race/race_order.cpp"
     },
     {
       "functions": [
@@ -9081,9 +9081,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_timing.cpp"
+        "source_path": "src/race/race_timing.cpp"
       },
-      "name": "src/boot/race_timing.cpp"
+      "name": "src/race/race_timing.cpp"
     },
     {
       "functions": [
@@ -9157,9 +9157,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_step.cpp"
+        "source_path": "src/race/race_step.cpp"
       },
-      "name": "src/boot/race_step.cpp"
+      "name": "src/race/race_step.cpp"
     },
     {
       "functions": [
@@ -9238,9 +9238,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/automobile_camera.cpp"
+        "source_path": "src/camera/automobile_camera.cpp"
       },
-      "name": "src/boot/automobile_camera.cpp"
+      "name": "src/camera/automobile_camera.cpp"
     },
     {
       "functions": [
@@ -9299,9 +9299,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/camera_base.cpp"
+        "source_path": "src/camera/camera_base.cpp"
       },
-      "name": "src/boot/camera_base.cpp"
+      "name": "src/camera/camera_base.cpp"
     },
     {
       "functions": [
@@ -9395,9 +9395,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/course_camera.cpp"
+        "source_path": "src/camera/course_camera.cpp"
       },
-      "name": "src/boot/course_camera.cpp"
+      "name": "src/camera/course_camera.cpp"
     },
     {
       "functions": [
@@ -9551,9 +9551,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/race_camera.cpp"
+        "source_path": "src/camera/race_camera.cpp"
       },
-      "name": "src/boot/race_camera.cpp"
+      "name": "src/camera/race_camera.cpp"
     },
     {
       "functions": [
@@ -9747,9 +9747,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/camera_switcher.cpp"
+        "source_path": "src/camera/camera_switcher.cpp"
       },
-      "name": "src/boot/camera_switcher.cpp"
+      "name": "src/camera/camera_switcher.cpp"
     },
     {
       "functions": [
@@ -9823,9 +9823,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/menu_car_camera.cpp"
+        "source_path": "src/camera/menu_car_camera.cpp"
       },
-      "name": "src/boot/menu_car_camera.cpp"
+      "name": "src/camera/menu_car_camera.cpp"
     },
     {
       "functions": [
@@ -9954,9 +9954,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/simple_camera.cpp"
+        "source_path": "src/camera/simple_camera.cpp"
       },
-      "name": "src/boot/simple_camera.cpp"
+      "name": "src/camera/simple_camera.cpp"
     },
     {
       "functions": [
@@ -10185,9 +10185,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/sequencer.c"
+        "source_path": "src/sound/sequencer.c"
       },
-      "name": "src/boot/sequencer.c"
+      "name": "src/sound/sequencer.c"
     },
     {
       "functions": [
@@ -10251,9 +10251,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/voice_update.c"
+        "source_path": "src/sound/voice_update.c"
       },
-      "name": "src/boot/voice_update.c"
+      "name": "src/sound/voice_update.c"
     },
     {
       "functions": [
@@ -10367,9 +10367,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/sound_voice_params.cpp"
+        "source_path": "src/sound/sound_voice_params.cpp"
       },
-      "name": "src/boot/sound_voice_params.cpp"
+      "name": "src/sound/sound_voice_params.cpp"
     },
     {
       "functions": [
@@ -10438,9 +10438,9 @@
         "progress_categories": [
           "asm"
         ],
-        "source_path": "src/boot/sound_voice.s"
+        "source_path": "src/sound/sound_voice.S"
       },
-      "name": "src/boot/sound_voice.s"
+      "name": "src/sound/sound_voice.S"
     },
     {
       "functions": [
@@ -10519,9 +10519,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/bank_upload.c"
+        "source_path": "src/sound/bank_upload.c"
       },
-      "name": "src/boot/bank_upload.c"
+      "name": "src/sound/bank_upload.c"
     },
     {
       "functions": [
@@ -10587,7 +10587,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyIdleControl",
+          "name": "_GLOBAL_$D$initialize__19ControlManagerClass",
           "size": 36
         },
         {
@@ -10597,7 +10597,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructControlManager",
+          "name": "_GLOBAL_$I$initialize__19ControlManagerClass",
           "size": 76
         },
         {
@@ -10630,9 +10630,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pad_manager.cpp"
+        "source_path": "src/system/pad_manager.cpp"
       },
-      "name": "src/boot/pad_manager.cpp"
+      "name": "src/system/pad_manager.cpp"
     },
     {
       "functions": [
@@ -10776,9 +10776,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/control.cpp"
+        "source_path": "src/system/control.cpp"
       },
-      "name": "src/boot/control.cpp"
+      "name": "src/system/control.cpp"
     },
     {
       "functions": [
@@ -10857,9 +10857,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pad_port.cpp"
+        "source_path": "src/system/pad_port.cpp"
       },
-      "name": "src/boot/pad_port.cpp"
+      "name": "src/system/pad_port.cpp"
     },
     {
       "functions": [
@@ -10870,7 +10870,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructGameFont",
+          "name": "GameFont::GameFont",
           "size": 12
         },
         {
@@ -10895,7 +10895,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructGameFontInstance",
+          "name": "_GLOBAL_$I$rebaseFontFile",
           "size": 32
         }
       ],
@@ -10923,9 +10923,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/font.cpp"
+        "source_path": "src/graphics/font.cpp"
       },
-      "name": "src/boot/font.cpp"
+      "name": "src/graphics/font.cpp"
     },
     {
       "functions": [
@@ -11029,9 +11029,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/unit_arena.cpp"
+        "source_path": "src/system/unit_arena.cpp"
       },
-      "name": "src/boot/unit_arena.cpp"
+      "name": "src/system/unit_arena.cpp"
     },
     {
       "functions": [
@@ -11065,9 +11065,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/volume_read.cpp"
+        "source_path": "src/system/volume_read.cpp"
       },
-      "name": "src/boot/volume_read.cpp"
+      "name": "src/system/volume_read.cpp"
     },
     {
       "functions": [
@@ -11106,9 +11106,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/disc_read.cpp"
+        "source_path": "src/system/disc_read.cpp"
       },
-      "name": "src/boot/disc_read.cpp"
+      "name": "src/system/disc_read.cpp"
     },
     {
       "functions": [
@@ -11162,9 +11162,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/volume_directory.cpp"
+        "source_path": "src/system/volume_directory.cpp"
       },
-      "name": "src/boot/volume_directory.cpp"
+      "name": "src/system/volume_directory.cpp"
     },
     {
       "functions": [
@@ -11263,9 +11263,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/display.cpp"
+        "source_path": "src/graphics/display.cpp"
       },
-      "name": "src/boot/display.cpp"
+      "name": "src/graphics/display.cpp"
     },
     {
       "functions": [
@@ -11434,9 +11434,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/background_surface.cpp"
+        "source_path": "src/graphics/background_surface.cpp"
       },
-      "name": "src/boot/background_surface.cpp"
+      "name": "src/graphics/background_surface.cpp"
     },
     {
       "functions": [
@@ -11505,9 +11505,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/buffer_pool.cpp"
+        "source_path": "src/graphics/buffer_pool.cpp"
       },
-      "name": "src/boot/buffer_pool.cpp"
+      "name": "src/graphics/buffer_pool.cpp"
     },
     {
       "functions": [
@@ -11651,9 +11651,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/car_model.cpp"
+        "source_path": "src/graphics/car_model.cpp"
       },
-      "name": "src/boot/car_model.cpp"
+      "name": "src/graphics/car_model.cpp"
     },
     {
       "functions": [
@@ -11727,9 +11727,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/model_submit.cpp"
+        "source_path": "src/graphics/model_submit.cpp"
       },
-      "name": "src/boot/model_submit.cpp"
+      "name": "src/graphics/model_submit.cpp"
     },
     {
       "functions": [
@@ -11818,9 +11818,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mesh_submit.cpp"
+        "source_path": "src/graphics/mesh_submit.cpp"
       },
-      "name": "src/boot/mesh_submit.cpp"
+      "name": "src/graphics/mesh_submit.cpp"
     },
     {
       "functions": [
@@ -12014,9 +12014,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/material_callback.cpp"
+        "source_path": "src/graphics/material_callback.cpp"
       },
-      "name": "src/boot/material_callback.cpp"
+      "name": "src/graphics/material_callback.cpp"
     },
     {
       "functions": [
@@ -12205,9 +12205,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/tmpmpeg.cpp"
+        "source_path": "src/movie/tmpmpeg.cpp"
       },
-      "name": "src/boot/tmpmpeg.cpp"
+      "name": "src/movie/tmpmpeg.cpp"
     },
     {
       "functions": [
@@ -12326,9 +12326,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/display_mpeg_path3.cpp"
+        "source_path": "src/movie/display_mpeg_path3.cpp"
       },
-      "name": "src/boot/display_mpeg_path3.cpp"
+      "name": "src/movie/display_mpeg_path3.cpp"
     },
     {
       "functions": [
@@ -12399,7 +12399,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getDisplayMpegPath2BaseTypeInfo",
+          "name": "__tf11displayMpeg",
           "size": 60
         },
         {
@@ -12432,9 +12432,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/display_mpeg_path2.cpp"
+        "source_path": "src/movie/display_mpeg_path2.cpp"
       },
-      "name": "src/boot/display_mpeg_path2.cpp"
+      "name": "src/movie/display_mpeg_path2.cpp"
     },
     {
       "functions": [
@@ -12533,9 +12533,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/cdvd_stream.cpp"
+        "source_path": "src/movie/cdvd_stream.cpp"
       },
-      "name": "src/boot/cdvd_stream.cpp"
+      "name": "src/movie/cdvd_stream.cpp"
     },
     {
       "functions": [
@@ -12679,9 +12679,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/movie_demux.c"
+        "source_path": "src/movie/movie_demux.c"
       },
-      "name": "src/boot/movie_demux.c"
+      "name": "src/movie/movie_demux.c"
     },
     {
       "functions": [
@@ -12730,9 +12730,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/movie_audio_transfer.c"
+        "source_path": "src/movie/movie_audio_transfer.c"
       },
-      "name": "src/boot/movie_audio_transfer.c"
+      "name": "src/movie/movie_audio_transfer.c"
     },
     {
       "functions": [
@@ -13316,9 +13316,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/videodec.c"
+        "source_path": "src/movie/videodec.c"
       },
-      "name": "src/boot/videodec.c"
+      "name": "src/movie/videodec.c"
     },
     {
       "functions": [
@@ -13422,9 +13422,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pglu_sprites.c"
+        "source_path": "src/graphics/pgl/pglu_sprites.c"
       },
-      "name": "src/boot/pglu_sprites.c"
+      "name": "src/graphics/pgl/pglu_sprites.c"
     },
     {
       "functions": [
@@ -13748,9 +13748,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pglu_textures.c"
+        "source_path": "src/graphics/pgl/pglu_textures.c"
       },
-      "name": "src/boot/pglu_textures.c"
+      "name": "src/graphics/pgl/pglu_textures.c"
     },
     {
       "functions": [
@@ -13874,9 +13874,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_dma.c"
+        "source_path": "src/graphics/pgl/pgl_dma.c"
       },
-      "name": "src/boot/pgl_dma.c"
+      "name": "src/graphics/pgl/pgl_dma.c"
     },
     {
       "functions": [
@@ -13910,9 +13910,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_enable.c"
+        "source_path": "src/graphics/pgl/pgl_enable.c"
       },
-      "name": "src/boot/pgl_enable.c"
+      "name": "src/graphics/pgl/pgl_enable.c"
     },
     {
       "functions": [
@@ -13951,9 +13951,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_disable.c"
+        "source_path": "src/graphics/pgl/pgl_disable.c"
       },
-      "name": "src/boot/pgl_disable.c"
+      "name": "src/graphics/pgl/pgl_disable.c"
     },
     {
       "functions": [
@@ -13987,9 +13987,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_cull_face.c"
+        "source_path": "src/graphics/pgl/pgl_cull_face.c"
       },
-      "name": "src/boot/pgl_cull_face.c"
+      "name": "src/graphics/pgl/pgl_cull_face.c"
     },
     {
       "functions": [
@@ -14043,9 +14043,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_frame.c"
+        "source_path": "src/graphics/pgl/pgl_frame.c"
       },
-      "name": "src/boot/pgl_frame.c"
+      "name": "src/graphics/pgl/pgl_frame.c"
     },
     {
       "functions": [
@@ -14079,9 +14079,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_end_frame.c"
+        "source_path": "src/graphics/pgl/pgl_end_frame.c"
       },
-      "name": "src/boot/pgl_end_frame.c"
+      "name": "src/graphics/pgl/pgl_end_frame.c"
     },
     {
       "functions": [
@@ -14175,9 +14175,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_path.c"
+        "source_path": "src/graphics/pgl/pgl_path.c"
       },
-      "name": "src/boot/pgl_path.c"
+      "name": "src/graphics/pgl/pgl_path.c"
     },
     {
       "functions": [
@@ -14211,9 +14211,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_depth_buffer.c"
+        "source_path": "src/graphics/pgl/pgl_depth_buffer.c"
       },
-      "name": "src/boot/pgl_depth_buffer.c"
+      "name": "src/graphics/pgl/pgl_depth_buffer.c"
     },
     {
       "functions": [
@@ -14252,9 +14252,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_depth_func.c"
+        "source_path": "src/graphics/pgl/pgl_depth_func.c"
       },
-      "name": "src/boot/pgl_depth_func.c"
+      "name": "src/graphics/pgl/pgl_depth_func.c"
     },
     {
       "functions": [
@@ -14318,9 +14318,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_alpha.c"
+        "source_path": "src/graphics/pgl/pgl_alpha.c"
       },
-      "name": "src/boot/pgl_alpha.c"
+      "name": "src/graphics/pgl/pgl_alpha.c"
     },
     {
       "functions": [
@@ -14419,9 +14419,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_viewport.c"
+        "source_path": "src/graphics/pgl/pgl_viewport.c"
       },
-      "name": "src/boot/pgl_viewport.c"
+      "name": "src/graphics/pgl/pgl_viewport.c"
     },
     {
       "functions": [
@@ -14535,9 +14535,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_accum.c"
+        "source_path": "src/graphics/pgl/pgl_accum.c"
       },
-      "name": "src/boot/pgl_accum.c"
+      "name": "src/graphics/pgl/pgl_accum.c"
     },
     {
       "functions": [
@@ -14591,9 +14591,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_tex_image.c"
+        "source_path": "src/graphics/pgl/pgl_tex_image.c"
       },
-      "name": "src/boot/pgl_tex_image.c"
+      "name": "src/graphics/pgl/pgl_tex_image.c"
     },
     {
       "functions": [
@@ -14632,9 +14632,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_tex_parameter.c"
+        "source_path": "src/graphics/pgl/pgl_tex_parameter.c"
       },
-      "name": "src/boot/pgl_tex_parameter.c"
+      "name": "src/graphics/pgl/pgl_tex_parameter.c"
     },
     {
       "functions": [
@@ -14683,9 +14683,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_tex_region.c"
+        "source_path": "src/graphics/pgl/pgl_tex_region.c"
       },
-      "name": "src/boot/pgl_tex_region.c"
+      "name": "src/graphics/pgl/pgl_tex_region.c"
     },
     {
       "functions": [
@@ -14719,9 +14719,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_palette.c"
+        "source_path": "src/graphics/pgl/pgl_palette.c"
       },
-      "name": "src/boot/pgl_palette.c"
+      "name": "src/graphics/pgl/pgl_palette.c"
     },
     {
       "functions": [
@@ -14760,9 +14760,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_clut_load.c"
+        "source_path": "src/graphics/pgl/pgl_clut_load.c"
       },
-      "name": "src/boot/pgl_clut_load.c"
+      "name": "src/graphics/pgl/pgl_clut_load.c"
     },
     {
       "functions": [
@@ -14811,9 +14811,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_write_pixels.c"
+        "source_path": "src/graphics/pgl/pgl_write_pixels.c"
       },
-      "name": "src/boot/pgl_write_pixels.c"
+      "name": "src/graphics/pgl/pgl_write_pixels.c"
     },
     {
       "functions": [
@@ -14882,9 +14882,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_matrix.c"
+        "source_path": "src/graphics/pgl/pgl_matrix.c"
       },
-      "name": "src/boot/pgl_matrix.c"
+      "name": "src/graphics/pgl/pgl_matrix.c"
     },
     {
       "functions": [
@@ -14923,9 +14923,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_append_packet.c"
+        "source_path": "src/graphics/pgl/pgl_append_packet.c"
       },
-      "name": "src/boot/pgl_append_packet.c"
+      "name": "src/graphics/pgl/pgl_append_packet.c"
     },
     {
       "functions": [
@@ -14964,9 +14964,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_allocate_packet.c"
+        "source_path": "src/graphics/pgl/pgl_allocate_packet.c"
       },
-      "name": "src/boot/pgl_allocate_packet.c"
+      "name": "src/graphics/pgl/pgl_allocate_packet.c"
     },
     {
       "functions": [
@@ -15010,9 +15010,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_append_gif.c"
+        "source_path": "src/graphics/pgl/pgl_append_gif.c"
       },
-      "name": "src/boot/pgl_append_gif.c"
+      "name": "src/graphics/pgl/pgl_append_gif.c"
     },
     {
       "functions": [
@@ -15061,9 +15061,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_material.c"
+        "source_path": "src/graphics/pgl/pgl_material.c"
       },
-      "name": "src/boot/pgl_material.c"
+      "name": "src/graphics/pgl/pgl_material.c"
     },
     {
       "functions": [
@@ -15102,9 +15102,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_material_float.c"
+        "source_path": "src/graphics/pgl/pgl_material_float.c"
       },
-      "name": "src/boot/pgl_material_float.c"
+      "name": "src/graphics/pgl/pgl_material_float.c"
     },
     {
       "functions": [
@@ -15138,9 +15138,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_light.c"
+        "source_path": "src/graphics/pgl/pgl_light.c"
       },
-      "name": "src/boot/pgl_light.c"
+      "name": "src/graphics/pgl/pgl_light.c"
     },
     {
       "functions": [
@@ -15229,9 +15229,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_light_model.c"
+        "source_path": "src/graphics/pgl/pgl_light_model.c"
       },
-      "name": "src/boot/pgl_light_model.c"
+      "name": "src/graphics/pgl/pgl_light_model.c"
     },
     {
       "functions": [
@@ -15320,9 +15320,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_transform.c"
+        "source_path": "src/graphics/pgl/pgl_transform.c"
       },
-      "name": "src/boot/pgl_transform.c"
+      "name": "src/graphics/pgl/pgl_transform.c"
     },
     {
       "functions": [
@@ -15481,9 +15481,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_primitives.c"
+        "source_path": "src/graphics/pgl/pgl_primitives.c"
       },
-      "name": "src/boot/pgl_primitives.c"
+      "name": "src/graphics/pgl/pgl_primitives.c"
     },
     {
       "functions": [
@@ -15547,9 +15547,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_lighting.c"
+        "source_path": "src/graphics/pgl/pgl_lighting.c"
       },
-      "name": "src/boot/pgl_lighting.c"
+      "name": "src/graphics/pgl/pgl_lighting.c"
     },
     {
       "functions": [
@@ -15678,9 +15678,9 @@
         "progress_categories": [
           "asm"
         ],
-        "source_path": "src/boot/pglu_vu0.s"
+        "source_path": "src/graphics/pgl/pglu_vu0.S"
       },
-      "name": "src/boot/pglu_vu0.s"
+      "name": "src/graphics/pgl/pglu_vu0.S"
     },
     {
       "functions": [
@@ -15749,9 +15749,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_color.c"
+        "source_path": "src/graphics/pgl/pgl_color.c"
       },
-      "name": "src/boot/pgl_color.c"
+      "name": "src/graphics/pgl/pgl_color.c"
     },
     {
       "functions": [
@@ -15805,9 +15805,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/pgl_color_pack.c"
+        "source_path": "src/graphics/pgl/pgl_color_pack.c"
       },
-      "name": "src/boot/pgl_color_pack.c"
+      "name": "src/graphics/pgl/pgl_color_pack.c"
     },
     {
       "functions": [
@@ -15888,22 +15888,22 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "allocateHeapBlock",
+          "name": "pdistd::Allocator::allocate",
           "size": 360
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "releaseHeapBlock",
+          "name": "pdistd::Allocator::free",
           "size": 264
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "returnZero",
+          "name": "pdistd::Allocator::returnZero",
           "size": 8
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "clearAllocator",
+          "name": "pdistd::Allocator::clear",
           "size": 20
         },
         {
@@ -15946,15 +15946,15 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/allocator.cpp"
+        "source_path": "src/system/allocator.cpp"
       },
-      "name": "src/boot/allocator.cpp"
+      "name": "src/system/allocator.cpp"
     },
     {
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "constructPrintFormatTargetBase",
+          "name": "pdistd::PrintFormatTargetBase::PrintFormatTargetBase",
           "size": 20
         },
         {
@@ -15964,12 +15964,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "destroyPrintFormatTargetBase",
+          "name": "pdistd::PrintFormatTargetBase::~PrintFormatTargetBase",
           "size": 48
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "discardCharacter",
+          "name": "pdistd::PrintFormatTargetBase::put",
           "size": 8
         },
         {
@@ -15979,7 +15979,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "getPrintFormatTargetBaseTypeInfo",
+          "name": "__tfQ26pdistd21PrintFormatTargetBase",
           "size": 60
         },
         {
@@ -16012,9 +16012,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/print_format.cpp"
+        "source_path": "src/system/print_format.cpp"
       },
-      "name": "src/boot/print_format.cpp"
+      "name": "src/system/print_format.cpp"
     },
     {
       "functions": [
@@ -16053,9 +16053,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/sprintf.cpp"
+        "source_path": "src/system/sprintf.cpp"
       },
-      "name": "src/boot/sprintf.cpp"
+      "name": "src/system/sprintf.cpp"
     },
     {
       "functions": [
@@ -16129,9 +16129,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/vsprintf.cpp"
+        "source_path": "src/system/vsprintf.cpp"
       },
-      "name": "src/boot/vsprintf.cpp"
+      "name": "src/system/vsprintf.cpp"
     },
     {
       "functions": [
@@ -16234,38 +16234,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "alignment fill (PAPX:002480E4)",
           "size": 4
-        }
-      ],
-      "measures": {
-        "complete_code": 1752,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 1752,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 12,
-        "matched_functions_percent": 100.0,
-        "total_code": 1752,
-        "total_data": 0,
-        "total_functions": 12,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "origin": "compiled",
-        "progress_categories": [
-          "game"
-        ],
-        "source_path": "src/boot/libpad.c"
-      },
-      "name": "src/boot/libpad.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "scePadInfoAct",
@@ -16385,7 +16354,38 @@
           "fuzzy_match_percent": 100.0,
           "name": "scePadGetSlotMax",
           "size": 120
-        },
+        }
+      ],
+      "measures": {
+        "complete_code": 3624,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 3624,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 26,
+        "matched_functions_percent": 100.0,
+        "total_code": 3624,
+        "total_data": 0,
+        "total_functions": 26,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "origin": "compiled",
+        "progress_categories": [
+          "game"
+        ],
+        "source_path": "src/sdk/libpad/libpad.c"
+      },
+      "name": "src/sdk/libpad/libpad.c"
+    },
+    {
+      "functions": [
         {
           "fuzzy_match_percent": 100.0,
           "name": "sceCdCallback",
@@ -16680,29 +16680,24 @@
           "fuzzy_match_percent": 100.0,
           "name": "alignment fill (PAPX:0024A8C4)",
           "size": 4
-        },
-        {
-          "fuzzy_match_percent": 100.0,
-          "name": "_type2id",
-          "size": 144
         }
       ],
       "measures": {
-        "complete_code": 10352,
+        "complete_code": 8336,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 10352,
+        "matched_code": 8336,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 53,
+        "matched_functions": 38,
         "matched_functions_percent": 100.0,
-        "total_code": 10352,
+        "total_code": 8336,
         "total_data": 0,
-        "total_functions": 53,
+        "total_functions": 38,
         "total_units": 1
       },
       "metadata": {
@@ -16711,12 +16706,17 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/cdvd_rpc.c"
+        "source_path": "src/sdk/libcdvd/cdvd_rpc.c"
       },
-      "name": "src/boot/cdvd_rpc.c"
+      "name": "src/sdk/libcdvd/cdvd_rpc.c"
     },
     {
       "functions": [
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "_type2id",
+          "size": 144
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "_id2type",
@@ -17029,21 +17029,21 @@
         }
       ],
       "measures": {
-        "complete_code": 5528,
+        "complete_code": 5672,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 5528,
+        "matched_code": 5672,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 40,
+        "matched_functions": 41,
         "matched_functions_percent": 100.0,
-        "total_code": 5528,
+        "total_code": 5672,
         "total_data": 0,
-        "total_functions": 40,
+        "total_functions": 41,
         "total_units": 1
       },
       "metadata": {
@@ -17052,9 +17052,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mpeg_stream.c"
+        "source_path": "src/sdk/libmpeg/mpeg_stream.c"
       },
-      "name": "src/boot/mpeg_stream.c"
+      "name": "src/sdk/libmpeg/mpeg_stream.c"
     },
     {
       "functions": [
@@ -17208,9 +17208,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mpeg_sequence.c"
+        "source_path": "src/sdk/libmpeg/mpeg_sequence.c"
       },
-      "name": "src/boot/mpeg_sequence.c"
+      "name": "src/sdk/libmpeg/mpeg_sequence.c"
     },
     {
       "functions": [
@@ -17284,9 +17284,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mpeg_dma.c"
+        "source_path": "src/sdk/libmpeg/mpeg_dma.c"
       },
-      "name": "src/boot/mpeg_dma.c"
+      "name": "src/sdk/libmpeg/mpeg_dma.c"
     },
     {
       "functions": [
@@ -17355,9 +17355,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mpeg_motion.c"
+        "source_path": "src/sdk/libmpeg/mpeg_motion.c"
       },
-      "name": "src/boot/mpeg_motion.c"
+      "name": "src/sdk/libmpeg/mpeg_motion.c"
     },
     {
       "functions": [
@@ -17757,9 +17757,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mpeg_slice.c"
+        "source_path": "src/sdk/libmpeg/mpeg_slice.c"
       },
-      "name": "src/boot/mpeg_slice.c"
+      "name": "src/sdk/libmpeg/mpeg_slice.c"
     },
     {
       "functions": [
@@ -17978,9 +17978,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/mpeg_picture.c"
+        "source_path": "src/sdk/libmpeg/mpeg_picture.c"
       },
-      "name": "src/boot/mpeg_picture.c"
+      "name": "src/sdk/libmpeg/mpeg_picture.c"
     },
     {
       "functions": [
@@ -18039,9 +18039,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/libipu.c"
+        "source_path": "src/sdk/libipu/libipu.c"
       },
-      "name": "src/boot/libipu.c"
+      "name": "src/sdk/libipu/libipu.c"
     },
     {
       "functions": [
@@ -18225,9 +18225,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/sound_rpc.c"
+        "source_path": "src/sdk/libsdr/sound_rpc.c"
       },
-      "name": "src/boot/sound_rpc.c"
+      "name": "src/sdk/libsdr/sound_rpc.c"
     },
     {
       "functions": [
@@ -18266,9 +18266,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/sound_command.c"
+        "source_path": "src/sdk/libsdr/sound_command.c"
       },
-      "name": "src/boot/sound_command.c"
+      "name": "src/sdk/libsdr/sound_command.c"
     },
     {
       "functions": [
@@ -23055,9 +23055,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/kernel_runtime.c"
+        "source_path": "src/sdk/libkernl/kernel_runtime.c"
       },
-      "name": "src/boot/kernel_runtime.c"
+      "name": "src/sdk/libkernl/kernel_runtime.c"
     },
     {
       "functions": [
@@ -23341,9 +23341,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/kernel_io.c"
+        "source_path": "src/sdk/libkernl/kernel_io.c"
       },
-      "name": "src/boot/kernel_io.c"
+      "name": "src/sdk/libkernl/kernel_io.c"
     },
     {
       "functions": [
@@ -23401,7 +23401,38 @@
           "fuzzy_match_percent": 100.0,
           "name": "scePrintf",
           "size": 112
-        },
+        }
+      ],
+      "measures": {
+        "complete_code": 2600,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 2600,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 9,
+        "matched_functions_percent": 100.0,
+        "total_code": 2600,
+        "total_data": 0,
+        "total_functions": 9,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "origin": "compiled",
+        "progress_categories": [
+          "game"
+        ],
+        "source_path": "src/sdk/libkernl/sif_command.c"
+      },
+      "name": "src/sdk/libkernl/sif_command.c"
+    },
+    {
+      "functions": [
         {
           "fuzzy_match_percent": 100.0,
           "name": "_set_sreg",
@@ -23426,38 +23457,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "sceSifGetSreg",
           "size": 24
-        }
-      ],
-      "measures": {
-        "complete_code": 2672,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 2672,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 12,
-        "matched_functions_percent": 100.0,
-        "total_code": 2672,
-        "total_data": 0,
-        "total_functions": 12,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "origin": "compiled",
-        "progress_categories": [
-          "game"
-        ],
-        "source_path": "src/boot/sif_command.c"
-      },
-      "name": "src/boot/sif_command.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "sceSifSetSreg",
@@ -23477,38 +23477,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "alignment fill (PAPX:0026254C)",
           "size": 4
-        }
-      ],
-      "measures": {
-        "complete_code": 48,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 48,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 2,
-        "matched_functions_percent": 100.0,
-        "total_code": 48,
-        "total_data": 0,
-        "total_functions": 2,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "origin": "compiled",
-        "progress_categories": [
-          "game"
-        ],
-        "source_path": "src/boot/sif_registers.c"
-      },
-      "name": "src/boot/sif_registers.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "sceSifInitCmd",
@@ -23576,21 +23545,21 @@
         }
       ],
       "measures": {
-        "complete_code": 1536,
+        "complete_code": 1656,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 1536,
+        "matched_code": 1656,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 10,
+        "matched_functions": 15,
         "matched_functions_percent": 100.0,
-        "total_code": 1536,
+        "total_code": 1656,
         "total_data": 0,
-        "total_functions": 10,
+        "total_functions": 15,
         "total_units": 1
       },
       "metadata": {
@@ -23599,9 +23568,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/sif_dispatch.c"
+        "source_path": "src/sdk/libkernl/sif_dispatch.c"
       },
-      "name": "src/boot/sif_dispatch.c"
+      "name": "src/sdk/libkernl/sif_dispatch.c"
     },
     {
       "functions": [
@@ -23730,38 +23699,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "alignment fill (PAPX:00263354)",
           "size": 4
-        }
-      ],
-      "measures": {
-        "complete_code": 1880,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 1880,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 12,
-        "matched_functions_percent": 100.0,
-        "total_code": 1880,
-        "total_data": 0,
-        "total_functions": 12,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "origin": "compiled",
-        "progress_categories": [
-          "game"
-        ],
-        "source_path": "src/boot/sif_rpc.c"
-      },
-      "name": "src/boot/sif_rpc.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "_request_call",
@@ -23771,38 +23709,7 @@
           "fuzzy_match_percent": 100.0,
           "name": "alignment fill (PAPX:002633E4)",
           "size": 4
-        }
-      ],
-      "measures": {
-        "complete_code": 144,
-        "complete_code_percent": 100.0,
-        "complete_data": 0,
-        "complete_data_percent": 100.0,
-        "complete_units": 1,
-        "fuzzy_match_percent": 100.0,
-        "matched_code": 144,
-        "matched_code_percent": 100.0,
-        "matched_data": 0,
-        "matched_data_percent": 100.0,
-        "matched_functions": 1,
-        "matched_functions_percent": 100.0,
-        "total_code": 144,
-        "total_data": 0,
-        "total_functions": 1,
-        "total_units": 1
-      },
-      "metadata": {
-        "complete": true,
-        "origin": "compiled",
-        "progress_categories": [
-          "game"
-        ],
-        "source_path": "src/boot/sif_call.c"
-      },
-      "name": "src/boot/sif_call.c"
-    },
-    {
-      "functions": [
+        },
         {
           "fuzzy_match_percent": 100.0,
           "name": "sceSifCallRpc",
@@ -23872,7 +23779,38 @@
           "fuzzy_match_percent": 100.0,
           "name": "sceSifRpcLoop",
           "size": 64
-        },
+        }
+      ],
+      "measures": {
+        "complete_code": 3680,
+        "complete_code_percent": 100.0,
+        "complete_data": 0,
+        "complete_data_percent": 100.0,
+        "complete_units": 1,
+        "fuzzy_match_percent": 100.0,
+        "matched_code": 3680,
+        "matched_code_percent": 100.0,
+        "matched_data": 0,
+        "matched_data_percent": 100.0,
+        "matched_functions": 22,
+        "matched_functions_percent": 100.0,
+        "total_code": 3680,
+        "total_data": 0,
+        "total_functions": 22,
+        "total_units": 1
+      },
+      "metadata": {
+        "complete": true,
+        "origin": "compiled",
+        "progress_categories": [
+          "game"
+        ],
+        "source_path": "src/sdk/libkernl/sif_rpc.c"
+      },
+      "name": "src/sdk/libkernl/sif_rpc.c"
+    },
+    {
+      "functions": [
         {
           "fuzzy_match_percent": 100.0,
           "name": "new_iob",
@@ -24140,21 +24078,21 @@
         }
       ],
       "measures": {
-        "complete_code": 6728,
+        "complete_code": 5072,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 6728,
+        "matched_code": 5072,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 47,
+        "matched_functions": 38,
         "matched_functions_percent": 100.0,
-        "total_code": 6728,
+        "total_code": 5072,
         "total_data": 0,
-        "total_functions": 47,
+        "total_functions": 38,
         "total_units": 1
       },
       "metadata": {
@@ -24163,9 +24101,9 @@
         "progress_categories": [
           "game"
         ],
-        "source_path": "src/boot/file_rpc.c"
+        "source_path": "src/sdk/libkernl/file_rpc.c"
       },
-      "name": "src/boot/file_rpc.c"
+      "name": "src/sdk/libkernl/file_rpc.c"
     },
     {
       "functions": [

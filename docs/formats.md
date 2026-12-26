@@ -2,25 +2,25 @@
 
 This repository rebuilds only `PAPX_902.03`; external disc files, `GT2K.VOL` archives, `.PSS` movie streams,
 `RACE.PCM`, and IOP images remain on the reader's own disc. Every format description below comes from the Emotion
-Engine reader, relocator, and decoder code in `src/boot/` and `include/`. For runtime loading lifecycles and buffer
+Engine reader, relocator, and decoder code in `src/` and `include/`. For runtime loading lifecycles and buffer
 ownership, see [disc and volume](systems/disc-and-volume.md), [course and surface](systems/course-and-surface.md),
 [banks, sequencer, and stream](systems/banks-sequencer-and-stream.md), and [movie player](systems/movie-player.md).
 
 ## Disc root files
 
-`findDiscFile()` (`src/boot/disc_read.cpp`) and `loadIopModule()` (`src/boot/main.cpp`) uppercase paths, prepend `\`,
+`findDiscFile()` (`src/system/disc_read.cpp`) and `loadIopModule()` (`src/app/main.cpp`) uppercase paths, prepend `\`,
 and append `;1` before querying `sceCdSearchFile()` or `sceSifLoadModule()`.
 
 | Disc path | EE reader | Role |
 | --- | --- | --- |
-| `\IOPRP144.IMG;1` | `src/boot/main.cpp`, `initializeIop()` | Sony SDK 1.4.4 IOP reboot image |
-| `\SIO2MAN.IRX;1`, `\PADMAN.IRX;1` | `src/boot/main.cpp`, `loadIopModule()` | IOP controller drivers |
-| `\RSPU2DRV.IRX;1`, `\LIBSD.IRX;1`, `\SDRDRV.IRX;1` | `src/boot/main.cpp`, `loadIopModule()` | IOP SPU2 and sound drivers |
-| `\CDSTREAM.IRX;1` | `src/boot/main.cpp`, `loadIopModule()` | IOP disc PCM streaming driver |
-| `\GT2K.VOL;1` | `src/boot/volume_directory.cpp`, `openVolume()` | Uncompressed sector-aligned game archive |
-| `\RACE.PCM;1` | `src/boot/sound_banks.cpp`, `playRaceMusic()` | Streamed race music; `openCdStream()` requests `file.size - 38400` bytes |
-| `\MOVIE\GT2K45.PSS;1` | `src/boot/attract_movie.cpp`, `playAttractMovie()` | Startup MPEG-2 program stream with PCM audio |
-| `\MOVIE\TOPBG45.PSS;1` | `src/boot/taiken_sequence.cpp`, `TaikenSequence::initialize()` | Looping menu background MPEG-2 stream without audio |
+| `\IOPRP144.IMG;1` | `src/app/main.cpp`, `initializeIop()` | Sony SDK 1.4.4 IOP reboot image |
+| `\SIO2MAN.IRX;1`, `\PADMAN.IRX;1` | `src/app/main.cpp`, `loadIopModule()` | IOP controller drivers |
+| `\RSPU2DRV.IRX;1`, `\LIBSD.IRX;1`, `\SDRDRV.IRX;1` | `src/app/main.cpp`, `loadIopModule()` | IOP SPU2 and sound drivers |
+| `\CDSTREAM.IRX;1` | `src/app/main.cpp`, `loadIopModule()` | IOP disc PCM streaming driver |
+| `\GT2K.VOL;1` | `src/system/volume_directory.cpp`, `openVolume()` | Uncompressed sector-aligned game archive |
+| `\RACE.PCM;1` | `src/app/sound_banks.cpp`, `playRaceMusic()` | Streamed race music; `openCdStream()` requests `file.size - 38400` bytes |
+| `\MOVIE\GT2K45.PSS;1` | `src/menu/attract_movie.cpp`, `playAttractMovie()` | Startup MPEG-2 program stream with PCM audio |
+| `\MOVIE\TOPBG45.PSS;1` | `src/menu/taiken_sequence.cpp`, `TaikenSequence::initialize()` | Looping menu background MPEG-2 stream without audio |
 
 ## Archive container: `GT2K.VOL`
 
@@ -61,7 +61,7 @@ exceed file length; passing a nonzero `size` sets only the `malloc()` capacity a
 
 Three relocation mechanisms appear across loaded files:
 
-- **Base-delta pointer patching (`RELOCATE` in `include/ee_scalar.h`):** `TexFile`, `FontFile`, `Mesh`, `CourseScene`,
+- **Base-delta pointer patching (`RELOCATE` in `include/system/ee_scalar.h`):** `TexFile`, `FontFile`, `Mesh`, `CourseScene`,
   `CarModelFile`, `SoundInstBank`, `EngineSoundBank`, and `SeqBank` store a `base` address. On load, `delta = current - base`
   is added to every internal pointer and `base` is updated to `current`, making repeated calls idempotent. The
   outermost `CarModelArchive` header in `car.dat` updates its six child pointers without updating `g_carModels->base`.
@@ -75,7 +75,7 @@ Three relocation mechanisms appear across loaded files:
 
 ## Texture banks: `TexFile`
 
-Declared in `include/pglu_texture.h` and relocated by `pgluMapTexFile()` (`src/boot/pglu_sprites.c`).
+Declared in `include/graphics/pglu_texture.h` and relocated by `pgluMapTexFile()` (`src/graphics/pgl/pglu_sprites.c`).
 
 | Offset | Size (B) | Field | Meaning |
 | --- | ---: | --- | --- |
@@ -107,7 +107,7 @@ adjusted.
 
 ## Models and scenes: `Mesh`, `CarModelArchive`, `CourseScene`
 
-Declared in `include/mesh.h`, `include/pglu.h`, `include/pglu_texture.h`, and `include/car_model.h`.
+Declared in `include/graphics/mesh.h`, `include/graphics/pglu.h`, `include/graphics/pglu_texture.h`, and `include/graphics/car_model.h`.
 
 - `Mesh` contains a `base` pointer, `parts[]` (`MeshPart`, 128 bytes each), and `materials[]` (`PgluMaterial`: four
   RGBA colour vectors, shininess, and optional highlight table pointer).
@@ -128,7 +128,7 @@ Declared in `include/mesh.h`, `include/pglu.h`, `include/pglu_texture.h`, and `i
 
 ## Course geometry and AI paths: `CourseData` and `EnemyLines`
 
-Declared in `include/course.h` and `include/enemy_lines.h`. Course coordinates use metres with `+Y` up; simulation
+Declared in `include/race/course.h` and `include/ai/enemy_lines.h`. Course coordinates use metres with `+Y` up; simulation
 converts `(x, y, z)` to `(x, -z, y)` in Q12 metres.
 
 | `CourseData` offset | Size (B) | Field |
@@ -153,7 +153,7 @@ height, slope pitch/roll, and surface/material attributes for non-pit lines whil
 
 ## Sound banks and sequences
 
-Declared in `include/sound_driver.h`.
+Declared in `include/sound/sound_driver.h`.
 
 | Offset | Size (B) | Field | Meaning |
 | --- | ---: | --- | --- |
@@ -184,8 +184,8 @@ after each command:
 
 ## Movie streams: `.PSS`
 
-`.PSS` files are MPEG-2 program streams demultiplexed by `sceMpegDemuxPssRing()` (`src/boot/tmpmpeg.cpp`,
-`src/boot/movie_demux.c`) into video stream `(0, 0)` and optional private PCM stream `(2, 0)`.
+`.PSS` files are MPEG-2 program streams demultiplexed by `sceMpegDemuxPssRing()` (`src/movie/tmpmpeg.cpp`,
+`src/movie/movie_demux.c`) into video stream `(0, 0)` and optional private PCM stream `(2, 0)`.
 
 | Buffer | Size (B) | Role |
 | --- | ---: | --- |
@@ -195,7 +195,7 @@ after each command:
 | `AudioDec` EE ring | 49,152 (`0xc000`) | Demultiplexed PCM ring after stripping 4-byte PES sub-headers |
 | IOP audio ring | 24,576 (`0x6000`) | IOP SPU2 AutoDMA ring fed in 512-byte multiples |
 
-Audio stream `(2, 0)` starts with a 40-byte `AudioHeader` (`include/movie_decoder.h`): a 32-byte `"SShd"` chunk
+Audio stream `(2, 0)` starts with a 40-byte `AudioHeader` (`include/movie/movie_decoder.h`): a 32-byte `"SShd"` chunk
 (header size, type, sample rate, channels, interleave, start/end block) followed by an 8-byte `"SSbd"` chunk and total
 PCM payload size. Raw PCM samples follow directly.
 

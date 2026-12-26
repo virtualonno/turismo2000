@@ -1,14 +1,14 @@
 # Text and formatting
 
 `PAPX_902.03` keeps four separate text/formatting engines: Polyphony's string formatter (`pdistd::formatToTarget()` in
-`src/boot/print_format.cpp`, reached via `sprintf()` and `vsprintf()`), PGL's GS bitmap text renderer (`pgluPrintf()`
-and `__format_output()` across `src/boot/pglu_textures.c` and `src/boot/pgl_lighting.c`), `libkernl`'s diagnostic
-`_printf()` (`src/boot/sif_command.c`), and `newlib`'s `vfprintf()` (`src/lib/libc/stdio/vfprintf.c`). On-screen race
-and pause text uses `GameFont` (`src/boot/font.cpp`) combined with both `sprintf()` and `pgluPrintf()`.
+`src/system/print_format.cpp`, reached via `sprintf()` and `vsprintf()`), PGL's GS bitmap text renderer (`pgluPrintf()`
+and `__format_output()` across `src/graphics/pgl/pglu_textures.c` and `src/graphics/pgl/pgl_lighting.c`), `libkernl`'s diagnostic
+`_printf()` (`src/sdk/libkernl/sif_command.c`), and `newlib`'s `vfprintf()` (`src/lib/libc/stdio/vfprintf.c`). On-screen race
+and pause text uses `GameFont` (`src/graphics/font.cpp`) combined with both `sprintf()` and `pgluPrintf()`.
 
 ## Font loading and GS layout
 
-`loadGameFont()` (`src/boot/font.cpp`, `include/game_font.h`) loads `font.dat` from `GT2K.VOL` via `loadVolumeFile()`,
+`loadGameFont()` (`src/graphics/font.cpp`, `include/graphics/game_font.h`) loads `font.dat` from `GT2K.VOL` via `loadVolumeFile()`,
 calls `rebaseFontFile()` to relocate the embedded `TexFile` and all five `PgluFont` glyph tables (`FONT_SIZE_COUNT = 5`),
 reserves GS memory starting at word address `0xf8000` (`file->texture->blockCount << 6` words), remaps and uploads the
 texture via `pgluUploadTextures()`, and selects size `1` (`GameFont::select()` -> `pgluSelectFont()`).
@@ -28,7 +28,7 @@ flowchart TD
 - **No NUL terminator:** `formatToTarget()` breaks when `*format == 0` without passing `0` to `PrintTarget::put()`.
   Formatting `"AB"` into a 3-byte buffer containing `"xyz"` returns `2` and leaves `"ABz"` ([findings.md](../findings.md)).
   `drawSpeed()` explicitly zeroes all 64 stack bytes before calling `sprintf()`, `drawTimeLimit()` zeroes its first
-  five bytes, and `drawGear()` writes `text[1] = 0`; `_Error1()` in `src/boot/mpeg_sequence.c` does not pre-clear its
+  five bytes, and `drawGear()` writes `text[1] = 0`; `_Error1()` in `src/sdk/libmpeg/mpeg_sequence.c` does not pre-clear its
   256-byte buffer.
 - **`%F` float-to-double widening:** consumes an `int` slot, shifts left by 29, selects positive (`0x380`) or negative
   (`0xc80`) exponent bias shifted left by 52, and gates zero via mask `0x7fe00000` (bits 21–30), admitting upper
@@ -49,7 +49,7 @@ quadword count and GIF tag NLOOP count.
 
 ### Worked coordinate and line-advance trace
 
-`pgluTextPosition()` and `pgluPutChar()` (`src/boot/pglu_textures.c`) convert screen coordinates to 12.4 GS fixed-point
+`pgluTextPosition()` and `pgluPutChar()` (`src/graphics/pgl/pglu_textures.c`) convert screen coordinates to 12.4 GS fixed-point
 subpixels using `shift = ctx->fieldEnabled ? 3 : 4` (halving vertical scale in interlaced field mode because a field
 surface is 640×224 rather than 640×448):
 
@@ -63,4 +63,4 @@ surface is 640×224 rather than 640×448):
 3. **Missing font guard:** if `gPgluState.font == 0`, `pgluPutChar()` immediately returns `-1`, causing
    `__format_output()` to abort and `pgluPrintf()` to log `"__format_output error.\n"`.
 
-Proof: `src/boot/font.cpp`, `rebaseFontFile()`, `loadGameFont()`, `freeGameFont()`; `src/boot/sprintf.cpp`, `sprintf()`; `src/boot/vsprintf.cpp`, `vsprintf()`, `PrintTarget::put()`; `src/boot/print_format.cpp`, `formatToTarget()`; `src/boot/pglu_textures.c`, `pgluSelectFont()`, `pgluTextPosition()`, `pgluPrintf()`, `pgluBeginText()`, `pgluEndText()`, `pgluPutChar()`; `src/boot/pgl_lighting.c`, `__format_output()`; `src/boot/race_hud.cpp`, `drawSpeed()`; `include/game_font.h`, `include/print_format.h`, `include/pgl_format.h`, `include/pglu.h`.
+Proof: `src/graphics/font.cpp`, `rebaseFontFile()`, `loadGameFont()`, `freeGameFont()`; `src/system/sprintf.cpp`, `sprintf()`; `src/system/vsprintf.cpp`, `vsprintf()`, `PrintTarget::put()`; `src/system/print_format.cpp`, `formatToTarget()`; `src/graphics/pgl/pglu_textures.c`, `pgluSelectFont()`, `pgluTextPosition()`, `pgluPrintf()`, `pgluBeginText()`, `pgluEndText()`, `pgluPutChar()`; `src/graphics/pgl/pgl_lighting.c`, `__format_output()`; `src/hud/race_hud.cpp`, `drawSpeed()`; `include/graphics/game_font.h`, `include/system/print_format.h`, `include/graphics/pgl_format.h`, `include/graphics/pglu.h`.

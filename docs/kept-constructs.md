@@ -8,66 +8,66 @@ The original's code has constructs that plain C would not write: a local it decl
 
 A jump the original takes where every loop and conditional tried compiles differently. (17)
 
-- `src/boot/ai_line_control.cpp`, `updateAiDrivingControls`: `goto stay;`; `goto tryRight;`
+- `src/ai/ai_line_control.cpp`, `updateAiDrivingControls`: `goto stay;`; `goto tryRight;`
   Goto tryRight and goto stay jump into the arms of the choice of a line to pass on.
-- `src/boot/course_surface.cpp`, `getCameraPathEnd`: `goto end;`
+- `src/race/course_surface.cpp`, `getCameraPathEnd`: `goto end;`
   Replacing goto end with switch break, direct case return, or if-else alters branch layout and adds 4 to 8 bytes.
-- `src/boot/course_surface.cpp`, `getCameraShotEnd`: `goto variable;`
+- `src/race/course_surface.cpp`, `getCameraShotEnd`: `goto variable;`
   Replacing goto variable with switch break, direct case return, or if-else alters branch layout and changes routine size by -28 to +4 bytes.
-- `src/boot/movie_demux.c`, `pcmCallback`: `goto retry;`
+- `src/movie/movie_demux.c`, `pcmCallback`: `goto retry;`
   Replacing backward goto retry with a structured for or do-while loop triggers ee-gcc loop optimization and alignment notes absent from the original binary.
-- `src/boot/movie_demux.c`, `videoCallback`: `goto retry;`
+- `src/movie/movie_demux.c`, `videoCallback`: `goto retry;`
   Replacing backward goto retry with a structured for or do-while loop triggers ee-gcc loop optimization and alignment notes absent from the original binary.
-- `src/boot/pglu_textures.c`, `pglDmaHandler`: `goto stopped;`
+- `src/graphics/pgl/pglu_textures.c`, `pglDmaHandler`: `goto stopped;`
   Goto stopped sends case 6 to the stop block of the default arm.
-- `src/boot/print_format.cpp`, `formatToTarget`: `goto convert;`; `goto defaultPrecision;`; `goto floating;`; `goto integer;` (2 places); `goto output;`
+- `src/system/print_format.cpp`, `formatToTarget`: `goto convert;`; `goto defaultPrecision;`; `goto floating;`; `goto integer;` (2 places); `goto output;`
   Goto output, goto integer, goto convert, goto defaultPrecision and goto floating join arms of one switch to blocks they share, and every structured form tried changes the routine's size.
-- `src/boot/sequencer.c`, `stepSequenceTracks`: `goto trackDone;`
+- `src/sound/sequencer.c`, `stepSequenceTracks`: `goto trackDone;`
   Replacing goto trackDone with switch break and an if guard or while loop exit adds loop-body checks and alters register allocation.
-- `src/boot/sif_command.c`, `_printf`: `goto modifier;` (3 places)
+- `src/sdk/libkernl/sif_command.c`, `_printf`: `goto modifier;` (3 places)
   Replacing goto modifier with a structured for loop around the switch inserts loop notes that reorder registers and basic blocks.
 
 A declaration nothing uses whose presence still changes how the compiler lays out the routine. (1)
 
-- `src/boot/file_rpc.c`, `sceIoctl`: `struct IoctlRequest { int fd, command; unsigned int arg; } packet;`
+- `src/sdk/libkernl/file_rpc.c`, `sceIoctl`: `struct IoctlRequest { int fd, command; unsigned int arg; } packet;`
   The SDK ioctl stub keeps a 64-byte frame with an unused request slot at the bottom.
 
 An operation and its inverse that compute nothing, which the original's code still reflects. (1)
 
-- `src/boot/feedback_curve.cpp`, `loadEnvironmentSettings`: `(volatile int &)g_wallImpactSpeedRetentionAlternate`
+- `src/physics/feedback_curve.cpp`, `loadEnvironmentSettings`: `(volatile int &)g_wallImpactSpeedRetentionAlternate`
   Without the volatile reference EE GCC schedules the last store into the return delay slot.
 
 ## Kept with the cause not established
 
 Inline assembly substituting for ordinary C operations rather than hardware-only instructions. (41)
 
-- `src/boot/pgl_accum.c`, `pglAccumulate`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
+- `src/graphics/pgl/pgl_accum.c`, `pglAccumulate`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_accum.c`, `pglClear`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
+- `src/graphics/pgl/pgl_accum.c`, `pglClear`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_accum.c`, `pglFogColor3f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (3 places)
+- `src/graphics/pgl/pgl_accum.c`, `pglFogColor3f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (3 places)
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_accum.c`, `pglScaleAccum`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
+- `src/graphics/pgl/pgl_accum.c`, `pglScaleAccum`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_alpha.c`, `pglAlphaFunc`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
+- `src/graphics/pgl/pgl_alpha.c`, `pglAlphaFunc`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_alpha.c`, `pglBlendFunc`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
+- `src/graphics/pgl/pgl_alpha.c`, `pglBlendFunc`: `__asm__ volatile ("cvt.w.s %0, %0" : "+f"(scaled));`
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_color.c`, `pglColor3f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v));` (8 places)
+- `src/graphics/pgl/pgl_color.c`, `pglColor3f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v));` (8 places)
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_color.c`, `pglColor4f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v));` (8 places)
+- `src/graphics/pgl/pgl_color.c`, `pglColor4f`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0" : "=f"(c), "=r"(i) : "f"(v));` (8 places)
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_color_pack.c`, `pglPackColor`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (4 places)
+- `src/graphics/pgl/pgl_color_pack.c`, `pglPackColor`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (4 places)
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_depth_buffer.c`, `pglDepthBuffer`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
+- `src/graphics/pgl/pgl_depth_buffer.c`, `pglDepthBuffer`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_lighting.c`, `pglLightVertices`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (6 places)
+- `src/graphics/pgl/pgl_lighting.c`, `pglLightVertices`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (6 places)
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_primitives.c`, `pglTexRectf`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (4 places)
+- `src/graphics/pgl/pgl_primitives.c`, `pglTexRectf`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"` (4 places)
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/pgl_viewport.c`, `pglOffsetY`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
+- `src/graphics/pgl/pgl_viewport.c`, `pglOffsetY`: `__asm__ volatile ("cvt.w.s %0, %2\n\tmfc1 %1, %0"`
   Plain C casts from float to int call the library helper fptosi on this compiler instead of using the FPU word-conversion instruction.
-- `src/boot/print_format.cpp`, `formatToTarget`: `__asm__ ("li %2, 0x380\n\t"`
+- `src/system/print_format.cpp`, `formatToTarget`: `__asm__ ("li %2, 0x380\n\t"`
 
 ## Written so in a published source
 

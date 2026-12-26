@@ -35,25 +35,24 @@ All compiled C and C++ translation units target MIPS R5900 (`EABI64`, `ELF32-LSB
 ## Per-domain compilation recipes
 
 Include search order places `include/` and `src/` ahead of the Sony EE/common SDK headers and `ee-gcc` / `newlib`
-headers. All 379 units link in the section order summarized in [program-map.md](program-map.md) and declared under
+headers. All 259 units link in the section order summarized in [program-map.md](program-map.md) and declared under
 `config/gt2000/`.
 
 | Domain | Units | Compiler / tool | Flags | Per-unit exceptions |
 | --- | ---: | --- | --- | --- |
-| Game C++ (`src/boot/*.cpp`) | 116 | `ee-gcc 2.9-ee-990721` (`cc1plus`) | `-O2 -G8` | RTTI (`type_info`) and DWARF-2 `.eh_frame` enabled; GNU v2 8-byte non-thunk vtables. |
-| Game, PGL, and SDK device C (`src/boot/*.c`) | 50 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G8` | Sound driver, movie player C, PGL/PGLU, `libpad.c`, `cdvd_rpc.c`, `mpeg_*.c`, `libipu.c`, `sound_rpc.c`, `sound_command.c`. |
-| SDK kernel tail C (`src/boot/*.c`) | 8 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G0` | `kernel_runtime.c`, `kernel_io.c`, `sif_command.c`, `sif_registers.c`, `sif_dispatch.c`, `sif_rpc.c`, `sif_call.c`, `file_rpc.c`. |
+| Game C++ (`src/{app,menu,race,hud,physics,ai,camera,sound,movie,graphics,system}/*.cpp`) | 120 | `ee-gcc 2.9-ee-990721` (`cc1plus`) | `-O2 -G8` | RTTI (`type_info`) and DWARF-2 `.eh_frame` enabled; GNU v2 8-byte non-thunk vtables (includes 4 standalone data/frame C++ units; `src/system/vsprintf.cpp` adds `-fconserve-space`). |
+| Game, PGL, and SDK device C (`src/{sound,movie,graphics/pgl,sdk/{libpad,libmpeg,libipu,libsdr}}/*.c`) | 49 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G8` | Sound driver, movie player C, PGL/PGLU, `libpad.c`, `mpeg_*.c`, `libipu.c`, `sound_rpc.c`, `sound_command.c`. |
+| SDK `libcdvd` and kernel tail C (`src/sdk/{libcdvd,libkernl}/*.c`) | 7 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G0` | `cdvd_rpc.c`, `kernel_runtime.c`, `kernel_io.c`, `sif_command.c`, `sif_dispatch.c`, `sif_rpc.c`, `file_rpc.c`. |
 | C++ frame startup (`src/lib/libgcc/crtbegin.c`) | 1 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O1 -G8 -fno-omit-frame-pointer` | Registers `.eh_frame` tables before static constructors run. |
-| Data units (`src/data/*.c`, `*.cpp`) | 123 | `ee-gcc 2.9-ee-990721` (`cc1`/`cc1plus`) | `-O2 -G0` | `src/data/camera_modes.cpp` and `src/data/hud_digits.cpp` use C++; all other data C units use `cc1 -O2 -G0`. |
 | Runtime C (`src/lib/libc/`, `libm/`, `libgcc/`) | 59 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G0` | `src/lib/libgcc/frame.c` adds `-fexceptions`; `src/lib/libc/stdlib/callocr.c` and `src/lib/libc/stdlib/dtoa.c` add `-g`; `src/lib/libm/ef_atan2.c` and `src/lib/libm/sf_atan.c` add `-fno-builtin`. |
 | Runtime C++ (`src/lib/libgcc/*.cc`) | 6 | `ee-gcc 2.9-ee-990721` (`cc1plus`) | `-O2 -G0` | `exception.cc`, `new.cc`, `opnew.cc`, `opdel.cc`, `tinfo.cc`, `tinfo2.cc`. `tinfo.cc` and `exception.cc` add `-fkeep-inline-functions`. |
-| Executable assembly (`src/boot/*.s`, `src/lib/*/*.s`) | 14 | `ee-as 2.9-ee-991111-01` | `-mabi=eabi` | 3 boot units (`crt0.s`, `sound_voice.s`, `pglu_vu0.s`) and 11 library units (`libc/machine`, `libkernl`, `libmpeg`). |
-| Data assembly (`src/data/*.s`) | 2 | `ee-as 2.9-ee-991111-01` | `-mabi=eabi` | `src/data/vu0_microcode.s` (`.rdata`) and `src/data/sbss_globals.s` (`.sbss`). |
+| Executable assembly (`*.S`, `src/lib/*/*.s`) | 14 | `ee-cpp` + `ee-as 2.9-ee-991111-01` | `-mabi=eabi` | 3 game units (`src/app/crt0.S`, `src/sound/sound_voice.S`, `src/graphics/pgl/pglu_vu0.S`) and 11 library units (`libc/machine`, `libkernl`, `libmpeg`). |
+| Data assembly (`*.s`) | 1 | `ee-as 2.9-ee-991111-01` | `-mabi=eabi` | `src/graphics/pgl/vu0_microcode.s` (`.rdata`). |
 
 ### Short loops and the pinned assembler
 
 Compiler-emitted assembly must pass through the pinned Sony `ee-as 2.9-ee-991111-01` assembler rather than a generic
-R5900 assembler. In `src/boot/sound_rpc.c`, the SIF bind failure branch enters a self-branch at `0x00251a2c` preceded
+R5900 assembler. In `src/sdk/libsdr/sound_rpc.c`, the SIF bind failure branch enters a self-branch at `0x00251a2c` preceded
 by five short-loop `nop` instructions at `0x00251a18`, followed by a counted retry loop with another five `nop`
 instructions before its backward branch. Omitting the assembler's short-loop padding alters loop alignment, shrinks the
 routine by 24 bytes, and shifts 193 subsequent symbols. Those `nop` instructions come from `ee-as`, not from the C
@@ -61,7 +60,7 @@ source.
 
 ## Linking and verification procedure
 
-1. **Compile and assemble all 379 units** in the link order listed under `config/gt2000/` using the per-domain
+1. **Compile and assemble all 259 units** in the link order listed under `config/gt2000/` using the per-domain
    flags and exceptions above, feeding every compiler `.s` output through `ee-as 2.9-ee-991111-01 -mabi=eabi`.
 2. **Link into one `RWX` `PT_LOAD` ELF32-LSB image** starting at `0x00200000` (segment alignment `0x1000`, zero fill
    word, stripped symbol table, entry `_start` at `0x00200008`), folding `.data`, `.eh_frame`, `.ctors`, and `.dtors`
@@ -87,5 +86,5 @@ source.
 | `src/lib/libmpeg/` | 0 | 1 | EE VU0/MMI MPEG macroblock motion-compensation and copy helpers (`mm.s`). |
 
 Sony PlayStation 2 Runtime Library 1.4.4 C modules (`libpad`, `libcdvd`, `libmpeg`, `libipu`, `libsdr`, and `libkernl`
-SIF/file/TTY wrappers) are reconstructed in `src/boot/`. See [program-map.md](program-map.md) for section bounds and
+SIF/file/TTY wrappers) are reconstructed under `src/sdk/`. See [program-map.md](program-map.md) for section bounds and
 [glossary.md](glossary.md) for the complete `include/` header inventory.

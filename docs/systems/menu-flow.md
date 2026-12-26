@@ -1,15 +1,15 @@
 # Menu flow
 
-`runTopMenu()` (`src/boot/top_menu.cpp`) allocates a 1 MiB (`0x100000`-byte) `pdistd::Allocator` heap
+`runTopMenu()` (`src/menu/top_menu.cpp`) allocates a 1 MiB (`0x100000`-byte) `pdistd::Allocator` heap
 (`g_menuObjectHeap`), installs a stack-local `TopMenu` as the active `GameObject`, constructs `TaikenSequence` under
 `g_menuObjectRoot`, and puts the main thread to sleep via `SleepThread` until `closeTopMenu()` frees the heap and
 wakes it with the `demonstration` flag (`0` for a player race, `1` for demo). Before the menu runs for the first time,
-`playOpeningImages()` (`src/boot/opening_image.cpp`) displays two splash images from `opening/logo.img` as separate
+`playOpeningImages()` (`src/app/opening_image.cpp`) displays two splash images from `opening/logo.img` as separate
 `OpeningImage` clients.
 
 ## Screen state machine (`TaikenSequence`)
 
-`TaikenSequence` (`src/boot/taiken_sequence.cpp`, `include/taiken_sequence.h`) attaches a `Control` to port 0, loads
+`TaikenSequence` (`src/menu/taiken_sequence.cpp`, `include/menu/taiken_sequence.h`) attaches a `Control` to port 0, loads
 `menu/texture.img` and `menu/sphere.raw`, opens `\MOVIE\TOPBG45.PSS;1` in `tmpMpeg::Background` looping mode, starts
 menu music index `0`, and steps through seven screens (`INITIALIZE`, `TITLE`, `COLOR_SELECT`, `VARIANT_SELECT`,
 `TRANSMISSION_SELECT`, `VIBRATION_SELECT`, `CLOSE`) at 60 Hz. Confirmation accepts any bit in
@@ -59,7 +59,7 @@ Each screen uses an internal `phase` counter to coordinate entrance animations, 
      transitions to `CLOSE`).
    - Because `if (getPressedButtons(CONFIRM_BUTTONS))` precedes `else if (--countdown < 0)`, a fresh Cross, Circle, or
      Start press on that 901st frame takes precedence and enters `COLOR_SELECT` instead of demo mode.
-2. **Clamped colour range (`MenuRange::step()`):** in `src/boot/menu_range.cpp`, `MenuRange::CLAMP` bounds `index` to
+2. **Clamped colour range (`MenuRange::step()`):** in `src/menu/menu_range.cpp`, `MenuRange::CLAMP` bounds `index` to
    `[first, limit - 1]` and returns `old != index`. For `choices[COLOR]` (`first = 0`, `limit = 5`), stepping `+1` at
    `index = 4` clamps back to `4` and returns `0` (`MENU_SOUND_BLOCKED` plays instead of `MENU_SOUND_MOVE`).
 3. **Live showroom overrides during every screen:** `TaikenSequence::update()` runs before and after screen dispatch,
@@ -67,4 +67,4 @@ Each screen uses an internal `phase` counter to coordinate entrance animations, 
    `g_menuShowroom.brakeLights = 1` whenever any shoulder button in `0x000f` is held ([findings.md](../findings.md),
    [showroom](showroom.md)).
 
-Proof: `src/boot/opening_image.cpp`; `src/boot/top_menu.cpp`, `runTopMenu()`, `closeTopMenu()`; `src/boot/taiken_sequence.cpp`, `TaikenSequence::initialize()`, `TaikenSequence::updateTitle()`, `TaikenSequence::updateColorSelect()`, `TaikenSequence::updateVibrationSelect()`, `TaikenSequence::updateClosing()`, `TaikenSequence::update()`; `src/boot/menu_range.cpp`, `MenuRange::step()`; `src/boot/select_color_unit.cpp`; `src/boot/side_ruler.cpp`; `src/boot/ruler_unit.cpp`; `include/taiken_sequence.h`, `include/control.h`, `include/menu_widgets.h`.
+Proof: `src/app/opening_image.cpp`; `src/menu/top_menu.cpp`, `runTopMenu()`, `closeTopMenu()`; `src/menu/taiken_sequence.cpp`, `TaikenSequence::initialize()`, `TaikenSequence::updateTitle()`, `TaikenSequence::updateColorSelect()`, `TaikenSequence::updateVibrationSelect()`, `TaikenSequence::updateClosing()`, `TaikenSequence::update()`; `src/menu/menu_range.cpp`, `MenuRange::step()`; `src/menu/select_color_unit.cpp`; `src/menu/side_ruler.cpp`; `src/menu/ruler_unit.cpp`; `include/menu/taiken_sequence.h`, `include/system/control.h`, `include/menu/menu_widgets.h`.

@@ -1,10 +1,10 @@
 # Festival and replay
 
-A demo race runs under `RacePS2Festival` (inheriting from `RaceBase`, `src/boot/race_base.cpp`,
-`src/boot/race_festival.cpp`, `include/race.h`, `include/race_festival.h`), bound to the six-entry `RaceContext`
-allocated by `createRaceContext()` (`src/boot/entry_factory.cpp`) with default `timeLimit = 2 * 60 * FRAME_RATE = 7200`
+A demo race runs under `RacePS2Festival` (inheriting from `RaceBase`, `src/race/race_base.cpp`,
+`src/race/race_festival.cpp`, `include/race/race.h`, `include/race/race_festival.h`), bound to the six-entry `RaceContext`
+allocated by `createRaceContext()` (`src/race/entry_factory.cpp`) with default `timeLimit = 2 * 60 * FRAME_RATE = 7200`
 frames (120 seconds at 60 Hz). Replays do not save vehicle position snapshots; they replay recorded 12-byte `DriverInput`
-structures from `g_raceInputRecording` (`0x006cd560` in `src/data/bss_game.c`: 8 bytes for `position` and `count` plus
+structures from `g_raceInputRecording` (`0x006cd560` in `src/race/race_input.cpp`: 8 bytes for `position` and `count` plus
 `RECORDING_LENGTH = 7260` × 12-byte entries = 87,128 bytes total).
 
 ## Lifecycle, modes, and pause state machine
@@ -50,11 +50,11 @@ stateDiagram-v2
    - The first `readRecordedRaceInput()` returns `&records[0]` and increments `position` to `1`. On that same frame,
      `isRaceInputRecordingDone(1)` sees `position == count` (`1 == 1`) and latches `finished = 1`.
    - Any further call to `readRecordedRaceInput()` sees `position >= count` and returns `&g_emptyRaceInputRecord` (12
-     zero bytes at `0x0026c268` in `src/data/race_state.c`) without incrementing `position`.
-2. **Simultaneous pause buttons (`RacePause::update()`):** in `src/boot/race_pause.cpp`, `if (buttons & BUTTON_UP)` sets
+     zero bytes at `0x0026c268` in `src/race/race_input.cpp`) without incrementing `position`.
+2. **Simultaneous pause buttons (`RacePause::update()`):** in `src/race/race_pause.cpp`, `if (buttons & BUTTON_UP)` sets
    `selection = CONTINUE`, immediately followed by `if (buttons & BUTTON_DOWN)` setting `selection = QUIT`, followed by
    `if (buttons & (BUTTON_CIRCLE | BUTTON_CROSS)) return selection;`. Pressing Up, Down, and Cross on the same frame
    therefore returns `QUIT` because the Down assignment overwrites Up before confirmation is tested. Pressing Triangle
    or Square without Circle or Cross returns `1` (`CONTINUE`).
 
-Proof: `src/boot/race_base.cpp`, `RaceBase::start()`, `RaceBase::finish()`; `src/boot/race_festival.cpp`, `RacePS2Festival::start()`, `RacePS2Festival::update()`; `src/boot/entry_list.cpp`, `RaceContext::resetClock()`, `RaceContext::tickClock()`, `RaceContext::isTimeUp()`; `src/boot/entry_factory.cpp`, `createRaceContext()`; `src/boot/race_entry.cpp`; `src/boot/race_input.cpp`, `rewindRaceInputRecording()`, `recordRaceInput()`, `readRecordedRaceInput()`, `isRaceInputRecordingDone()`; `src/boot/race_pause.cpp`, `RacePause::update()`; `src/boot/ai_driver.cpp`; `include/race.h`, `include/race_festival.h`, `include/race_input.h`; `src/data/bss_game.c`, `g_raceInputRecording`; `src/data/race_state.c`, `g_emptyRaceInputRecord`.
+Proof: `src/race/race_base.cpp`, `RaceBase::start()`, `RaceBase::finish()`; `src/race/race_festival.cpp`, `RacePS2Festival::start()`, `RacePS2Festival::update()`; `src/race/entry_list.cpp`, `RaceContext::resetClock()`, `RaceContext::tickClock()`, `RaceContext::isTimeUp()`; `src/race/entry_factory.cpp`, `createRaceContext()`; `src/race/race_entry.cpp`; `src/race/race_input.cpp`, `rewindRaceInputRecording()`, `recordRaceInput()`, `readRecordedRaceInput()`, `isRaceInputRecordingDone()`; `src/race/race_pause.cpp`, `RacePause::update()`; `src/ai/ai_driver.cpp`; `include/race/race.h`, `include/race/race_festival.h`, `include/race/race_input.h`; `src/race/race_input.cpp`, `g_raceInputRecording`, `g_emptyRaceInputRecord`.

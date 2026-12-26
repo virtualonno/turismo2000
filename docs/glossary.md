@@ -35,9 +35,9 @@ Names follow a three-step priority:
 
 ### 2.1 Classes from C++ RTTI (69 total)
 
-Fifty-three classes belong to the game (`src/boot/`):
+Fifty-three classes belong to the game (`src/`):
 
-| Class | Unit (`src/boot/`) | Role |
+| Class | Unit | Role |
 | --- | --- | --- |
 | `GameObject` | `game_object.cpp` | Active frame-thread client (opening image, menu, or race) |
 | `OpeningImage` | `opening_image.cpp` | Fade-in/fade-out splash image client |
@@ -73,7 +73,7 @@ Fifty-three classes belong to the game (`src/boot/`):
 | `ControlDevicePort`, `ControlManagerClass::PSPort` | `pad_port.cpp` | Abstract controller port and PS2 DualShock port |
 | `_UnitArenaBase`, `UnitArena<64>` | `unit_arena.cpp`, `course_loader.cpp` | Fixed-size block arena and 64-byte-aligned course pool |
 | `MaterialCallback`, `CarModelMaterialCallback` | `material_callback.cpp`, `car_model.cpp` | Mesh strip texture/material binders |
-| `displayMpeg` | `include/movie_player.h` | Movie output interface |
+| `displayMpeg` | `include/movie/movie_player.h` | Movie output interface |
 | `displayMpegPath2`, `displayMpegPath3` | `display_mpeg_path2.cpp`, `display_mpeg_path3.cpp` | Background menu movie output and foreground GIF-path output |
 | `pdistd::Allocator` | `allocator.cpp` | Doubly-linked best-fit/first-fit memory allocator |
 | `pdistd::PrintFormatTargetBase` | `print_format.cpp` | Character output sink for `formatToTarget()` |
@@ -108,7 +108,7 @@ assertions and RTTI: `tmpmpeg.cxx`, `videodec.c`, and `vsprintf.cxx`.
 | Members and locals | `camelCase`; document unverified spans as explicit byte ranges rather than encoding byte offsets into identifiers | `linePosition` |
 | Constants and macros | `UPPER_CASE` with subsystem prefix (`PascalCase` permitted for class enums) | `PGL_DIRTY_FRAME`, `LINE_ATTACK`, `tmpMpeg::Stop` |
 | Globals | `g_camelCase` (game), `gPascalCase` (PGL, movie, SDK), `kPascalCase` (library constants) | `g_raceCarSpecs`, `gPglContext`, `kPowersOfTen` |
-| Strings and literals | `kMsg*`, `kFmt*`, `kExpr*`, and `g_lit*` (`include/literals.h`) | `kMsgPlayLoop`, `g_litFullVolume` |
+| Strings and literals | `kMsg*`, `kFmt*`, and `kExpr*` for named string constants; plain float literals emit directly into `.lit4` | `kMsgPlayLoop`, `0.016666666f` |
 | Data-unit containers | Aggregate struct matching contiguous section layout; alignment gaps use `*Padding` | `g_festivalConstants`, `g_menuLayoutPadding` |
 
 Preferred canonical vocabulary across descriptive identifiers: `buffer` (except `ViBuf`/`VoBuf`/`ReadBuf`), `position`
@@ -158,7 +158,6 @@ prior-frame state, `src`/`dst`, `index`, `command`, `control`, `direction`, `mes
 | `ee_hw_regs.h` | EE MMIO register pointers, physical/uncached address macros, and interrupt IDs |
 | `ee_kernel_calls.h` | Kernel thread/DMA/interrupt declarations for units without `<eekernel.h>` |
 | `fixed_point.h` | Q12/Q16 multiply/divide helpers, angle macros, and curve interpolation |
-| `literals.h` | Shared single-precision float literals in `.lit4` and duplicate header string literals |
 | `type_info.h`, `menu_type_info.h` | GNU v2 RTTI descriptors and type-info helper declarations |
 | `vtable.h` | `VtableEntry` and `MemberFunction` 8-byte GNU v2 records |
 | **Start, frame loop, and display** | |

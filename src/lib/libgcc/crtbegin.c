@@ -3,14 +3,16 @@
  * Compiled with -O1 -G8 -fno-omit-frame-pointer. */
 
 struct object {
-    void *f[8];
+    void *f[6];
 };
 
 extern void __register_frame_info_table(void *begin, struct object *ob);
 extern void *__deregister_frame_info(void *begin);
 
 extern void *frame_table[];
-extern struct object g_frameTableObject;
+extern char __main[];
+const void *g_mainReference = __main;
+static struct object g_frameTableObject __attribute__((aligned(8)));
 
 void reg_frame(void)
 {

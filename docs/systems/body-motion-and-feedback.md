@@ -1,17 +1,17 @@
 # Body motion and feedback
 
 After `updateCarCollisions()` adjusts world translation and yaw, `updateVehicleMotionAndOrientation()`
-(`src/boot/suspension_motion.cpp`) probes the road surface beneath all four wheels, integrates suspension spring/damper
+(`src/physics/suspension_motion.cpp`) probes the road surface beneath all four wheels, integrates suspension spring/damper
 forces and body pitch/roll/heave, corrects bottomed-out wheels, updates tire feedback and camera smoothing, converts
 Q12 simulation coordinates `(x, y, z)` (`+z` up) to renderer metres `(x, z, -y)` (`+y` up), and emits tire smoke.
-Controller vibration (`updateVehicleVibration()`, `src/boot/steering_feedback.cpp`) runs separately at the end of
+Controller vibration (`updateVehicleVibration()`, `src/physics/steering_feedback.cpp`) runs separately at the end of
 `stepRaceSimulation()` after ranking and gap scaling.
 
 ## Coordinate conventions and per-step flow
 
 All simulation positions live in Q12 metres (`4096 = 1 m`), headings/pitch/roll mask to `0x0fff` (4,096 units per turn),
 and velocities integrate with Q16 `vehicle->timeStep`. Course height queries convert wheel world coordinates by shifting
-left by 4 (`Q12 -> Q16`) and swapping `(x, y, z) -> (x, z, -y)` (`updateWheelSurfaces()` in `src/boot/suspension.cpp`).
+left by 4 (`Q12 -> Q16`) and swapping `(x, y, z) -> (x, z, -y)` (`updateWheelSurfaces()` in `src/physics/suspension.cpp`).
 
 ```mermaid
 flowchart TD
@@ -24,7 +24,7 @@ flowchart TD
   LAT["later in stepRaceSimulation(): after updateRacePositions() + gap scaling"] --> VIB["updateVehicleVibration()"]
 ```
 
-- **Suspension and body lean (`src/boot/suspension.cpp`):** `updateWheelSuspensionForce()` computes nonlinear bump-stop
+- **Suspension and body lean (`src/physics/suspension.cpp`):** `updateWheelSuspensionForce()` computes nonlinear bump-stop
   spring force and square-root bound/rebound damping (`computeDamperForce()`), clamping wheel load at `0` when
   airborne. `integrateBodyMotion()` short-circuits on `AI_MODE_STOPPED` or `applyPitLift()` (which always returns `0`,
   leaving `evaluatePitLift()`'s 300-frame curve unused on this edge). As documented in [findings.md](../findings.md),
@@ -37,7 +37,7 @@ flowchart TD
 
 ## Worked coordinate, render-pose, and angle-wrap traces
 
-1. **Start-grid vector to render pose round-trip:** in `initializeRaceSimulation()` (`src/boot/race_step.cpp`), a
+1. **Start-grid vector to render pose round-trip:** in `initializeRaceSimulation()` (`src/race/race_step.cpp`), a
    16-byte `CourseVector` start position `(x, y, z) = (2.0, 3.0, -4.0)` converts to Q12 simulation state:
    - `car->position = (int(2 * 4096), -int(-4 * 4096), int(3 * 4096)) = (8192, 16384, 12288)`.
    - In `updateVehicleRenderPose()`, the prior `position[0..2]` first copies into `previousPosition[0..2]`. With
@@ -45,10 +45,10 @@ flowchart TD
      `(8192 / 4096, 12288 / 4096, -(16384 / 4096)) = (2.0, 3.0, -4.0)`, recovering the course coordinates.
    - With `centerOffset = 4096` (1 m) and unit forward axis `axes[0] = (4096, 0, 0)`,
      `x = mulShift<12>(4096, 4096) = 4096`, shifting `vehicle->position[0]` to `(8192 - 4096) / 4096 = 1.0`.
-2. **Half-turn angle wrapping (`wrapSignedAngle()`, `src/boot/angle_step.cpp`):** angles wrap into `[-2048, 2047]`, so
+2. **Half-turn angle wrapping (`wrapSignedAngle()`, `src/physics/angle_step.cpp`):** angles wrap into `[-2048, 2047]`, so
    `wrapSignedAngle(2048)` returns `-2048`, and `wrapSignedAngle(-2048)` remains `-2048`.
 3. **Roll damping vs roll spring gain (`integrateBodyMotion()`):** with front damper difference `4096`, `pitchGains[0] = 2048`,
    `rollGains[0] = 1024`, and `timeStep = 1092`, roll damping adds `trunc(2048 * 1092 / 65536) = 34` instead of `17`
    ([findings.md](../findings.md)).
 
-Proof: `src/boot/race_step.cpp`, `initializeRaceSimulation()`, `stepRaceSimulation()`; `src/boot/suspension_motion.cpp`, `updateVehicleMotionAndOrientation()`, `updateVehicleRenderPose()`; `src/boot/suspension.cpp`, `updateWheelSurfaces()`, `updateWheelSuspensionForce()`, `integrateBodyMotion()`, `correctExcessiveCompression()`; `src/boot/wheel_offsets.cpp`; `src/boot/wheel_magnitude.cpp`; `src/boot/wheel_motion.cpp`; `src/boot/axis_q12.cpp`, `buildOrientationAxesQ12()`; `src/boot/steering_feedback.cpp`, `updateVehicleFeedback()`, `emitTireSmoke()`, `updateVehicleVibration()`; `src/boot/angle_step.cpp`, `wrapSignedAngle()`; `include/course.h`, `include/car_state.h`, `include/tire_feedback.h`, `include/car_simulation.h`.
+Proof: `src/race/race_step.cpp`, `initializeRaceSimulation()`, `stepRaceSimulation()`; `src/physics/suspension_motion.cpp`, `updateVehicleMotionAndOrientation()`, `updateVehicleRenderPose()`; `src/physics/suspension.cpp`, `updateWheelSurfaces()`, `updateWheelSuspensionForce()`, `integrateBodyMotion()`, `correctExcessiveCompression()`; `src/physics/wheel_offsets.cpp`; `src/physics/wheel_magnitude.cpp`; `src/physics/wheel_motion.cpp`; `src/physics/axis_q12.cpp`, `buildOrientationAxesQ12()`; `src/physics/steering_feedback.cpp`, `updateVehicleFeedback()`, `emitTireSmoke()`, `updateVehicleVibration()`; `src/physics/angle_step.cpp`, `wrapSignedAngle()`; `include/race/course.h`, `include/physics/car_state.h`, `include/physics/tire_feedback.h`, `include/physics/car_simulation.h`.

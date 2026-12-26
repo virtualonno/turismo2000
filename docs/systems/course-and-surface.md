@@ -1,7 +1,7 @@
 # Course and surface
 
 A loaded track occupies **one contiguous 64-byte-aligned block** of `COURSE_SIZE = 0x788000` bytes inside
-`g_courseArena` (`UnitArena<64>`, `src/boot/course_loader.cpp`, `src/boot/unit_arena.cpp`), not three independent heap
+`g_courseArena` (`UnitArena<64>`, `src/race/course_loader.cpp`, `src/system/unit_arena.cpp`), not three independent heap
 allocations. `RaceCourse::load()` partitions that single block into the render scene, collision/camera course data, and
 AI lines, skipping the load altogether when `scene != 0` so replays reuse the already-loaded course without re-reading
 `GT2K.VOL`.
@@ -10,8 +10,8 @@ AI lines, skipping the load altogether when `scene != 0` so replays reuse the al
 
 | Offset in course unit | Capacity (B) | Source archive path | Structure and relocator |
 | --- | ---: | --- | --- |
-| `+0x000000` | `0x700000` (7,340,032) | `seattle` | `CourseScene` -> `relocateCourseScene()` (`src/boot/model_submit.cpp`) |
-| `+0x700000` | `0x080000` (524,288) | `oldcourse/seattle.crs` | `CourseData` -> `relocateCourse()` (`src/boot/course_surface.cpp`) |
+| `+0x000000` | `0x700000` (7,340,032) | `seattle` | `CourseScene` -> `relocateCourseScene()` (`src/graphics/model_submit.cpp`) |
+| `+0x700000` | `0x080000` (524,288) | `oldcourse/seattle.crs` | `CourseData` -> `relocateCourse()` (`src/race/course_surface.cpp`) |
 | `+0x780000` | `0x008000` (32,768) | `oldcourse/seattle.ene` | `EnemyLines` -> `initializeEnemyLines()` (called in `initializeRaceSimulation()`) |
 | `+0x788000` | end of unit | — | Arena backing is `0x788080` B (+128 B alignment headroom) |
 
@@ -60,4 +60,4 @@ fixed, mount, linear-path, and curved-path shots via `getCameraShotEnd()` and `g
    - Query `x = 11`: forward loop advances to `1` (`dot = +1.0f`), stops before `2` (`dot = -9.0f`), and backward loop
      stops immediately at `1` (`dot = +1.0f > 0`), returning section `1`.
 
-Proof: `src/boot/course_loader.cpp`, `initializeCourseArena()`, `shutdownCourseArena()`, `RaceCourse::load()`, `RaceCourse::unload()`; `src/boot/course_surface.cpp`, `relocateCourse()`, `getWallListEnd()`, `getSurfaceListEnd()`, `relocateCameraShots()`, `resolveCourseSection()`, `findNearestCourseSection()`, `interpolateCourseDistance()`, `queryCourseSurface()`, `querySectionSurface()`; `src/boot/unit_arena.cpp`; `src/boot/model_submit.cpp`, `relocateCourseScene()`; `src/boot/main.cpp`; `include/course.h`, `include/unit_arena.h`, `include/mesh.h`, `include/enemy_lines.h`.
+Proof: `src/race/course_loader.cpp`, `initializeCourseArena()`, `shutdownCourseArena()`, `RaceCourse::load()`, `RaceCourse::unload()`; `src/race/course_surface.cpp`, `relocateCourse()`, `getWallListEnd()`, `getSurfaceListEnd()`, `relocateCameraShots()`, `resolveCourseSection()`, `findNearestCourseSection()`, `interpolateCourseDistance()`, `queryCourseSurface()`, `querySectionSurface()`; `src/system/unit_arena.cpp`; `src/graphics/model_submit.cpp`, `relocateCourseScene()`; `src/app/main.cpp`; `include/race/course.h`, `include/system/unit_arena.h`, `include/graphics/mesh.h`, `include/ai/enemy_lines.h`.

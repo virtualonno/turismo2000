@@ -1,11 +1,11 @@
 # Collisions and proximity
 
-`updateCarCollisions()` (`src/boot/collision_step.cpp`) runs once per simulation step after forces produce
+`updateCarCollisions()` (`src/physics/collision_step.cpp`) runs once per simulation step after forces produce
 `car->motionDelta` and before suspension/motion integration. It separates static track-wall sweeps from dynamic
-car-to-car impulse/overlap resolution and unordered pairwise proximity tracking across `src/boot/body_corners.cpp`,
-`src/boot/course_sweep.cpp`, `src/boot/collision_step.cpp`, `src/boot/collision_grid.cpp`, `src/boot/car_proximity.cpp`,
-`src/boot/distance_approx.cpp`, and `src/boot/course_loader.cpp` (`include/course.h`, `include/car_state.h`,
-`include/race_simulation.h`).
+car-to-car impulse/overlap resolution and unordered pairwise proximity tracking across `src/physics/body_corners.cpp`,
+`src/physics/course_sweep.cpp`, `src/physics/collision_step.cpp`, `src/physics/collision_grid.cpp`, `src/physics/car_proximity.cpp`,
+`src/physics/distance_approx.cpp`, and `src/race/course_loader.cpp` (`include/race/course.h`, `include/physics/car_state.h`,
+`include/race/race_simulation.h`).
 
 ## Wall sweep, car pairs, and impact timers
 
@@ -33,9 +33,9 @@ flowchart TD
   second wall sweep (`mode = 1`) for the unconsumed step fraction `4096 - fraction`.
 - **Car-pair collisions and proximity:** `updateAllCollisionCorners()`, `detectCarPairCollisions()`,
   `resolveCarCollisionImpulses()`, `refreshImpactedCarCorners()`, and `computeCarOverlapCorrections()`
-  (`src/boot/collision_grid.cpp`) resolve car-to-car contacts and store separation impulses in `car->overlapCorrection`.
+  (`src/physics/collision_grid.cpp`) resolve car-to-car contacts and store separation impulses in `car->overlapCorrection`.
   At full six-car count, the double loop `for (i < j)` evaluates `6 × 5 / 2 = 15` unordered pairs in
-  `updateCarPairProximity()` (`src/boot/car_proximity.cpp`).
+  `updateCarPairProximity()` (`src/physics/car_proximity.cpp`).
 - **Impact penalty and timer:** for any car with `impactStrength > 0`, `impactStrength` clamps at `4096`; the penalty
   branch (`getCarModeRuleClass(car) == 1 && !car->penaltyFlags && impactStrength > 4096 / 6`) cannot execute because
   `getCarModeRuleClass()` returns `0` ([findings.md](../findings.md)); independently, `impactTimer < 36`
@@ -43,7 +43,7 @@ flowchart TD
 
 ## Worked corner-sweep tie-breaking trace
 
-In `probeCornerWallHits()` (`src/boot/course_sweep.cpp`), the selection loop checks `hit != 4096` and updates `least`
+In `probeCornerWallHits()` (`src/physics/course_sweep.cpp`), the selection loop checks `hit != 4096` and updates `least`
 and `index` strictly when `hit < least` — it selects the **earliest fraction** (smallest `hit`), not a wall angle:
 
 1. **Tied minimum hit:** given corner fractions `[4096, 1024, 1024, 2048]`:
@@ -57,4 +57,4 @@ and `index` strictly when `hit < least` — it selects the **earliest fraction**
 2. **All misses:** given `[4096, 4096, 4096, 4096]`, returns `mask = 0`, `*fraction = 4096`, and `*corner = 0` without
    modifying `car->wallDirection`.
 
-Proof: `src/boot/body_corners.cpp`, `computeCarWorldCorners()`; `src/boot/course_sweep.cpp`, `probeCornerWallHits()`; `src/boot/collision_step.cpp`, `advanceAndTestWallContact()`, `resolveWallImpact()`, `updateCarCollisions()`; `src/boot/collision_grid.cpp`, `detectCarPairCollisions()`, `resolveCarCollisionImpulses()`, `computeCarOverlapCorrections()`; `src/boot/car_proximity.cpp`, `updateCarPairProximity()`; `src/boot/distance_approx.cpp`, `approximateDistance2D()`; `src/boot/course_loader.cpp`, `RaceCourse::traceWalls()`; `include/course.h`, `include/car_state.h`, `include/race_simulation.h`.
+Proof: `src/physics/body_corners.cpp`, `computeCarWorldCorners()`; `src/physics/course_sweep.cpp`, `probeCornerWallHits()`; `src/physics/collision_step.cpp`, `advanceAndTestWallContact()`, `resolveWallImpact()`, `updateCarCollisions()`; `src/physics/collision_grid.cpp`, `detectCarPairCollisions()`, `resolveCarCollisionImpulses()`, `computeCarOverlapCorrections()`; `src/physics/car_proximity.cpp`, `updateCarPairProximity()`; `src/physics/distance_approx.cpp`, `approximateDistance2D()`; `src/race/course_loader.cpp`, `RaceCourse::traceWalls()`; `include/race/course.h`, `include/physics/car_state.h`, `include/race/race_simulation.h`.

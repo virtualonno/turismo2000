@@ -1,10 +1,10 @@
 # Driver lines and recovery
 
 Computer-controlled cars follow pre-authored splines loaded from `oldcourse/seattle.ene` into `EnemyLines`
-(`include/enemy_lines.h`): seven line slots (`LINE_KINDS = 7`) of 40-byte `EnemyLinePoint` records indexed in Q16
+(`include/ai/enemy_lines.h`): seven line slots (`LINE_KINDS = 7`) of 40-byte `EnemyLinePoint` records indexed in Q16
 course distance, backed by the fallback preference table `g_courseLineFallbackOrder` (`0x0028e8b8` in
-`src/data/camera_params.c`). `src/boot/enemy_line.cpp`, `src/boot/vehicle_settings.cpp`, `src/boot/ai_driver.cpp`,
-`src/boot/ai_line_control.cpp`, and `src/boot/vehicle_stubs.cpp` convert, select, and track these lines.
+`src/ai/enemy_line.cpp`). `src/ai/enemy_line.cpp`, `src/physics/vehicle_settings.cpp`, `src/ai/ai_driver.cpp`,
+`src/ai/ai_line_control.cpp`, and `src/race/vehicle_stubs.cpp` convert, select, and track these lines.
 
 ## Initialization, fallback order, and control pipeline
 
@@ -52,7 +52,7 @@ flowchart TD
 
 ## Worked lookahead boundary trace
 
-`interpolateLookahead()` (`src/boot/ai_line_control.cpp`) computes `t = ((long)lookaheadScale * speed) >> 12`, clamps
+`interpolateLookahead()` (`src/ai/ai_line_control.cpp`) computes `t = ((long)lookaheadScale * speed) >> 12`, clamps
 to `[0, 4096]`, and linearly interpolates between `minimumLookahead` and `maximumLookahead` (both Q16 metres). With
 `minimumLookahead = 10 << 16` (10 m), `maximumLookahead = 30 << 16` (30 m), and `lookaheadScale = 2048`:
 
@@ -63,4 +63,4 @@ to `[0, 4096]`, and linearly interpolates between `minimumLookahead` and `maximu
    if `recoveryState` is set; otherwise `RECOVERY_BACKWARDS` forces `10 m` and `RECOVERY_FORWARDS` forces `40 m`
    before `interpolateLookahead()` is reached.
 
-Proof: `src/boot/enemy_line.cpp`, `initializeEnemyLines()`, `selectAvailableCourseLine()`; `src/boot/vehicle_settings.cpp`, `loadAiDriverSettings()`; `src/boot/ai_driver.cpp`, `updateAiDriver()`; `src/boot/ai_line_control.cpp`, `interpolateLookahead()`, `computeLookaheadVector()`, `updateAiBrakingAndThrottleScale()`, `updateAiDrivingControls()`, `setCarDrivingMode()`; `src/boot/vehicle_stubs.cpp`; `include/enemy_lines.h`, `include/car_state.h`, `include/car_physics.h`; `src/data/camera_params.c`, `g_courseLineFallbackOrder`.
+Proof: `src/ai/enemy_line.cpp`, `initializeEnemyLines()`, `selectAvailableCourseLine()`; `src/physics/vehicle_settings.cpp`, `loadAiDriverSettings()`; `src/ai/ai_driver.cpp`, `updateAiDriver()`; `src/ai/ai_line_control.cpp`, `interpolateLookahead()`, `computeLookaheadVector()`, `updateAiBrakingAndThrottleScale()`, `updateAiDrivingControls()`, `setCarDrivingMode()`; `src/race/vehicle_stubs.cpp`; `include/ai/enemy_lines.h`, `include/physics/car_state.h`, `include/physics/car_physics.h`; `src/ai/enemy_line.cpp`, `g_courseLineFallbackOrder`.

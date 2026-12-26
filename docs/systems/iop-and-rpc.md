@@ -1,9 +1,9 @@
 # IOP and RPC
 
 The Emotion Engine and I/O Processor occupy disjoint address spaces linked by the Sub-bus Interface (SIF). On the EE
-side, `src/boot/sif_dispatch.c`, `src/boot/sif_rpc.c`, `src/boot/sif_call.c`, `src/boot/sif_registers.c`,
-`src/boot/sif_command.c`, `src/boot/file_rpc.c`, `src/boot/kernel_io.c`, and `src/boot/kernel_runtime.c` implement
-Sony SDK 1.4.4's SIF command, RPC, and file/heap bridges (`include/sif_internal.h`, `include/ee_kernel_calls.h`,
+side, `src/sdk/libkernl/sif_dispatch.c`, `src/sdk/libkernl/sif_rpc.c`,
+`src/sdk/libkernl/sif_command.c`, `src/sdk/libkernl/file_rpc.c`, `src/sdk/libkernl/kernel_io.c`, and `src/sdk/libkernl/kernel_runtime.c` implement
+Sony SDK 1.4.4's SIF command, RPC, and file/heap bridges (`include/sdk/sif_internal.h`, `include/system/ee_kernel_calls.h`,
 `src/lib/libkernl/sif_cache.s`).
 
 ## Hardware channels and cache rules
@@ -67,12 +67,12 @@ transfer.
 
 ## Kernel services and file RPC
 
-`src/boot/file_rpc.c` layers `sceOpen()`, `sceClose()`, `sceRead()`, `sceWrite()`, `sceLseek()`, `sceSifLoadModule()`,
+`src/sdk/libkernl/file_rpc.c` layers `sceOpen()`, `sceClose()`, `sceRead()`, `sceWrite()`, `sceLseek()`, `sceSifLoadModule()`,
 `sceSifRebootIop()`, `sceSifSyncIop()`, `sceSifInitIopHeap()`, `sceSifAllocIopHeap()`, and `sceSifFreeIopHeap()` atop
 `sceSifBindRpc()` and `sceSifCallRpc()` using typed request packets (`FileOpenRequest`, `FileSeekRequest`,
-`FileReadRequest`, `FileWriteRequest`, `LoadFilePathRequest`, `IopMemoryRequest`). `src/boot/kernel_io.c` provides
+`FileReadRequest`, `FileWriteRequest`, `LoadFilePathRequest`, `IopMemoryRequest`). `src/sdk/libkernl/kernel_io.c` provides
 `sbrk()` (advancing the heap pointer against the EE stack base under `DI`/`EI`) and D-cache writeback loops using
-`eeReadDCacheTagWay0()`/`eeWritebackDCacheWay0()` and way-1 equivalents. `src/boot/sif_command.c` hosts diagnostic
+`eeReadDCacheTagWay0()`/`eeWritebackDCacheWay0()` and way-1 equivalents. `src/sdk/libkernl/sif_command.c` hosts diagnostic
 `_printf()` separate from both `newlib`'s `printf()` and `pdistd::formatToTarget()`.
 
-Proof: `src/boot/sif_dispatch.c`, `sceSifInitCmd()`, `sendSifCommand()`, `dispatchSifCommand()`; `src/boot/sif_rpc.c`, `sceSifInitRpc()`, `sceSifBindRpc()`, `sceSifGetOtherData()`, `_request_end()`; `src/boot/sif_call.c`, `sceSifCallRpc()`; `src/boot/file_rpc.c`, `sceSifLoadModule()`, `sceSifRebootIop()`; `src/boot/kernel_io.c`, `sbrk()`; `src/lib/libkernl/sif_cache.s`, `sceSifWriteBackDCache`; `include/sif_internal.h`, `include/ee_kernel_calls.h`.
+Proof: `src/sdk/libkernl/sif_dispatch.c`, `sceSifInitCmd()`, `sendSifCommand()`, `dispatchSifCommand()`; `src/sdk/libkernl/sif_rpc.c`, `sceSifInitRpc()`, `sceSifBindRpc()`, `sceSifCallRpc()`, `sceSifGetOtherData()`, `_request_end()`; `src/sdk/libkernl/file_rpc.c`, `sceSifLoadModule()`, `sceSifRebootIop()`; `src/sdk/libkernl/kernel_io.c`, `sbrk()`; `src/lib/libkernl/sif_cache.s`, `sceSifWriteBackDCache`; `include/sdk/sif_internal.h`, `include/system/ee_kernel_calls.h`.

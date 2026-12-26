@@ -1,11 +1,11 @@
 # Menu objects and scripts
 
-Every menu widget inherits from `gt2k_menu::Object` (`src/boot/menu_object.cpp`, `include/gt2k_menu.h`) and lives in
+Every menu widget inherits from `gt2k_menu::Object` (`src/menu/menu_object.cpp`, `include/menu/gt2k_menu.h`) and lives in
 `g_menuObjectHeap`. `TopMenu::update()` and `TopMenu::draw()` traverse the single global tree rooted at
-`g_menuObjectRoot` (`0x0026a640`). Both GNU v2 virtual table entries (`VtableEntry`) and nonvirtual pointer-to-member
-function descriptors (`MemberFunction`, `include/vtable.h`) occupy 8 bytes (`short delta`, `short index`, `void *fn`),
-distinguished by `index`: `0` (or slot index) for vtable entries vs `-1` for direct member-function pointers in
-`g_menuScriptHandlers` (`0x0026aa90`, 24 × 8 = 192 bytes in `src/data/command_handlers.c`).
+`g_menuObjectRoot` (`0x0026a640`). Both GNU v2 virtual table entries (`VtableEntry`, `include/system/vtable.h`) and nonvirtual
+pointer-to-member function descriptors occupy 8 bytes (`short delta`, `short index`, `void *fn`), distinguished by
+`index`: `0` (or slot index) for vtable entries vs `-1` for direct member-function pointers in `kMenuScriptHandlers`
+(`0x0026aa90`, 24 × 8 = 192 bytes in `src/menu/menu_script.cpp`).
 
 ## Object tree lifecycle and script dispatch
 
@@ -18,7 +18,7 @@ distinguished by `index`: `0` (or slot index) for vtable entries vs `-1` for dir
   the **subsequent** frame visit, returning its memory to `g_menuObjectHeap`.
 
 `ObjectRoot::drawList()` draws active nodes pre-order (`draw()`, children, `afterDraw()`). `Transitive<1>` and
-`Transitive<2>` drawables (`include/menu_drawable.h`, `src/boot/menu_drawables.cpp`) own one or two `ScriptTrack`
+`Transitive<2>` drawables (`include/menu/menu_transitive.h`, `src/menu/menu_drawables.cpp`) own one or two `ScriptTrack`
 instances stepped during `update()`.
 
 ```mermaid
@@ -29,7 +29,7 @@ flowchart TD
   S -->|"DEAD (next visit)"| D["unlink from parent/siblings -> delete object (g_menuObjectHeap)"]
   V --> T["ScriptTrack::run(target) [if !commands return]"]
   T --> H["command = &commands[index] (48 B MenuScriptCommand)"]
-  H --> G["(this->*g_menuScriptHandlers[opcode])(command, target) [0x0026aa90, 24 x 8 B]"]
+  H --> G["(this->*kMenuScriptHandlers[opcode])(command, target) [0x0026aa90, 24 x 8 B]"]
   G -->|"opcode 23 (MENU_SCRIPT_CALL)"| CB["command->args.callback(target)"]
   CB --> Y{"return value == 1?"}
   G --> Y
@@ -39,10 +39,10 @@ flowchart TD
 
 ## 24-opcode `ScriptTrack` interpreter
 
-Each `MenuScriptCommand` (`include/menu_script.h`) occupies 48 bytes: `opcode`, `yield` flag, five `float values[5]`,
+Each `MenuScriptCommand` (`include/menu/menu_script.h`) occupies 48 bytes: `opcode`, `yield` flag, five `float values[5]`,
 and an `args` union holding integer parameters or a `MenuScriptCallback` pointer. `ScriptTrack::run()`
-(`src/boot/menu_script.cpp`) returns immediately if `commands == 0`; otherwise it dispatches through
-`g_menuScriptHandlers[command->opcode]` in a tight loop until a handler returns `command->yield == 1`:
+(`src/menu/menu_script.cpp`) returns immediately if `commands == 0`; otherwise it dispatches through
+`kMenuScriptHandlers[command->opcode]` in a tight loop until a handler returns `command->yield == 1`:
 
 - **Control flow (0–5, 11, 23):** `next`, `jump` (relative `index += args.numbers[0]`), `repeat`, `restart`, `wait`
   (`int(values[0] * 60.0f)` frames), `finish` (`target->finish()`), `skip`, and `call` (indirect callback edge
@@ -53,10 +53,10 @@ and an `args` union holding integer parameters or a `MenuScriptCallback` pointer
   `fadeToColor`, `setParams`, and `stepParams` (writing `Drawable`'s four generic script slots, interpreted by `Model`
   as blur/mirror, `PeakLight` as extent, `RulerMpeg` as displacement, and `Drawable` as blend weight).
 
-## Worked script execution trace (`g_menuFadeOutScript`)
+## Worked script execution trace (`kMenuFadeOutScript`)
 
-`createMenuFadeOut()` attaches `g_menuFadeOutScript` (`src/data/menu_dispatch.c`, offset `+840` inside `MenuConstants`,
-four commands past `g_menuFadeInScript` at `+648`):
+`createMenuFadeOut()` attaches `kMenuFadeOutScript` (`src/menu/taiken_sequence.cpp`, four commands past
+`kMenuFadeInScript`):
 
 1. **Command 0 (`MENU_SCRIPT_SET_COLOR`, `yield = 0`):** writes RGBA `(0, 0, 0, 0)` to all four corners, increments
    `index` to `1`, and returns `0`, continuing in the same frame.
@@ -72,7 +72,7 @@ four commands past `g_menuFadeInScript` at `+648`):
 
 In contrast, opcode 16 (`ScriptTrack::fadeToColor()`) computes `(target - current) / duration * 60.0f` instead of
 dividing by `60.0f`, scaling the colour step by 3,600 and saturating on the first frame ([findings.md](../findings.md)).
-Separately, `Timer` (`src/boot/menu_timer.cpp`) schedules one-shot callbacks after `int(seconds * 60.0f)` updates
+Separately, `Timer` (`src/menu/menu_timer.cpp`) schedules one-shot callbacks after `int(seconds * 60.0f)` updates
 without using `ScriptTrack`.
 
-Proof: `src/boot/menu_object.cpp`, `ObjectRoot::updateList()`, `ObjectRoot::drawList()`; `src/boot/menu_drawables.cpp`; `src/boot/menu_script.cpp`, `ScriptTrack::run()`, `ScriptTrack::stepColor()`, `ScriptTrack::fadeToColor()`, `ScriptTrack::call()`, `ScriptTrack::jump()`; `src/boot/menu_timer.cpp`; `src/boot/taiken_sequence.cpp`, `createMenuFadeOut()`; `include/gt2k_menu.h`, `include/menu_drawable.h`, `include/menu_script.h`, `include/vtable.h`; `src/data/command_handlers.c`, `g_menuScriptHandlers`; `src/data/menu_dispatch.c`, `g_menuFadeInScript`, `g_menuFadeOutScript`.
+Proof: `src/menu/menu_object.cpp`, `ObjectRoot::updateList()`, `ObjectRoot::drawList()`; `src/menu/menu_drawables.cpp`; `src/menu/menu_script.cpp`, `ScriptTrack::run()`, `ScriptTrack::stepColor()`, `ScriptTrack::fadeToColor()`, `ScriptTrack::call()`, `ScriptTrack::jump()`, `kMenuScriptHandlers`; `src/menu/menu_timer.cpp`; `src/menu/taiken_sequence.cpp`, `kMenuFadeInScript`, `kMenuFadeOutScript`, `createMenuFadeOut()`; `include/menu/gt2k_menu.h`, `include/menu/menu_drawable.h`, `include/menu/menu_transitive.h`, `include/menu/menu_script.h`, `include/system/vtable.h`.

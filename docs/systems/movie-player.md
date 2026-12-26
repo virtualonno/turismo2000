@@ -1,8 +1,8 @@
 # Movie player
 
-`tmpMpeg` (`src/boot/tmpmpeg.cpp`) plays both the startup attract movie (`\MOVIE\GT2K45.PSS;1`, foreground mode with
-audio, invoked by `playAttractMovie()` in `src/boot/attract_movie.cpp`) and the looping menu background
-(`\MOVIE\TOPBG45.PSS;1`, background mode without audio, owned by `MenuMovie` in `src/boot/menu_movie.cpp`). Every
+`tmpMpeg` (`src/movie/tmpmpeg.cpp`) plays both the startup attract movie (`\MOVIE\GT2K45.PSS;1`, foreground mode with
+audio, invoked by `playAttractMovie()` in `src/menu/attract_movie.cpp`) and the looping menu background
+(`\MOVIE\TOPBG45.PSS;1`, background mode without audio, owned by `MenuMovie` in `src/menu/menu_movie.cpp`). Every
 playback session allocates one contiguous `MOVIE_BUFFERS_SIZE = 0xc1ec80`-byte (12,708,992-byte) EE memory block via
 `malloc()`, wraps it in a temporary `pdistd::Allocator(0)`, and carves out all ring buffers, `mpegWork` (`0x17bd00` B),
 five output pictures, and two 16 KiB (`16384` B) kernel thread stacks (`defStack` and `videoDecStack`).
@@ -55,7 +55,7 @@ each menu frame calls `tmpMpeg::wake()` to step decoding incrementally.
    - At `65536` free bytes, `sceCdStRead(32, dst, 1, &error)` executes. If it returns `31` sectors, `nread` converts to
      `31 * 2048 = 63488` bytes, `readBufEndPut()` advances `put` and `count` by `63488`, and `unread` decreases by
      `63488`.
-2. **512-byte IOP audio transfer granularity (`audioDecSendToIOP()`, `src/boot/movie_audio_transfer.c`):**
+2. **512-byte IOP audio transfer granularity (`audioDecSendToIOP()`, `src/movie/movie_audio_transfer.c`):**
    - While `dec->state == AUDIO_HEADER` (fewer than 40 header bytes accumulated in `audioDecEndPut()`),
      `audioDecSendToIOP()` returns `0` immediately without reading `dec->count`.
    - In `AUDIO_PRESET`, with ample IOP space (`len0 >= 512`) and `dec->count = 1023` queued EE bytes,
@@ -65,4 +65,4 @@ each menu frame calls `tmpMpeg::wake()` to step decoding incrementally.
    - Once `dec->iopTotal >= dec->iopSize` (`24576`), `audioDecIsPreset()` returns `1`, permitting `playStream()` to
      call `audioDecStart()` (`rSpuAutoDMAWrite` with `iopSize / 512 * 512`) once `voBufIsFull()` is also true.
 
-Proof: `src/boot/attract_movie.cpp`, `playAttractMovie()`; `src/boot/menu_movie.cpp`, `MenuMovie::open()`; `src/boot/tmpmpeg.cpp`, `tmpMpeg::allocateBuffers()`, `tmpMpeg::play()`, `tmpMpeg::beginPlayback()`, `tmpMpeg::playStream()`, `tmpMpeg::mainThread()`; `src/boot/cdvd_stream.cpp`, `CdvdStream::open()`, `CdvdStream::start()`; `src/boot/movie_demux.c`, `videoCallback()`, `pcmCallback()`, `readBufBeginPut()`, `readBufEndPut()`, `audioDecEndPut()`, `audioDecIsPreset()`, `audioDecStart()`; `src/boot/movie_audio_transfer.c`, `audioDecSendToIOP()`, `iopGetArea()`, `sendToIOP2area()`; `src/boot/videodec.c`, `videoDecMain()`; `include/movie_player.h`, `include/movie_decoder.h`, `include/cdvd_stream.h`.
+Proof: `src/menu/attract_movie.cpp`, `playAttractMovie()`; `src/menu/menu_movie.cpp`, `MenuMovie::open()`; `src/movie/tmpmpeg.cpp`, `tmpMpeg::allocateBuffers()`, `tmpMpeg::play()`, `tmpMpeg::beginPlayback()`, `tmpMpeg::playStream()`, `tmpMpeg::mainThread()`; `src/movie/cdvd_stream.cpp`, `CdvdStream::open()`, `CdvdStream::start()`; `src/movie/movie_demux.c`, `videoCallback()`, `pcmCallback()`, `readBufBeginPut()`, `readBufEndPut()`, `audioDecEndPut()`, `audioDecIsPreset()`, `audioDecStart()`; `src/movie/movie_audio_transfer.c`, `audioDecSendToIOP()`, `iopGetArea()`, `sendToIOP2area()`; `src/movie/videodec.c`, `videoDecMain()`; `include/movie/movie_player.h`, `include/movie/movie_decoder.h`, `include/movie/cdvd_stream.h`.

@@ -1,8 +1,8 @@
 # Showroom
 
 The 3D car rotating behind the menu is owned by the 1,304-byte global `g_menuShowroom` (`0x002693b8` in
-`src/data/menu_layout.c`), driven by `gt2k_menu::Model` (`src/boot/menu_model.cpp`) and `MenuCarCamera`
-(`src/boot/menu_car_camera.cpp`, `src/boot/simple_camera.cpp`). Every frame `MenuShowroom::draw()` (`src/boot/showroom.cpp`)
+`src/menu/showroom.cpp`), driven by `gt2k_menu::Model` (`src/menu/menu_model.cpp`) and `MenuCarCamera`
+(`src/camera/menu_car_camera.cpp`, `src/camera/simple_camera.cpp`). Every frame `MenuShowroom::draw()` (`src/menu/showroom.cpp`)
 uploads a 256×256 16-bit reflection map (`menu/sphere.raw`, 131,072 bytes) into a transient `PGL_PSMCT16` surface,
 allocates a `PGL_PSMZ24` depth buffer and optional `PGL_PSMCT32` offscreen colour buffer (`blended != 0`), renders the
 car body, shadow, and four wheels, and composites the result onto the menu frame buffer.
@@ -59,4 +59,4 @@ flowchart TD
    `0.017453292f` ($\pi / 180$). Because `side == 1`, `+ 180.0f` is added **after** the first conversion, so the
    180-degree wheel flip retains full degree scale while toe and camber shrink by $\pi / 180$.
 
-Proof: `src/boot/menu_model.cpp`, `Model::update()`, `Model::draw()`; `src/boot/menu_car_camera.cpp`, `MenuCarCamera::update()`; `src/boot/simple_camera.cpp`; `src/boot/showroom.cpp`, `MenuShowroom::initialize()`, `MenuShowroom::applyLights()`, `MenuShowroom::drawCar()`, `MenuShowroom::draw()`; `src/boot/taiken_sequence.cpp`, `TaikenSequence::update()`; `include/menu_showroom.h`, `include/menu_widgets.h`, `include/camera.h`; `src/data/menu_layout.c`, `g_menuShowroom`.
+Proof: `src/menu/menu_model.cpp`, `Model::update()`, `Model::draw()`; `src/camera/menu_car_camera.cpp`, `MenuCarCamera::update()`; `src/camera/simple_camera.cpp`; `src/menu/showroom.cpp`, `MenuShowroom::initialize()`, `MenuShowroom::applyLights()`, `MenuShowroom::drawCar()`, `MenuShowroom::draw()`; `src/menu/taiken_sequence.cpp`, `TaikenSequence::update()`; `include/menu/menu_showroom.h`, `include/menu/menu_widgets.h`, `include/camera/camera.h`; `src/menu/showroom.cpp`, `g_menuShowroom`.

@@ -1,12 +1,11 @@
 # Cameras
 
-Race views are owned by `CameraSwitcher` (`src/boot/camera_switcher.cpp`), dispatching across `AutomobileCamera`
-(`src/boot/automobile_camera.cpp`), `CourseCamera` (`src/boot/course_camera.cpp`), and the course's shot table
-(`src/boot/course_surface.cpp`, `src/boot/course_loader.cpp`). `CameraSwitcher` initializes its projection frustum to
-`left = -320`, `right = 320`, `bottom = -224`, `top = 224`, `nearPlane = 0.1`, `farPlane = 550.0`
-(`src/data/mesh_floats.c`), and `distance = 320.0`, sharing `CameraBase` and `RaceCameraBase`
-(`src/boot/camera_base.cpp`, `src/boot/race_camera.cpp`, `include/camera.h`, `include/mount_camera.h`,
-`src/data/camera_vtables.c`).
+Race views are owned by `CameraSwitcher` (`src/camera/camera_switcher.cpp`), dispatching across `AutomobileCamera`
+(`src/camera/automobile_camera.cpp`), `CourseCamera` (`src/camera/course_camera.cpp`), and the course's shot table
+(`src/race/course_surface.cpp`, `src/race/course_loader.cpp`). `CameraSwitcher` initializes its projection frustum to
+`left = -320`, `right = 320`, `bottom = -224`, `top = 224`, `nearPlane = 0.1`, `farPlane = 550.0`,
+and `distance = 320.0`, sharing `CameraBase` and `RaceCameraBase`
+(`src/camera/camera_base.cpp`, `src/camera/race_camera.cpp`, `include/camera/camera.h`, `include/camera/mount_camera.h`).
 
 ## View selection state machine (`CameraSwitcher::update()`)
 
@@ -27,7 +26,7 @@ stateDiagram-v2
 ```
 
 - **Car-mounted chase/bumper views (`AutomobileCamera`):** updates behind the focus car using a fixed 1/60-second
-  angular spring (`src/boot/angle_step.cpp`) and preset offsets from `g_mountCameras` (`src/data/race_params.c`).
+  angular spring (`src/physics/angle_step.cpp`) and preset offsets from `g_mountCameras` (`src/race/course_surface.cpp`).
 - **Trackside shots (`findCourseCameraShot()`, `applyCourseCameraShot()`):** converts Q16 `linePosition` to metres,
   wraps `lap` modulo `CameraShotList::period` when `period != 0 && lap > period`, and returns the first shot covering
   `[start, end)` (extending `end += length` for start-line straddlers). Four shot types exist:
@@ -60,4 +59,4 @@ With six cars (`count = 6`):
      `race->tickClock()` decrements `7200 -> 7199` before `CameraSwitcher::update()` runs, so frame 1 evaluates
      `7199 / 1200 = 5` (entry 5).
 
-Proof: `src/boot/camera_switcher.cpp`, `CameraSwitcher::CameraSwitcher()`, `CameraSwitcher::update()`, `CameraSwitcher::applyProjection()`; `src/boot/camera_base.cpp`; `src/boot/race_camera.cpp`; `src/boot/automobile_camera.cpp`; `src/boot/course_camera.cpp`; `src/boot/course_surface.cpp`, `findCourseCameraShot()`, `sampleLinearPath()`, `sampleCurvedPath()`, `applyCourseCameraShot()`; `src/boot/course_loader.cpp`, `RaceCourse::findCameraShot()`, `RaceCourse::applyCameraShot()`; `src/boot/angle_step.cpp`; `src/boot/race_festival.cpp`; `include/camera.h`, `include/mount_camera.h`, `include/course.h`; `src/data/mesh_floats.c`, `src/data/camera_vtables.c`.
+Proof: `src/camera/camera_switcher.cpp`, `CameraSwitcher::CameraSwitcher()`, `CameraSwitcher::update()`, `CameraSwitcher::applyProjection()`; `src/camera/camera_base.cpp`; `src/camera/race_camera.cpp`; `src/camera/automobile_camera.cpp`; `src/camera/course_camera.cpp`; `src/race/course_surface.cpp`, `findCourseCameraShot()`, `sampleLinearPath()`, `sampleCurvedPath()`, `applyCourseCameraShot()`; `src/race/course_loader.cpp`, `RaceCourse::findCameraShot()`, `RaceCourse::applyCameraShot()`; `src/physics/angle_step.cpp`; `src/race/race_festival.cpp`; `include/camera/camera.h`, `include/camera/mount_camera.h`, `include/race/course.h`.

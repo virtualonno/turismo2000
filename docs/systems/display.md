@@ -8,12 +8,12 @@ packet buffer, orthogonal to EE/GS double buffering. For packet contents and VU1
 
 ## Interlaced NTSC mode and double buffering
 
-`AppDisplay::initialize()` (`src/boot/display.cpp`) configures `PGL_INTERLACED`, `PGL_NTSC`, `PGL_FRAME_MODE`, and a
+`AppDisplay::initialize()` (`src/graphics/display.cpp`) configures `PGL_INTERLACED`, `PGL_NTSC`, `PGL_FRAME_MODE`, and a
 logical screen size of 640×448, then allocates two 640×224 `PGL_PSMCT32` `BackgroundSurface` buffers (`0x28000` GS
 words each, `fieldMode = 1`, `scanMask = 0`). In frame mode, each NTSC field displays all 224 lines of one surface;
 `pglField(PGL_FIELD_CURRENT)` shifts vertical coordinates by half a pixel on alternating fields.
 
-`DmaPacketBuffers` (`src/boot/dma_buffers.cpp`, 16-byte descriptor `g_dmaPacketBuffers` at `0x002667a8`) manages two
+`DmaPacketBuffers` (`src/app/dma_buffers.cpp`, 16-byte descriptor `g_dmaPacketBuffers` at `0x002667a8`) manages two
 2 MiB `.bss` buffers: buffer A (`g_bootDmaPacketBufferA`) at `0x002b5280` and buffer B (`g_bootDmaPacketBufferB`) at
 `0x004b5280`, followed by the `0x18000`-byte frame-thread stack (`g_frameThreadStack`) at `0x006b5280`.
 
@@ -67,8 +67,8 @@ instead partitions the 1,048,576 32-bit GS words into **32 allocator runs** (`Pa
 | --- | --- | ---: | --- |
 | `0x00000`, `0x28000` | `0–4`, `5–9` | `0x28000` × 2 | Display surfaces 0 and 1 (`AppDisplay::initialize()`) |
 | `0x50000` upward | `10–26` (dynamic) | first-fit runs | Course/menu textures, 32-bit colour targets, Z24 depth buffers, 256×256 reflections |
-| `0xd0000` | unreserved | transient | Menu shrink work target (`src/boot/menu_drawables.cpp`) |
-| `0xd8000`, `0xe8000` | `27–28`, `29–30` | `0x10000` × 2 | `TransientTextureBuffers` ping-pong upload slots (`src/boot/buffer_pool.cpp`) |
+| `0xd0000` | unreserved | transient | Menu shrink work target (`src/menu/menu_drawables.cpp`) |
+| `0xd8000`, `0xe8000` | `27–28`, `29–30` | `0x10000` × 2 | `TransientTextureBuffers` ping-pong upload slots (`src/graphics/buffer_pool.cpp`) |
 | `0xf0000` | unreserved (inside `0xe8000`) | transient | Lens-flare work target (`pgluInitFlare()` passes `0xff0000`, truncated by GS bitfield width) |
 | `0xf8000` | `31` | `0x8000` | `g_gameFont` texture bank (`loadGameFont()`) |
 
@@ -78,7 +78,7 @@ instead partitions the 1,048,576 32-bit GS words into **32 allocator runs** (`Pa
    `count = (0x28000 + 0x7fff) / 0x8000 = 5` runs. Two calls fill `pages[0..4] = 0` and `pages[5..9] = 5`, returning
    word addresses `0x00000` and `0x28000` and leaving 22 free runs (`10..31`). Any request whose `count` exceeds the
    largest contiguous run of `0xff` entries from `start >> 15` returns `-1`.
-2. **`pglNewFrame()` dual-path layout:** `pglNewFrame()` (`src/boot/pgl_frame.c`) rejects a null buffer, a nested open
+2. **`pglNewFrame()` dual-path layout:** `pglNewFrame()` (`src/graphics/pgl/pgl_frame.c`) rejects a null buffer, a nested open
    frame, or both paths disabled (returning `0`). On a fresh buffer starting at EE address `B`:
    - **Both paths enabled:** `B + 0x00` holds `PglFrameHeader` (`path[0] = B + 0x20`, `path[1] = B + 0x10`, two zero
      patch-list pointers); `B + 0x10` is reserved for `tail[1]` (GIF chain link); `B + 0x20` holds VIF1 `CNT(1)` + `BASE`
@@ -88,8 +88,8 @@ instead partitions the 1,048,576 32-bit GS words into **32 allocator runs** (`Pa
      and `ctx->packet` starts at `B + 0x30`.
    - **VIF path disabled (`pathDisabled[0] == 1`):** `path[0] = 0`, no VIF1 setup is emitted, `path[1] = B + 0x10`, and
      `ctx->packet` starts at `B + 0x10`.
-3. **Kickoff:** `pglExecute(0)` (`src/boot/pgl_dma.c`) resolves `0` to `ctx->frameHeader`, waits for VIF1 and GIF via
+3. **Kickoff:** `pglExecute(0)` (`src/graphics/pgl/pgl_dma.c`) resolves `0` to `ctx->frameHeader`, waits for VIF1 and GIF via
    `__pglDMASync()`, clears `gifCount` and `vifCount`, masks physical bits (`EE_PHYSICAL`), and starts each non-null
    chain head on channels 1 and 2.
 
-Proof: `src/boot/game_object.cpp`, `runFrameThread()`, `startFrameThread()`, `pauseFrameThread()`, `stopFrameThread()`; `src/boot/display.cpp`, `AppDisplay::initialize()`, `AppDisplay::allocateTextureMemory()`, `AppDisplay::freeTextureMemory()`; `src/boot/dma_buffers.cpp`, `DmaPacketBuffers::DmaPacketBuffers()`; `src/boot/background_surface.cpp`; `src/boot/buffer_pool.cpp`, `TransientTextureBuffers::allocate()`; `src/boot/pgl_frame.c`, `pglDMABuffer()`, `pglNewFrame()`; `src/boot/pgl_end_frame.c`, `pglEndFrame()`; `src/boot/pgl_path.c`, `pglSyncFrames()`, `pglFinish()`; `src/boot/pgl_dma.c`, `pglExecute()`; `include/app_display.h`, `include/background_surface.h`, `include/pgl.h`, `include/pgl_display_state.h`; `src/data/bss_game.c`.
+Proof: `src/app/game_object.cpp`, `runFrameThread()`, `startFrameThread()`, `pauseFrameThread()`, `stopFrameThread()`; `src/graphics/display.cpp`, `AppDisplay::initialize()`, `AppDisplay::allocateTextureMemory()`, `AppDisplay::freeTextureMemory()`; `src/app/dma_buffers.cpp`, `DmaPacketBuffers::DmaPacketBuffers()`; `src/graphics/background_surface.cpp`; `src/graphics/buffer_pool.cpp`, `TransientTextureBuffers::allocate()`; `src/graphics/pgl/pgl_frame.c`, `pglDMABuffer()`, `pglNewFrame()`; `src/graphics/pgl/pgl_end_frame.c`, `pglEndFrame()`; `src/graphics/pgl/pgl_path.c`, `pglSyncFrames()`, `pglFinish()`; `src/graphics/pgl/pgl_dma.c`, `pglExecute()`; `include/app/app_display.h`, `include/graphics/background_surface.h`, `include/graphics/pgl.h`, `include/graphics/pgl_display_state.h`.
