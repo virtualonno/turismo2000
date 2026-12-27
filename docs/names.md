@@ -30,12 +30,12 @@ slots, and memory layouts:
   translation unit that instantiates them (`Transitive<1>::update()` and `Transitive<2>::update()` from
   `include/menu/menu_transitive.h`), and the original link retained each per-unit copy. Out-of-line inline members emitted
   through `#pragma implementation` carry their native GNU v2 C++ mangled symbols.
-- **Type-info helpers:** `ee-gcc` emits GNU v2 RTTI (`__tf*` / `__ti*`) natively for game C++ polymorphic classes;
-  a manual RTTI initializer using `include/system/type_info.h` remains only for anonymous-namespace `PrintTarget` in
-  `src/system/vsprintf.cpp` (whose compiler-generated mangled name includes the retail build salt `aUbw41`).
+- **Type-info helpers:** `ee-gcc` emits GNU v2 RTTI (`__tf*` / `__ti*`) natively for every game C++ polymorphic class,
+  including anonymous-namespace `PrintTarget` in `src/system/vsprintf.cpp` (reproduced via deterministic GCC 2.95
+  anonymous-namespace seeding `anon_seed = "aUbw41"` and `anon_source_path = "../../vsprintf.cxx"`).
 - **Common-block ordering:** all initialized and zero-initialized globals live in their owning C/C++ translation units;
-  linker-placed `SHN_COMMON` symbols (RTTI descriptors, `errno`, `gPglContext`, `gPglDisplay`, and
-  `gPrintTargetTypeInfo`) follow Sony GNU `ld 2.9` size-clamped alignment and `-G8` `.sbss` routing declared under
+  linker-placed `SHN_COMMON` symbols (all 69 compiler-emitted RTTI descriptors, `errno`, `gPglContext`, and
+  `gPglDisplay`) follow Sony GNU `ld 2.9` size-clamped alignment and `-G8` `.sbss` routing declared under
   `config/gt2000/`.
 
 ## Symbols whose spelling affects generated code

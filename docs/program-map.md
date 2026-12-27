@@ -171,7 +171,7 @@ The 45 C++ simulation units partition by role:
 ## Data layout
 
 Every initialized and zero-initialized data object lives in its owning translation unit; linker-ordered `SHN_COMMON`
-symbols (RTTI descriptors, `errno`, `gPglContext`, `gPglDisplay`, and `gPrintTargetTypeInfo`) are placed directly by
+symbols (all 69 RTTI descriptors, `errno`, `gPglContext`, and `gPglDisplay`) are placed directly by
 the linker via `commons_order`, `common_clamp_align_to_size`, and `small_common_limit` declared under
 `config/gt2000/`.
 

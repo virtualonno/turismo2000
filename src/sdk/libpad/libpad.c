@@ -60,7 +60,7 @@ int scePadInit2(int mode)
         kprintf("PadPortInit: rpc error\n");
         return 0;
     }
-    return gPadRpcBuffer.word3;
+    return gPadRpcBuffer.body.result;
 }
 
 /* Sends the pad shutdown request and clears initialization state on success. */
@@ -73,7 +73,7 @@ int scePadEnd(void)
         kprintf("PadClose: rpc error\n");
         return 0;
     }
-    result = gPadRpcBuffer.word3;
+    result = gPadRpcBuffer.body.result;
     if (result == 1)
         gPadInitialized = 0;
     return result;
@@ -100,14 +100,14 @@ int scePadPortOpen(int port, int slot, u_long128 *addr)
     gPadRpcBuffer.command = PAD_RPC_PORT_OPEN;
     gPadRpcBuffer.port = port;
     gPadRpcBuffer.slot = slot;
-    gPadRpcBuffer.word4 = (int)addr;
+    gPadRpcBuffer.body.portOpen.reportBuffer = (int)addr;
     if (CALL_PAD_SERVICE() < 0) {
         kprintf("PadPortOpen: rpc error\n");
         return 0;
     }
     gPadSlots[port][slot].open = 1;
     gPadSlots[port][slot].reports = (struct PadReportPair *)addr;
-    return gPadRpcBuffer.word3;
+    return gPadRpcBuffer.body.portOpen.result;
 }
 
 /* Closes one pad port and slot through the pad RPC service. */
@@ -120,7 +120,7 @@ int scePadPortClose(int port, int slot)
         kprintf("PadPortClose: rpc error\n");
         return 0;
     }
-    return gPadRpcBuffer.word3;
+    return gPadRpcBuffer.body.result;
 }
 
 /* Copies the newest DMA pad report into the caller's data buffer. */
@@ -225,13 +225,13 @@ int scePadInfoAct(int port, int slot, int actuator, int term)
     gPadRpcBuffer.command = PAD_RPC_INFO_ACT;
     gPadRpcBuffer.port = port;
     gPadRpcBuffer.slot = slot;
-    gPadRpcBuffer.word3 = actuator;
-    gPadRpcBuffer.word4 = term;
+    gPadRpcBuffer.body.infoAct.actuator = actuator;
+    gPadRpcBuffer.body.infoAct.term = term;
     if (CALL_PAD_SERVICE() < 0) {
         kprintf("PadInfoAct: rpc error\n");
         return 0;
     }
-    return gPadRpcBuffer.word5;
+    return gPadRpcBuffer.body.infoAct.result;
 }
 
 /* Queries one entry of the pad button-combination information. */
@@ -240,13 +240,13 @@ int scePadInfoComb(int port, int slot, int list, int offset)
     gPadRpcBuffer.command = PAD_RPC_INFO_COMB;
     gPadRpcBuffer.port = port;
     gPadRpcBuffer.slot = slot;
-    gPadRpcBuffer.word3 = list;
-    gPadRpcBuffer.word4 = offset;
+    gPadRpcBuffer.body.infoComb.list = list;
+    gPadRpcBuffer.body.infoComb.offset = offset;
     if (CALL_PAD_SERVICE() < 0) {
         kprintf("PadInfoComb: rpc error\n");
         return -1;
     }
-    return gPadRpcBuffer.word5;
+    return gPadRpcBuffer.body.infoComb.result;
 }
 
 /* Queries a pad mode or mode-list entry through padman. */
@@ -255,13 +255,13 @@ int scePadInfoMode(int port, int slot, int mode, int offset)
     gPadRpcBuffer.command = PAD_RPC_INFO_MODE;
     gPadRpcBuffer.port = port;
     gPadRpcBuffer.slot = slot;
-    gPadRpcBuffer.word3 = mode;
-    gPadRpcBuffer.word4 = offset;
+    gPadRpcBuffer.body.infoMode.mode = mode;
+    gPadRpcBuffer.body.infoMode.offset = offset;
     if (CALL_PAD_SERVICE() < 0) {
         kprintf("PadInfoMode: rpc error\n");
         return 0;
     }
-    return gPadRpcBuffer.word5;
+    return gPadRpcBuffer.body.infoMode.result;
 }
 
 /* Sets the pad main mode and lock flag, marking the request busy when accepted. */
@@ -270,15 +270,15 @@ int scePadSetMainMode(int port, int slot, int mode, int lock)
     gPadRpcBuffer.command = PAD_RPC_SET_MAIN_MODE;
     gPadRpcBuffer.port = port;
     gPadRpcBuffer.slot = slot;
-    gPadRpcBuffer.word3 = mode;
-    gPadRpcBuffer.word4 = lock;
+    gPadRpcBuffer.body.setMainMode.mode = mode;
+    gPadRpcBuffer.body.setMainMode.lock = lock;
     if (CALL_PAD_SERVICE() < 0) {
         kprintf("PadSetMainMode: rpc error\n");
         return 0;
     }
-    if (gPadRpcBuffer.word5 == 1)
+    if (gPadRpcBuffer.body.setMainMode.result == 1)
         scePadSetReqState(port, slot, scePadReqStateBusy);
-    return gPadRpcBuffer.word5;
+    return gPadRpcBuffer.body.setMainMode.result;
 }
 
 /* Sends six direct actuator bytes to the pad service. */
@@ -337,7 +337,7 @@ int scePadGetButtonMask(int port, int slot)
         kprintf("PadGetButtonMask: rpc error\n");
         return 0;
     }
-    return gPadRpcBuffer.word3;
+    return gPadRpcBuffer.body.result;
 }
 
 /* Sets the pad button capability mask and tracks the resulting request. */
@@ -346,14 +346,14 @@ int scePadSetButtonInfo(int port, int slot, int mask)
     gPadRpcBuffer.command = PAD_RPC_SET_BUTTON_INFO;
     gPadRpcBuffer.port = port;
     gPadRpcBuffer.slot = slot;
-    gPadRpcBuffer.word3 = mask;
+    gPadRpcBuffer.body.setButtonInfo.mask = mask;
     if (CALL_PAD_SERVICE() < 0) {
         kprintf("PadSetButtonInfo: rpc error\n");
         return 0;
     }
-    if (gPadRpcBuffer.word4 == 1)
+    if (gPadRpcBuffer.body.setButtonInfo.result == 1)
         scePadSetReqState(port, slot, scePadReqStateBusy);
-    return gPadRpcBuffer.word4;
+    return gPadRpcBuffer.body.setButtonInfo.result;
 }
 
 /* A controller whose buttons feel the pressure has a bit for each of 18 bytes of data. */
@@ -380,14 +380,14 @@ int scePadSetVrefParam(int port, int slot, const unsigned char *data)
     gPadRpcBuffer.command = PAD_RPC_SET_VREF_PARAM;
     gPadRpcBuffer.port = port;
     gPadRpcBuffer.slot = slot;
-    memcpy(&gPadRpcBuffer.word3, data, 12);
+    memcpy(gPadRpcBuffer.body.setVrefParam.data, data, 12);
     if (CALL_PAD_SERVICE() < 0) {
         kprintf("PadSetButtonInfo: rpc error\n");
         return 0;
     }
-    if (gPadRpcBuffer.word7 == 1)
+    if (gPadRpcBuffer.body.setVrefParam.result == 1)
         scePadSetReqState(port, slot, scePadReqStateBusy);
-    return gPadRpcBuffer.word7;
+    return gPadRpcBuffer.body.setVrefParam.result;
 }
 
 /* Queries the number of pad ports supported by padman. */
@@ -398,7 +398,7 @@ int scePadGetPortMax(void)
         kprintf("PadSetButtonInfo: rpc error\n");
         return 0;
     }
-    return gPadRpcBuffer.word3;
+    return gPadRpcBuffer.body.result;
 }
 
 /* Queries the number of slots supported by one pad port. */
@@ -410,5 +410,5 @@ int scePadGetSlotMax(int port)
         kprintf("PadSetButtonInfo: rpc error\n");
         return 0;
     }
-    return gPadRpcBuffer.word3;
+    return gPadRpcBuffer.body.result;
 }

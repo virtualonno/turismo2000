@@ -224,6 +224,7 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
             ++format;
             continue;
         }
+        /* Parse conversion flags, minimum field width, precision, and length modifiers. */
         const char *start = format;
         int flags = 0, width = 0, precision = -1, size = NORMAL;
         for (; ; ++format) {
@@ -331,6 +332,7 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
             sign = -1;
         case 'u':
             radix = DEC;
+        /* Read the integer argument by length modifier, normalize sign, and format by radix. */
         integer: {
             if (size == NORMAL) {
                 n = nextFormatArg<int>(args);
@@ -419,6 +421,7 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
             if (sign)
                 ++signLen;
         }
+        /* Compute padding widths and emit spaces, sign, base prefix, leading zeroes, and text. */
         output: {
             total = (signLen + zeroes) + (length + prefixLen);
             if (total < width) {
@@ -468,6 +471,7 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
                 precision = 1;
             flags |= GENERAL;
             expChar = -1;
+        /* Load double bits (or widen %F float bits), locate base-10 scale, and extract digits. */
         floating: {
             int power;
             if (ch != 'F') {

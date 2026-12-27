@@ -158,7 +158,6 @@ prior-frame state, `src`/`dst`, `index`, `command`, `control`, `direction`, `mes
 | `ee_hw_regs.h` | EE MMIO register pointers, physical/uncached address macros, and interrupt IDs |
 | `ee_kernel_calls.h` | Kernel thread/DMA/interrupt declarations for units without `<eekernel.h>` |
 | `fixed_point.h` | Q12/Q16 multiply/divide helpers, angle macros, and curve interpolation |
-| `type_info.h`, `menu_type_info.h` | GNU v2 RTTI descriptors and type-info helper declarations |
 | `vtable.h` | `VtableEntry` 8-byte GNU v2 records and `HeaderStrings` helpers |
 | **Start, frame loop, and display** | |
 | `game_object.h` | `GameObject`, `OpeningImage`, `MenuSettings`, frame-thread control |

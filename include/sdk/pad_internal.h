@@ -66,12 +66,42 @@ typedef struct PadRpcBuffer {
     int command;
     int port;
     int slot;
-    int word3;
-    int word4;
-    int word5;
-    int word6;
-    int word7;
-    int reserved[24];
+    union {
+        int result;
+        struct {
+            int result;
+            int reportBuffer;
+        } portOpen;
+        struct {
+            int actuator;
+            int term;
+            int result;
+        } infoAct;
+        struct {
+            int list;
+            int offset;
+            int result;
+        } infoComb;
+        struct {
+            int mode;
+            int offset;
+            int result;
+        } infoMode;
+        struct {
+            int mode;
+            int lock;
+            int result;
+        } setMainMode;
+        struct {
+            int mask;
+            int result;
+        } setButtonInfo;
+        struct {
+            unsigned char data[16];
+            int result;
+        } setVrefParam;
+        int payload[29];
+    } body;
 } PadRpcBuffer;
 
 #endif

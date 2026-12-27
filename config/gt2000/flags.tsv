@@ -1,286 +1,285 @@
 # How each toolchain slot, variant, build, compiler recipe, and linked translation unit is compiled,
 # assembled, and linked. Kit header directories are named with a kit: prefix and verified against
 # headers.sha256.
-kind	part	scope	abi	language	compiler	options	defines	includes	entry	native assembly	recipe	assembler options
-toolchain	default	-	eabi64	cpp	-	["-O2","-G8"]	-	["include","include/app","include/menu","include/race","include/hud","include/physics","include/ai","include/camera","include/sound","include/movie","include/graphics","include/system","include/sdk","src","kit:sdk/headers/sce_ee","kit:sdk/headers/sce_common","kit:sdk/headers/gpp2","kit:sdk/headers/gcc","kit:sdk/headers/libc"]	_start	waves=auto,compile=off	-	["-mabi=eabi"]
-build	japan	-	-	-	-	-	[]	-	-	-	-	-
-recipe	c_game	-	-	-	cc	["-O2","-G8"]	-	-	-	-	-	-
-recipe-span	c_game	PAPX:0x0022fd5c-0x002316b0	-	-	-	-	-	-	-	-	-	-
-recipe-span	c_game	PAPX:0x00231b3c-0x00232250	-	-	-	-	-	-	-	-	-	-
-recipe-span	c_game	PAPX:0x0023785c-0x00246468	-	-	-	-	-	-	-	-	-	-
-recipe-span	c_game	PAPX:0x00247a0c-0x00252260	-	-	-	-	-	-	-	-	-	-
-recipe	crtbegin	-	-	-	cc	["-O1","-G8","-fno-omit-frame-pointer"]	-	-	-	-	-	-
-recipe-span	crtbegin	PAPX:0x002000c0-0x00200128	-	-	-	-	-	-	-	-	-	-
-recipe	cxx_common	-	-	-	cxx	["-O2","-G8","-fconserve-space"]	-	-	-	-	-	-
-recipe	libgcc_cxx	-	-	-	cxx	["-O2","-G0"]	-	-	-	-	-	-
-recipe-span	libgcc_cxx	PAPX:0x00256420-0x00256b90	-	-	-	-	-	-	-	-	-	-
-recipe-span	libgcc_cxx	PAPX:0x00258758-0x00259dec	-	-	-	-	-	-	-	-	-	-
-recipe	libgcc_cxx_keep	-	-	-	cxx	["-O2","-G0","-fkeep-inline-functions"]	-	-	-	-	-	-
-recipe	libgcc_eh	-	-	-	cc	["-O2","-G0","-fexceptions"]	-	-	-	-	-	-
-recipe-span	libgcc_eh	PAPX:0x00254770-0x00255690	-	-	-	-	-	-	-	-	-	-
-recipe	libm_nobuiltin	-	-	-	cc	["-O2","-G0","-fno-builtin"]	-	-	-	-	-	-
-recipe	newlib_g	-	-	-	cc	["-O2","-G0","-g"]	-	-	-	-	-	-
-recipe	sdk	-	-	-	cc	["-O2","-G0"]	-	-	-	-	-	-
-recipe-span	sdk	PAPX:0x00252260-0x00254770	-	-	-	-	-	-	-	-	-	-
-recipe-span	sdk	PAPX:0x00255690-0x00256420	-	-	-	-	-	-	-	-	-	-
-recipe-span	sdk	PAPX:0x00256b90-0x00258758	-	-	-	-	-	-	-	-	-	-
-recipe-span	sdk	PAPX:0x00259dec-0x0026627c	-	-	-	-	-	-	-	-	-	-
-unit	src/app/crt0.S	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/pgl/vu0_microcode.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libgcc/crtbegin.c	PAPX	-	-	-	-	-	-	-	-	crtbegin	-
-unit	src/app/main.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/app/opening_image.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/app/dma_buffers.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/app/game_object.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/app/sound_banks.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/top_menu.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/taiken_sequence.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/ruler_mpeg.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/ruler_unit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/select_color_unit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_model.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/mpeg_image.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/side_ruler.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/peak_light.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/camera_man.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_range.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_timer.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/showroom.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_movie.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/blur_2d.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_drawables.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_object.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_script.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/menu_stub.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/menu/attract_movie.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_base.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/course_loader.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/course_surface.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_display.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_entry.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/entry_factory.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_input.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/entry_list.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/entry_sound.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_pause.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_festival.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/texture_pool.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/background_quad.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/course_background.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/hud/race_hud.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/axis_q12.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/distance_approx.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/curve_table.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/curve_short.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/curve_pair.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/model_setup.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/vehicle_stubs.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/feedback_curve.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/aero.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/car_setup.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/vehicle_init.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/ai/enemy_line_names.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/ai/enemy_line.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/steering_feedback.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/angle_step.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/engine_performance.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/engine_limits.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/transmission.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/tire_dimensions.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/gear_ratios.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/wheel_slip.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/wheel_contact_gain.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/default_race_settings.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/vehicle_settings.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/ai/steering_assist.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/ai/ai_driver.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/ai/ai_line_control.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/ai/gear_shift.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/differential.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/drivetrain.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/wheel_direction.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/suspension.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/body_corners.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/wheel_offsets.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/wheel_magnitude.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/tire_response.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/wheel_motion.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/suspension_motion.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/car_proximity.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/course_sweep.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/collision_grid.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/physics/collision_step.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/lap_time.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_gaps.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_order.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_timing.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/race/race_step.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/camera/automobile_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/camera/camera_base.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/camera/course_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/camera/race_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/camera/camera_switcher.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/camera/menu_car_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/camera/simple_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/sound/sequencer.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sound/voice_update.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sound/sound_voice_params.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/sound/sound_voice.S	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/sound/bank_upload.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/system/pad_manager.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/control.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/pad_port.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/pad_stick_response.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/font.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/unit_arena.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/volume_read.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/disc_read.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/volume_directory.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/display.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/background_surface.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/buffer_pool.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/car_model.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/model_submit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/mesh_submit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/material_callback.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/movie/tmpmpeg.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/movie/display_mpeg_path3.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/movie/display_mpeg_path2.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/movie/cdvd_stream.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/movie/movie_demux.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/movie/movie_audio_transfer.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/movie/videodec.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pglu_sprites.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pglu_textures.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_dma.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_enable.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_disable.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_cull_face.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_frame.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_end_frame.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_path.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_depth_buffer.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_depth_func.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_alpha.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_viewport.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_accum.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_tex_image.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_tex_parameter.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_tex_region.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_palette.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_clut_load.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_write_pixels.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_matrix.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_append_packet.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_allocate_packet.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_append_gif.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_material.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_material_float.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_light.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_light_model.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_transform.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_primitives.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_lighting.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pglu_vu0.S	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/graphics/pgl/pgl_color.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/graphics/pgl/pgl_color_pack.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/system/allocator.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/allocator_frames.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/print_format.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/sprintf.cpp	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/system/vsprintf.cpp	PAPX	-	-	-	-	-	-	-	-	cxx_common	-
-unit	src/sdk/libpad/libpad.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libcdvd/cdvd_rpc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/sdk/libmpeg/mpeg_stream.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libmpeg/mpeg_sequence.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libmpeg/mpeg_dma.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libmpeg/mpeg_motion.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/lib/libmpeg/mm.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/sdk/libmpeg/mpeg_slice.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libmpeg/mpeg_picture.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libipu/libipu.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libsdr/sound_rpc.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/sdk/libsdr/sound_command.c	PAPX	-	-	-	-	-	-	-	-	c_game	-
-unit	src/lib/libm/sf_cos.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/sf_sin.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/wf_atan2.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/wf_sqrt.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/ef_atan2.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-
-unit	src/lib/libm/ef_rem_pio2.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-
-unit	src/lib/libm/ef_sqrt.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/kernels.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/s_matherr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/s_lib_ver.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/sf_atan.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-
-unit	src/lib/libm/sf_fabs.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/sf_floor.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/sf_isnan.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/common/sf_scalbn.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/common/sf_copysign.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/__main.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_divdi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_eh.c	PAPX	-	-	-	-	-	-	-	-	libgcc_eh	-
-unit	src/lib/libgcc/_exit.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_muldi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_pure.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/dp-bit.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/exception.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx_keep	-
-unit	src/lib/libgcc/fp-bit.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/frame.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/new.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-
-unit	src/lib/libgcc/opdel.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-
-unit	src/lib/libgcc/opnew.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-
-unit	src/lib/libgcc/tinfo.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx_keep	-
-unit	src/lib/libgcc/tinfo2.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-
-unit	src/lib/libc/reent/impure.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdlib/abort.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/errno/errno.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdio/findfp.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdio/fwalk.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdlib/malloc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdlib/mallocr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/machine/memcpy.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libc/machine/memset.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libc/stdlib/mlock.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdio/printf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/reent/sbrkr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/signal/signal.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/reent/signalr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdio/stdio.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/machine/strcmp.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libc/machine/strcpy.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libc/machine/strlen.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libc/stdio/vfprintf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/reent/writer.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdio/wsetup.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/reent/closer.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdlib/dtoa.c	PAPX	-	-	-	-	-	-	-	-	newlib_g	-
-unit	src/lib/libc/stdio/fflush.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdlib/freer.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdio/fvwrite.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/locale/locale.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/reent/lseekr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdio/makebuf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdlib/mbtowc_r.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/machine/memchr.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libc/machine/memmove.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/lib/libc/stdlib/mprec.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/reent/readr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/s_isinf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libm/s_isnan.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/stdlib/callocr.c	PAPX	-	-	-	-	-	-	-	-	newlib_g	-
-unit	src/lib/libc/reent/fstatr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libkernl/klib.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/sdk/libkernl/kernel_runtime.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/sdk/libkernl/kernel_io.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/sdk/libkernl/sif_command.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/sdk/libkernl/sif_dispatch.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libkernl/sif_cache.s	PAPX	-	-	-	-	-	-	-	-	-	-
-unit	src/sdk/libkernl/sif_rpc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/sdk/libkernl/file_rpc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_fixunsdfdi.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_floatdidf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_moddi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_udivdi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libgcc/_umoddi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-
-unit	src/lib/libc/machine/strncpy.s	PAPX	-	-	-	-	-	-	-	-	-	-
+kind	part	scope	abi	language	compiler	options	defines	includes	entry	native assembly	recipe	assembler options	anon seed	anon source path
+toolchain	default	-	eabi64	cpp	-	["-O2","-G8"]	-	["include","include/app","include/menu","include/race","include/hud","include/physics","include/ai","include/camera","include/sound","include/movie","include/graphics","include/system","include/sdk","src","kit:sdk/headers/sce_ee","kit:sdk/headers/sce_common","kit:sdk/headers/gpp2","kit:sdk/headers/gcc","kit:sdk/headers/libc"]	_start	waves=auto,compile=off	-	["-mabi=eabi"]	-	-
+build	japan	-	-	-	-	-	[]	-	-	-	-	-	-	-
+recipe	c_game	-	-	-	cc	["-O2","-G8"]	-	-	-	-	-	-	-	-
+recipe-span	c_game	PAPX:0x0022fd5c-0x002316b0	-	-	-	-	-	-	-	-	-	-	-	-
+recipe-span	c_game	PAPX:0x00231b3c-0x00232250	-	-	-	-	-	-	-	-	-	-	-	-
+recipe-span	c_game	PAPX:0x0023785c-0x00246468	-	-	-	-	-	-	-	-	-	-	-	-
+recipe-span	c_game	PAPX:0x00247a0c-0x00252260	-	-	-	-	-	-	-	-	-	-	-	-
+recipe	crtbegin	-	-	-	cc	["-O1","-G8","-fno-omit-frame-pointer"]	-	-	-	-	-	-	-	-
+recipe-span	crtbegin	PAPX:0x002000c0-0x00200128	-	-	-	-	-	-	-	-	-	-	-	-
+recipe	libgcc_cxx	-	-	-	cxx	["-O2","-G0"]	-	-	-	-	-	-	-	-
+recipe-span	libgcc_cxx	PAPX:0x00256420-0x00256b90	-	-	-	-	-	-	-	-	-	-	-	-
+recipe-span	libgcc_cxx	PAPX:0x00258758-0x00259dec	-	-	-	-	-	-	-	-	-	-	-	-
+recipe	libgcc_cxx_keep	-	-	-	cxx	["-O2","-G0","-fkeep-inline-functions"]	-	-	-	-	-	-	-	-
+recipe	libgcc_eh	-	-	-	cc	["-O2","-G0","-fexceptions"]	-	-	-	-	-	-	-	-
+recipe-span	libgcc_eh	PAPX:0x00254770-0x00255690	-	-	-	-	-	-	-	-	-	-	-	-
+recipe	libm_nobuiltin	-	-	-	cc	["-O2","-G0","-fno-builtin"]	-	-	-	-	-	-	-	-
+recipe	newlib_g	-	-	-	cc	["-O2","-G0","-g"]	-	-	-	-	-	-	-	-
+recipe	sdk	-	-	-	cc	["-O2","-G0"]	-	-	-	-	-	-	-	-
+recipe-span	sdk	PAPX:0x00252260-0x00254770	-	-	-	-	-	-	-	-	-	-	-	-
+recipe-span	sdk	PAPX:0x00255690-0x00256420	-	-	-	-	-	-	-	-	-	-	-	-
+recipe-span	sdk	PAPX:0x00256b90-0x00258758	-	-	-	-	-	-	-	-	-	-	-	-
+recipe-span	sdk	PAPX:0x00259dec-0x0026627c	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/app/crt0.S	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/pgl/vu0_microcode.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libgcc/crtbegin.c	PAPX	-	-	-	-	-	-	-	-	crtbegin	-	-	-
+unit	src/app/main.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/app/opening_image.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/app/dma_buffers.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/app/game_object.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/app/sound_banks.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/top_menu.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/taiken_sequence.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/ruler_mpeg.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/ruler_unit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/select_color_unit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_model.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/mpeg_image.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/side_ruler.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/peak_light.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/camera_man.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_range.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_timer.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/showroom.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_movie.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/blur_2d.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_drawables.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_object.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_script.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/menu_stub.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/menu/attract_movie.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_base.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/course_loader.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/course_surface.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_display.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_entry.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/entry_factory.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_input.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/entry_list.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/entry_sound.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_pause.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_festival.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/texture_pool.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/background_quad.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/course_background.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/hud/race_hud.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/axis_q12.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/distance_approx.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/curve_table.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/curve_short.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/curve_pair.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/model_setup.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/vehicle_stubs.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/feedback_curve.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/aero.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/car_setup.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/vehicle_init.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/ai/enemy_line_names.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/ai/enemy_line.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/steering_feedback.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/angle_step.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/engine_performance.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/engine_limits.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/transmission.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/tire_dimensions.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/gear_ratios.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/wheel_slip.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/wheel_contact_gain.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/default_race_settings.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/vehicle_settings.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/ai/steering_assist.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/ai/ai_driver.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/ai/ai_line_control.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/ai/gear_shift.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/differential.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/drivetrain.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/wheel_direction.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/suspension.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/body_corners.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/wheel_offsets.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/wheel_magnitude.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/tire_response.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/wheel_motion.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/suspension_motion.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/car_proximity.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/course_sweep.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/collision_grid.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/physics/collision_step.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/lap_time.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_gaps.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_order.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_timing.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/race/race_step.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/camera/automobile_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/camera/camera_base.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/camera/course_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/camera/race_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/camera/camera_switcher.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/camera/menu_car_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/camera/simple_camera.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/sound/sequencer.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sound/voice_update.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sound/sound_voice_params.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/sound/sound_voice.S	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/sound/bank_upload.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/system/pad_manager.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/control.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/pad_port.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/pad_stick_response.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/font.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/unit_arena.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/volume_read.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/disc_read.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/volume_directory.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/display.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/background_surface.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/buffer_pool.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/car_model.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/model_submit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/mesh_submit.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/material_callback.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/movie/tmpmpeg.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/movie/display_mpeg_path3.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/movie/display_mpeg_path2.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/movie/cdvd_stream.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/movie/movie_demux.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/movie/movie_audio_transfer.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/movie/videodec.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pglu_sprites.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pglu_textures.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_dma.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_enable.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_disable.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_cull_face.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_frame.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_end_frame.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_path.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_depth_buffer.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_depth_func.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_alpha.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_viewport.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_accum.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_tex_image.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_tex_parameter.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_tex_region.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_palette.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_clut_load.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_write_pixels.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_matrix.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_append_packet.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_allocate_packet.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_append_gif.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_material.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_material_float.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_light.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_light_model.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_transform.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_primitives.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_lighting.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pglu_vu0.S	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/graphics/pgl/pgl_color.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/graphics/pgl/pgl_color_pack.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/system/allocator.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/allocator_frames.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/print_format.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/sprintf.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/system/vsprintf.cpp	PAPX	-	-	-	-	-	-	-	-	-	-	aUbw41	../../vsprintf.cxx
+unit	src/sdk/libpad/libpad.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libcdvd/cdvd_rpc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/sdk/libmpeg/mpeg_stream.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libmpeg/mpeg_sequence.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libmpeg/mpeg_dma.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libmpeg/mpeg_motion.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/lib/libmpeg/mm.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/sdk/libmpeg/mpeg_slice.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libmpeg/mpeg_picture.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libipu/libipu.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libsdr/sound_rpc.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/sdk/libsdr/sound_command.c	PAPX	-	-	-	-	-	-	-	-	c_game	-	-	-
+unit	src/lib/libm/sf_cos.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/sf_sin.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/wf_atan2.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/wf_sqrt.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/ef_atan2.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-	-	-
+unit	src/lib/libm/ef_rem_pio2.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-	-	-
+unit	src/lib/libm/ef_sqrt.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/kernels.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/s_matherr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/s_lib_ver.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/sf_atan.c	PAPX	-	-	-	-	-	-	-	-	libm_nobuiltin	-	-	-
+unit	src/lib/libm/sf_fabs.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/sf_floor.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/sf_isnan.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/common/sf_scalbn.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/common/sf_copysign.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/__main.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_divdi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_eh.c	PAPX	-	-	-	-	-	-	-	-	libgcc_eh	-	-	-
+unit	src/lib/libgcc/_exit.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_muldi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_pure.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/dp-bit.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/exception.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx_keep	-	-	-
+unit	src/lib/libgcc/fp-bit.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/frame.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/new.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-	-	-
+unit	src/lib/libgcc/opdel.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-	-	-
+unit	src/lib/libgcc/opnew.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-	-	-
+unit	src/lib/libgcc/tinfo.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx_keep	-	-	-
+unit	src/lib/libgcc/tinfo2.cc	PAPX	-	-	-	-	-	-	-	-	libgcc_cxx	-	-	-
+unit	src/lib/libc/reent/impure.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdlib/abort.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/errno/errno.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdio/findfp.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdio/fwalk.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdlib/malloc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdlib/mallocr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/machine/memcpy.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libc/machine/memset.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libc/stdlib/mlock.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdio/printf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/reent/sbrkr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/signal/signal.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/reent/signalr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdio/stdio.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/machine/strcmp.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libc/machine/strcpy.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libc/machine/strlen.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libc/stdio/vfprintf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/reent/writer.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdio/wsetup.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/reent/closer.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdlib/dtoa.c	PAPX	-	-	-	-	-	-	-	-	newlib_g	-	-	-
+unit	src/lib/libc/stdio/fflush.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdlib/freer.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdio/fvwrite.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/locale/locale.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/reent/lseekr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdio/makebuf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdlib/mbtowc_r.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/machine/memchr.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libc/machine/memmove.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/lib/libc/stdlib/mprec.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/reent/readr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/s_isinf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libm/s_isnan.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/stdlib/callocr.c	PAPX	-	-	-	-	-	-	-	-	newlib_g	-	-	-
+unit	src/lib/libc/reent/fstatr.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libkernl/klib.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/sdk/libkernl/kernel_runtime.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/sdk/libkernl/kernel_io.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/sdk/libkernl/sif_command.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/sdk/libkernl/sif_dispatch.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libkernl/sif_cache.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/sdk/libkernl/sif_rpc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/sdk/libkernl/file_rpc.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_fixunsdfdi.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_floatdidf.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_moddi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_udivdi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libgcc/_umoddi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-
+unit	src/lib/libc/machine/strncpy.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-

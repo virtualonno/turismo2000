@@ -4,8 +4,10 @@
 bytes, SHA-256 `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`) on retail demo disc `PAPX-90203`
 (CD-ROM track `.bin` SHA-256 `65bf3f91d091652a19a041f87a752e935ca39a5f2f3bdcc0feb68644194c1e50`). No disc images,
 executables, Sony PlayStation 2 SDK archives or headers, or third-party compiler binaries are committed in this
-repository. No standalone build script ships in the tree; `.github/workflows/verify.yml` publishes the committed
-match report exported from verified local builds without compiling in CI.
+repository. A standalone POSIX build script (`build.sh`) ships in the public repository to compile, assemble, link,
+and SHA-256-verify `PAPX_902.03` using reader-supplied toolchain binaries and SDK headers (`EE_CC`, `EE_CXX`, `EE_AS`,
+`EE_LD`, `EE_STRIP`, `EE_KIT_HEADERS`, and optional `EE_KIT_LIBS`; run `sh build.sh --help`); `.github/workflows/verify.yml`
+publishes the committed match report exported from verified local builds without compiling proprietary SDK headers in CI.
 
 ## Required external inputs
 
@@ -41,7 +43,7 @@ headers. All 259 units link in the section order summarized in [program-map.md](
 
 | Domain | Units | Compiler / tool | Flags | Per-unit exceptions |
 | --- | ---: | --- | --- | --- |
-| Game C++ (`src/{app,menu,race,hud,physics,ai,camera,sound,movie,graphics,system}/*.cpp`) | 120 | `ee-gcc 2.9-ee-990721` (`cc1plus`) | `-O2 -G8` | RTTI (`type_info`) and DWARF-2 `.eh_frame` enabled; GNU v2 8-byte non-thunk vtables (includes 4 standalone data/frame C++ units; `src/system/vsprintf.cpp` adds `-fconserve-space`). |
+| Game C++ (`src/{app,menu,race,hud,physics,ai,camera,sound,movie,graphics,system}/*.cpp`) | 120 | `ee-gcc 2.9-ee-990721` (`cc1plus`) | `-O2 -G8` | RTTI (`type_info`) and DWARF-2 `.eh_frame` enabled; GNU v2 8-byte non-thunk vtables (includes 4 standalone data/frame C++ units; `src/system/vsprintf.cpp` pins deterministic GCC 2.95 anonymous-namespace seeding `anon_seed = "aUbw41"` and `anon_source_path = "../../vsprintf.cxx"`). |
 | Game, PGL, and SDK device C (`src/{sound,movie,graphics/pgl,sdk/{libpad,libmpeg,libipu,libsdr}}/*.c`) | 49 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G8` | Sound driver, movie player C, PGL/PGLU, `libpad.c`, `mpeg_*.c`, `libipu.c`, `sound_rpc.c`, `sound_command.c`. |
 | SDK `libcdvd` and kernel tail C (`src/sdk/{libcdvd,libkernl}/*.c`) | 7 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G0` | `cdvd_rpc.c`, `kernel_runtime.c`, `kernel_io.c`, `sif_command.c`, `sif_dispatch.c`, `sif_rpc.c`, `file_rpc.c`. |
 | C++ frame startup (`src/lib/libgcc/crtbegin.c`) | 1 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O1 -G8 -fno-omit-frame-pointer` | Registers `.eh_frame` tables before static constructors run. |
