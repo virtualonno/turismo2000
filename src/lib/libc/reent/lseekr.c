@@ -1,6 +1,6 @@
-#define MISSING_SYSCALL_NAMES 1
 /* Reentrant versions of lseek system call. */
 
+#include "reent_config.h"
 #include <reent.h>
 #include <unistd.h>
 #include <_syslist.h>
@@ -22,11 +22,7 @@ extern int errno;
 /* Reentrant lseek(fd, pos, whence) using ptr->_errno. */
 
 off_t
-_lseek_r (ptr, fd, pos, whence)
-     struct _reent *ptr;
-     int fd;
-     off_t pos;
-     int whence;
+_lseek_r (struct _reent *ptr, int fd, off_t pos, int whence)
 {
   off_t ret;
 

@@ -1,3 +1,5 @@
+/* Reentrant multibyte-to-wide-character conversion (_mbtowc_r) for C and optional MB_CAPABLE locales. */
+
 #include <stdlib.h>
 #include <locale.h>
 #include "mbctype.h"

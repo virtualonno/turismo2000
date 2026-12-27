@@ -73,8 +73,8 @@ int getAngleDifference(int a, int b);
 int approximateDistance2D(int dx, int dy);
 int approximateDistance3D(int x, int y, int z);
 
-int interpolateIntCurve(const CurveInt *curve, int x);
-short interpolateCurve(const CurveShort *curve, short x);
+int interpolateIntCurve(const CurveInt *curve, int value);
+short interpolateCurve(const CurveShort *curve, short value);
 /* Two curves over the x of the first one. */
 int interpolateCurvePair(const CurveShort *first, const CurveShort *second, short x,
                          short *firstY, short *secondY);

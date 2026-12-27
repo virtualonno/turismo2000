@@ -48,7 +48,7 @@ struct CourseSection {
     float normalX, normalY, normalZ, unused28;
     float distance;                 /* from the start line */
     float inScale, outScale;        /* weights of the planes in between */
-    short prev, next;
+    short previous, next;
     CourseWallList *walls;
     CourseSurface *surface;
     int unused56[2];

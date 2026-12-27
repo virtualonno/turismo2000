@@ -1,6 +1,8 @@
+/* Vehicle state reset, step orchestration, suspension/body integration, and render pose export. */
 #include "c_library.h"
 #include "car_simulation.h"
 
+/* Zeroes an entire RaceVehicle simulation slot. */
 void clearRaceVehicle(RaceVehicle *vehicle)
 {
     memset(vehicle, 0, sizeof *vehicle);
@@ -13,6 +15,7 @@ int getVehicleLap(RaceVehicle *vehicle)
     return lap > 0 ? lap : 1;
 }
 
+/* Runs step preparation, driver/AI control updates, and force evaluation for one vehicle. */
 extern "C" void updateVehicleControlsAndForces(RaceVehicle *vehicle)
 {
     prepareVehicleStep(vehicle);
@@ -20,6 +23,7 @@ extern "C" void updateVehicleControlsAndForces(RaceVehicle *vehicle)
     updateVehicleForces(vehicle);
 }
 
+/* Shifts previousPosition and converts Q12 body and ground centers to floating-point render coordinates. */
 extern "C" void updateVehicleRenderPose(RaceVehicle *vehicle)
 {
     /* The position lies right before the one of the last step. */
@@ -43,6 +47,7 @@ extern "C" void updateVehicleRenderPose(RaceVehicle *vehicle)
     vehicle->groundPosition[2] = -((vehicle->state.center[1] - groundY) * unit);
 }
 
+/* Steps wheel offsets, surfaces, suspension, body integration, orientation axes, spin, render pose, and smoke. */
 extern "C" void updateVehicleMotionAndOrientation(RaceVehicle *vehicle)
 {
     CarState *car = &vehicle->state;

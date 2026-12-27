@@ -1,3 +1,4 @@
+/* libkernl/newlib I/O shims, heap growth, cache control, and TTY transport. */
 #include <stddef.h>
 #include <sys/stat.h>
 #include "ee_kernel_calls.h"
@@ -5,27 +6,29 @@
 #include "ee_hw_regs.h"
 #include "sif_internal.h"
 
-/* What newlib expects of an operating system. */
-
 enum { ERROR_IO = 5, ERROR_NO_MEMORY = 12 };
 
 char *gHeapBreak = _end;
 
+/* Reject close requests in the console-only runtime. */
 int close(void)
 {
     return -1;
 }
 
+/* Reject ioctl requests in the console-only runtime. */
 int ioctl(void)
 {
     return -1;
 }
 
+/* Reject file seeks in the console-only runtime. */
 int lseek(void)
 {
     return -1;
 }
 
+/* Grow the process heap within the kernel heap boundary. */
 void *sbrk(ptrdiff_t increment)
 {
     unsigned int enabled;
@@ -49,11 +52,13 @@ void *sbrk(ptrdiff_t increment)
     return old;
 }
 
-int isatty(void)
+/* Report every descriptor as a terminal. */
+int isatty(int fd)
 {
     return 1;
 }
 
+/* Describe a descriptor as a character device. */
 int fstat(int fd, struct stat *st)
 {
     st->st_mode = S_IFCHR;
@@ -61,11 +66,13 @@ int fstat(int fd, struct stat *st)
     return 0;
 }
 
+/* Return the runtime's fixed process identifier. */
 int getpid(void)
 {
     return 1;
 }
 
+/* Exit the process for pid one and ignore other signals. */
 int kill(int pid, int signal)
 {
     if (pid == 1)
@@ -73,19 +80,21 @@ int kill(int pid, int signal)
     return 0;
 }
 
+/* Reject filesystem stat requests with EIO. */
 int stat(const char *path, struct stat *st)
 {
     *__errno() = ERROR_IO;
     return -1;
 }
 
+/* Reject filesystem unlink requests with EIO. */
 int unlink(void)
 {
     *__errno() = ERROR_IO;
     return -1;
 }
 
-/* Eight hexadecimal digits. */
+/* Print an unsigned value as eight lowercase hexadecimal digits. */
 void putnum(unsigned int value)
 {
     char buffer[9];
@@ -104,12 +113,11 @@ void putnum(unsigned int value)
     print(buffer);
 }
 
-/* What the start-up code of libgloss wants to know about the machine, in bytes. */
 struct MemorySizes {
     unsigned int memory, instructionCache, dataCache;
 };
 
-/* Nothing calls it here. */
+/* Return the fixed memory and cache sizes expected by libgloss. */
 void get_mem_info(struct MemorySizes *sizes)
 {
     sizes->memory = 0x200000;
@@ -117,6 +125,7 @@ void get_mem_info(struct MemorySizes *sizes)
     sizes->dataCache = 0;
 }
 
+/* Capture interrupt enable state and disable interrupts when enabled. */
 static inline unsigned int suspend_interrupts(void)
 {
     unsigned int status = eeReadStatus();
@@ -127,6 +136,7 @@ static inline unsigned int suspend_interrupts(void)
     return status;
 }
 
+/* Restore interrupts after synchronizing the prior status load. */
 static inline void restore_interrupts(unsigned int enabled)
 {
     eeSyncLoad();
@@ -135,12 +145,12 @@ static inline void restore_interrupts(unsigned int enabled)
     }
 }
 
+/* Write back both data-cache ways for lines in an address range. */
 void _sceSDC(unsigned int start, unsigned int end)
 {
     int index;
     unsigned int tag, address;
 
-    /* Test both ways at each data cache index. */
     for (index = 0; index < 4096; index += 64) {
         tag = eeReadDCacheTagWay0(index);
         address = (tag & 0xfffff000) + index;
@@ -155,6 +165,7 @@ void _sceSDC(unsigned int start, unsigned int end)
     }
 }
 
+/* Synchronize the data cache range with interrupts protected. */
 void SyncDCache(void *start, void *end)
 {
     unsigned int enabled = suspend_interrupts();
@@ -164,11 +175,13 @@ void SyncDCache(void *start, void *end)
         EI();
 }
 
+/* Synchronize the data cache range without changing interrupt state. */
 void iSyncDCache(void *start, void *end)
 {
     _sceSDC((unsigned int)start & ~31U, (unsigned int)end & ~31U);
 }
 
+/* Disable an interrupt channel while preserving interrupt state. */
 int DisableIntc(int channel)
 {
     unsigned int enabled = suspend_interrupts();
@@ -177,6 +190,7 @@ int DisableIntc(int channel)
     return result;
 }
 
+/* Enable an interrupt channel while preserving interrupt state. */
 int EnableIntc(int channel)
 {
     unsigned int enabled = suspend_interrupts();
@@ -185,6 +199,7 @@ int EnableIntc(int channel)
     return result;
 }
 
+/* Disable a DMA channel while preserving interrupt state. */
 int DisableDmac(int channel)
 {
     unsigned int enabled = suspend_interrupts();
@@ -193,6 +208,7 @@ int DisableDmac(int channel)
     return result;
 }
 
+/* Enable a DMA channel while preserving interrupt state. */
 int EnableDmac(int channel)
 {
     unsigned int enabled = suspend_interrupts();
@@ -201,6 +217,7 @@ int EnableDmac(int channel)
     return result;
 }
 
+/* Set an alarm while preserving interrupt state. */
 int SetAlarm(unsigned short ticks, void (*handler)(int, unsigned short, void *), void *arg)
 {
     unsigned int enabled = suspend_interrupts();
@@ -209,6 +226,7 @@ int SetAlarm(unsigned short ticks, void (*handler)(int, unsigned short, void *),
     return result;
 }
 
+/* Release an alarm while preserving interrupt state. */
 int ReleaseAlarm(int id)
 {
     unsigned int enabled = suspend_interrupts();
@@ -217,6 +235,7 @@ int ReleaseAlarm(int id)
     return result;
 }
 
+/* Enable an interrupt channel from interrupt context. */
 int iEnableIntc(int channel)
 {
     int result = _iEnableIntc(channel);
@@ -224,6 +243,7 @@ int iEnableIntc(int channel)
     return result;
 }
 
+/* Disable an interrupt channel from interrupt context. */
 int iDisableIntc(int channel)
 {
     int result = _iDisableIntc(channel);
@@ -231,6 +251,7 @@ int iDisableIntc(int channel)
     return result;
 }
 
+/* Enable a DMA channel from interrupt context. */
 int iEnableDmac(int channel)
 {
     int result = _iEnableDmac(channel);
@@ -238,6 +259,7 @@ int iEnableDmac(int channel)
     return result;
 }
 
+/* Disable a DMA channel from interrupt context. */
 int iDisableDmac(int channel)
 {
     int result = _iDisableDmac(channel);
@@ -245,6 +267,7 @@ int iDisableDmac(int channel)
     return result;
 }
 
+/* Set an alarm from interrupt context. */
 int iSetAlarm(unsigned short ticks, void (*handler)(int, unsigned short, void *), void *arg)
 {
     int result = _iSetAlarm(ticks, handler, arg);
@@ -252,14 +275,13 @@ int iSetAlarm(unsigned short ticks, void (*handler)(int, unsigned short, void *)
     return result;
 }
 
+/* Release an alarm from interrupt context. */
 int iReleaseAlarm(int id)
 {
     int result = _iReleaseAlarm(id);
     eeSyncLoad();
     return result;
 }
-
-/* The console of the debugging host, a protocol on top of DECI2. */
 
 enum {
     TTY_PROTOCOL = 0x210,
@@ -307,6 +329,7 @@ static struct TtyState gTtyState;
 static char gTtyWriteBuffer[TTY_PACKET_SIZE] __attribute__((aligned(64)));
 static char gTtyReadBuffer[TTY_PACKET_SIZE] __attribute__((aligned(64)));
 
+/* Initialize the global TTY receive ring with a requested capacity. */
 struct TtyRing *QueueInit(int capacity)
 {
     struct TtyRing *ring = &gTtyReadRing;
@@ -317,6 +340,7 @@ struct TtyRing *QueueInit(int capacity)
     return ring;
 }
 
+/* Commit one byte written at the TTY ring tail. */
 void QueuePeekWriteDone(struct TtyRing *ring)
 {
     ring->count++;
@@ -324,6 +348,7 @@ void QueuePeekWriteDone(struct TtyRing *ring)
         ring->tail = ring->data;
 }
 
+/* Commit one byte read from the TTY ring head. */
 void QueuePeekReadDone(struct TtyRing *ring)
 {
     ring->count--;
@@ -331,6 +356,7 @@ void QueuePeekReadDone(struct TtyRing *ring)
         ring->head = ring->data;
 }
 
+/* Process DECI2 read and write events for the debugging TTY. */
 void sceTtyHandler(int event, int count, struct TtyState *ti)
 {
     int sent;
@@ -373,11 +399,11 @@ void sceTtyHandler(int event, int count, struct TtyState *ti)
     }
 }
 
-/* Sends one packet and waits for it. Returns how many characters went into it. */
+/* Send a newline-normalized packet through the debugging TTY. */
 int sceTtyWrite(const char *src, int len)
 {
     struct TtyPacket *packet;
-    char *dst;
+    char *destination;
     int consumed = 0;
     int size = 0;
 
@@ -387,14 +413,14 @@ int sceTtyWrite(const char *src, int len)
     gTtyState.busy = 1;
     gTtyState.writePosition = UNCACHED_ALIAS(gTtyWriteBuffer);
     packet = (struct TtyPacket *)gTtyState.writePosition;
-    dst = packet->text;
+    destination = packet->text;
     while (len--) {
         if (*src == '\n') {
-            *dst++ = '\r';
+            *destination++ = '\r';
             if (++size >= TTY_TEXT_SIZE)
                 break;
         }
-        *dst++ = *src++;
+        *destination++ = *src++;
         consumed++;
         if (++size >= TTY_TEXT_SIZE)
             break;
@@ -412,22 +438,23 @@ int sceTtyWrite(const char *src, int len)
     return consumed;
 }
 
-/* Waits for a whole line, or for as many characters as fit. */
-int sceTtyRead(char *dst, int length)
+/* Read TTY ring bytes until a line ending or the buffer limit. */
+int sceTtyRead(char *destination, int length)
 {
     int i;
 
     for (i = 0; i < length; ++i) {
         while (!gTtyState.ring->count)
             ;
-        dst[i] = *gTtyState.ring->head;
+        destination[i] = *gTtyState.ring->head;
         QueuePeekReadDone(gTtyState.ring);
-        if (dst[i] == '\n' || dst[i] == '\r')
+        if (destination[i] == '\n' || destination[i] == '\r')
             return i + 1;
     }
     return i;
 }
 
+/* Open and initialize the DECI2 debugging TTY and receive ring. */
 int sceTtyInit(void)
 {
     struct TtyPacket *packet;

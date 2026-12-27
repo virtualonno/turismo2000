@@ -1,3 +1,4 @@
+/* Controls the display mode, double-buffered surfaces, and first-fit GS memory runs. */
 #include "pgl.h"
 #include "app_display.h"
 #include "vtable.h"

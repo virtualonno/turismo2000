@@ -82,7 +82,7 @@ struct VideoDec {
 /* movie_demux.c */
 int videoCallback(sceMpeg *mp, sceMpegCbDataStr *stream, ReadBuf *buf);
 int pcmCallback(sceMpeg *mp, sceMpegCbDataStr *stream, ReadBuf *buf);
-int copy2area(unsigned char *dest0, int destLen0, unsigned char *dest1, int destLen1,
+int copy2area(unsigned char *dest0, int destinationLen0, unsigned char *dest1, int destinationLen1,
               unsigned char *src0, int srcLen0, unsigned char *src1, int srcLen1);
 void readBufCreate(ReadBuf *buf);
 void readBufReset(ReadBuf *buf);
@@ -103,7 +103,7 @@ void audioDecStart(AudioDec *dec);
 /* movie_audio_transfer.c */
 int audioDecSendToIOP(AudioDec *dec);
 void iopGetArea(int *dest0, int *len0, int *dest1, int *len1, AudioDec *dec, int play);
-int sendToIOP2area(int dest0, int destLen0, int dest1, int destLen1,
+int sendToIOP2area(int dest0, int destinationLen0, int dest1, int destinationLen1,
                    unsigned char *src0, int srcLen0, unsigned char *src1, int srcLen1);
 int sendToIOP(int dest, unsigned char *src, int size);
 

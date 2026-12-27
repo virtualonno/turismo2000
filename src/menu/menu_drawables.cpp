@@ -1,3 +1,4 @@
+/* Menu Drawable geometry, staged texture downsampling, 16-tap blur sampling, and shape dispatch. */
 #pragma implementation "menu_drawable.h"
 
 #include "menu_drawable.h"
@@ -10,6 +11,7 @@ EMIT_HEADER_STRINGS;
 
 using namespace gt2k_menu;
 
+/* Halves the bound texture iteratively toward (width, height) and finishes with a final scaled blit. */
 extern "C" void downsampleMenuTextureInStages(int width, int height, int srcWidth, int srcHeight)
 {
     int w = srcWidth;
@@ -146,6 +148,7 @@ void Drawable::drawOffsetSamples(unsigned int *vertexColors, float uv[][2])
     }
 }
 
+/* Returns the U coordinate of the texture's right edge relative to its power-of-two width. */
 float Drawable::getTextureRight()
 {
     int imageWidth = getTextureWidth();
@@ -156,6 +159,7 @@ float Drawable::getTextureRight()
     return (float)imageWidth / (float)size;
 }
 
+/* Returns the V coordinate of the texture's bottom edge relative to its power-of-two height. */
 float Drawable::getTextureBottom()
 {
     int imageHeight = getTextureHeight();
@@ -166,6 +170,7 @@ float Drawable::getTextureBottom()
     return (float)imageHeight / (float)size;
 }
 
+/* Builds a four-vertex triangle-strip quad centered at (x, y) with dimensions width by height. */
 void Drawable::buildVertices(float vertices[][3])
 {
     vertices[0][0] = x - width * 0.5f;
@@ -182,6 +187,7 @@ void Drawable::buildVertices(float vertices[][3])
     vertices[3][2] = 0.0f;
 }
 
+/* Populates quad UV coordinates spanning (0, 0) to (getTextureRight(), getTextureBottom()). */
 void Drawable::buildTexCoords(float uv[][2])
 {
     uv[0][0] = 0.0f;
@@ -194,6 +200,7 @@ void Drawable::buildTexCoords(float uv[][2])
     uv[3][1] = getTextureBottom();
 }
 
+/* Packs all four corner RGBA colors into 32-bit GS vertex color words. */
 void Drawable::packVertexColors(unsigned int *vertexColors)
 {
     vertexColors[0] = packVertexColor(0);
@@ -202,6 +209,7 @@ void Drawable::packVertexColors(unsigned int *vertexColors)
     vertexColors[3] = packVertexColor(3);
 }
 
+/* Draws an untextured rectangle using offset blur, downsampling, or a direct colored quad. */
 int Drawable::drawRectangle()
 {
     unsigned int *vertexColors = (unsigned int *)pglAllocatePacket(1);
@@ -222,6 +230,7 @@ int Drawable::drawRectangle()
     return 1;
 }
 
+/* Binds the drawable's texture and draws it via offset blur, downsampling, or a textured quad. */
 int Drawable::drawImage()
 {
     unsigned int *vertexColors = (unsigned int *)pglAllocatePacket(1);
@@ -251,6 +260,7 @@ int Drawable::drawNothing()
     return 1;
 }
 
+/* Resets PGL alpha, blend, depth, color mask, and texture parameters to menu defaults. */
 void applyMenuDefaultRenderState(gt2k_menu::Drawable *)
 {
     pglDisable(PGL_ALPHA_TEST);
@@ -264,6 +274,7 @@ void applyMenuDefaultRenderState(gt2k_menu::Drawable *)
     pglTexParameter(PGL_TEXTURE_FUNCTION, PGL_MODULATE);
 }
 
+/* Runs any installed draw callback and dispatches to the shape drawer table when shape != NO_SHAPE. */
 void Drawable::draw()
 {
     if (drawCallback)

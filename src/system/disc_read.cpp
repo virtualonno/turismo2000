@@ -1,5 +1,7 @@
+/* Synchronous CD sector reads and ISO 9660 file lookup. */
 #include "volume.h"
 
+/* Read a contiguous range of sectors using the standard 2048-byte CD mode. */
 extern "C" int readDiscSectors(unsigned char *buffer, unsigned int sector, unsigned int count)
 {
     sceCdRMode mode;
@@ -22,6 +24,7 @@ extern "C" int readDiscSectors(unsigned char *buffer, unsigned int sector, unsig
         ++(cursor); \
     } while (0)
 
+/* Find an ISO 9660 file after normalizing its path for the disc index. */
 extern "C" int findDiscFile(const char *name)
 {
     sceCdlFILE file;
@@ -29,7 +32,6 @@ extern "C" int findDiscFile(const char *name)
     char *p;
     char c;
 
-    /* ISO 9660 names are uppercase and carry a version suffix. */
     BEGIN_DISC_PATH(p, path);
     while ((c = *name) != 0) {
         if (c >= 'a' && c <= 'z')

@@ -1,6 +1,7 @@
 #include "car_simulation.h"
 #include "race_simulation.h"
 
+/* Converts RaceSettings rubber-banding thresholds and percentages into Q16/Q12 GapScale. */
 extern "C" void configureGapTimeScaling(RaceSimulation *race, int enabled)
 {
     if (enabled) {
@@ -25,6 +26,7 @@ extern "C" void configureGapTimeScaling(RaceSimulation *race, int enabled)
     }
 }
 
+/* Computes Q12 catch-up timeScale boost for a trailing car in two-car pair scaling. */
 extern "C" void setPairCatchupScale(GapScale *gap, CarState *, CarState *car, int laps,
                                     int distance)
 {
@@ -42,6 +44,7 @@ extern "C" void setPairCatchupScale(GapScale *gap, CarState *, CarState *car, in
     car->timeScale = scale;
 }
 
+/* Applies symmetric catch-up timeScale boosts between two cars from their progress gap. */
 extern "C" void applyPairCatchupScales(RaceSimulation *race, CarState *first, CarState *second)
 {
     int laps, distance;
@@ -52,6 +55,7 @@ extern "C" void applyPairCatchupScales(RaceSimulation *race, CarState *first, Ca
     setPairCatchupScale(&race->gapScale, second, first, -laps, -distance);
 }
 
+/* Computes Q12 timeScale boost for a trailing car outside the pit lane. */
 extern "C" void setTrailingTimeScale(GapScale *gap, CarState *car, int laps, int distance)
 {
     int scale;
@@ -68,6 +72,7 @@ extern "C" void setTrailingTimeScale(GapScale *gap, CarState *car, int laps, int
     car->timeScale = scale;
 }
 
+/* Computes Q12 timeScale slowdown for a leading car based on its lead gap. */
 extern "C" void setLeadingTimeScale(GapScale *gap, CarState *car, int laps, int distance)
 {
     int scale;
@@ -82,6 +87,7 @@ extern "C" void setLeadingTimeScale(GapScale *gap, CarState *car, int laps, int 
     car->timeScale = scale;
 }
 
+/* Adjusts an unfinished car's timeScale against a reference neighbour using GapScale. */
 extern "C" void adjustTimeScaleForGap(RaceSimulation *race, CarState *neighbour, CarState *car)
 {
     int laps, distance, trailing;
@@ -112,6 +118,7 @@ extern "C" void adjustTimeScaleForGap(RaceSimulation *race, CarState *neighbour,
     car->timeScale = (race->gapScale.base * car->timeScale) >> 12;
 }
 
+/* Derives vehicle->timeStep and car->inverseTimeStep from car->timeScale. */
 extern "C" void updateVehicleTimeStep(RaceVehicle *vehicle)
 {
     CarState *car = &vehicle->state;

@@ -26,7 +26,7 @@ int _iReleaseAlarm(int id);
 int *__errno(void);
 void kprintf(const char *fmt, ...);
 int sceTtyInit(void);
-int sceTtyRead(char *dst, int length);
+int sceTtyRead(char *destination, int length);
 int sceTtyWrite(const char *src, int len);
 int sceSifInitIopHeap(void);
 

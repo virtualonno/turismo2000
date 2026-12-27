@@ -41,16 +41,16 @@ flowchart TD
   pass with weight `0.5f`. A mirrored pass never enters that two-draw branch.
 - **Lighting and culling:** `MenuShowroom::applyLights()` loads upright key/fill vectors (`g_menuShowroomKeyLight`,
   `g_menuShowroomFillLight`) for `!mirrored` and inverted reflection lights (`g_menuReflectionKeyLight`,
-  `g_menuReflectionFillLight`) for `mirrored`. `drawCar()` translates `(0, -0.5, 0)`, draws the shadow at
-  `y = -0.175` with `PGL_BACK` when upright, or translates `(0, -0.35, 0)`, scales `(1, -1, 1)`, and switches to
-  `PGL_FRONT` when mirrored.
+  `g_menuReflectionFillLight`) for `mirrored`. `drawCar()` translates `(0, -0.5, 0)` and then draws the shadow at
+  `y = -0.175` with `PGL_BACK` when upright; when mirrored, it skips the shadow, applies an additional `(0, -0.35, 0)`
+  translation, scales `(1, -1, 1)`, and switches to `PGL_FRONT`.
 
 ### Worked pass and wheel-index trace
 
 1. **Blended composite boundary:** for a `Model` node with `params = {0.0f, 0.0f, 1.0f}`, `params[0]` and `params[1]`
    are nonpositive so `blurSamples = 1`, and `params[2] > 0.0f` sets `mirrored = 1`. Even with `antialias = 1`, the
    branch skips the two-pass accumulation, executes one mirrored `drawCar()`, and composites with
-   `pglBlendFunc(PGL_BLEND_ADD_FIXED, 0.125f)` once at `g_menuShowroomBlurOffsets[0]`. For `params[2] = 0.0f` with
+   `pglBlendFunc(PGL_BLEND_ADD_FIXED, 0.125f)` once at `offsets[0]` (the local 8-tap offset table in `MenuShowroom::draw()`). For `params[2] = 0.0f` with
    `blended = 1` and `antialias = 1`, it executes the two half-weight passes and composites with `PGL_BLEND_ALPHA`.
 2. **Wheel index 3 (right rear) transform:** in `drawCar()`, `axle = i >> 1 = 1` (rear) and `side = i & 1 = 1` (odd,
    right). Translation places the wheel at `(+halfTracks[1], rideOffset - restLength, +wheelbase / 2) / 4096.0f`. Toe

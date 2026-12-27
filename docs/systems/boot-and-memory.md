@@ -33,7 +33,7 @@ flowchart TD
 ## `pdistd::Allocator` mechanics
 
 Declared in `include/system/pdistd.h` and implemented in `src/system/allocator.cpp`, `pdistd::Allocator` maintains two intrusive
-doubly-linked lists inside each 16-byte `Allocator::Block` header (`prev`, `next`, `prevFree`, `nextFree`). All race
+doubly-linked lists inside each 16-byte `Allocator::Block` header (`previous`, `next`, `previousFree`, `nextFree`). All race
 classes (`RaceBase`, `RaceCourse`, `RaceEntryBase`, `RaceEntryCar`, `RaceContext`, `RacePS2Festival`,
 `RacePS2FestivalEntry` in `src/race/entry_factory.cpp`) overload `operator new` and `operator delete` to allocate from
 `g_raceHeap` at 16-byte alignment; all `gt2k_menu::Object` subclasses allocate from `g_menuObjectHeap`.
@@ -71,11 +71,11 @@ Consider a fresh 16-byte-aligned free block in `g_raceHeap` when requesting 17 b
 ## Fixed-size course arena (`UnitArena<64>`)
 
 `_UnitArenaBase` (`src/system/unit_arena.cpp`, `include/system/unit_arena.h`) implements an O(1) free-list pool of uniform blocks.
-`UnitArena<64>::buildFreeList()` (`src/race/course_loader.cpp`) rounds the base up to 64 bytes and rounds `unitSize` up
+`UnitArena<64>::buildFreeList()` (`include/system/unit_arena.h`, instantiated by `g_courseArena` in `src/race/course_loader.cpp`) rounds the base up to 64 bytes and rounds `unitSize` up
 to a multiple of 64 bytes, chaining every whole unit that fits before `memory + size`. `initializeCourseArena()` passes
 `size = 0x788080` and `unitSize = 0x788000` (scene `0x700000` + `CourseData` `0x80000` + `EnemyLines` `0x8000`), leaving
 128 bytes of alignment headroom so exactly one 64-byte-aligned course block is always built regardless of `malloc()`
 alignment. `RaceCourse::load()` allocates that unit once; replay keeps it mapped until `shutdownCourseArena()` unloads
 every registered `RaceCourse` and frees the backing allocation.
 
-Proof: `src/app/crt0.S`, `_start`; `src/app/main.cpp`, `initializeCarData()`; `src/system/allocator.cpp`, `Allocator::setMemory()`, `Allocator::allocate()`, `Allocator::splitBlock()`, `Allocator::free()`; `src/race/entry_factory.cpp`, `addRaceHeapMemory()`; `src/menu/top_menu.cpp`, `runTopMenu()`, `closeTopMenu()`; `src/race/course_loader.cpp`, `initializeCourseArena()`, `shutdownCourseArena()`, `UnitArena<64>::buildFreeList()`; `src/system/unit_arena.cpp`; `include/system/pdistd.h`, `include/system/unit_arena.h`.
+Proof: `src/app/crt0.S`, `_start`; `src/app/main.cpp`, `initializeCarData()`; `src/system/allocator.cpp`, `Allocator::setMemory()`, `Allocator::allocate()`, `Allocator::splitBlock()`, `Allocator::free()`; `src/race/entry_factory.cpp`, `addRaceHeapMemory()`; `src/menu/top_menu.cpp`, `runTopMenu()`, `closeTopMenu()`; `src/race/course_loader.cpp`, `initializeCourseArena()`, `shutdownCourseArena()`, `g_courseArena`; `src/system/unit_arena.cpp`; `include/system/pdistd.h`; `include/system/unit_arena.h`, `UnitArena<64>::buildFreeList()`.

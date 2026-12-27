@@ -1,7 +1,9 @@
+/* PS2 libpad ControlManagerClass initialization, slot polling, and Control linked-list management. */
 #include <eekernel.h>
 #include <libpad.h>
 #include "control.h"
 
+/* Initializes all controller slots, calls scePadInit, opens port slot 0s, and resets g_idleControl. */
 void ControlManagerClass::initialize()
 {
     int i;
@@ -24,11 +26,13 @@ void ControlManagerClass::initialize()
         *last-- = 0;
 }
 
+/* Shuts down the Sony libpad subsystem via scePadEnd. */
 void ControlManagerClass::shutdown()
 {
     scePadEnd();
 }
 
+/* Polls primary controller ports and updates every attached Control in the linked list. */
 void ControlManagerClass::update()
 {
     for (int i = 0; i < SLOT_COUNT / SLOTS_PER_PORT; i++)
@@ -41,6 +45,7 @@ void ControlManagerClass::update()
     }
 }
 
+/* Binds a Control to a pad slot, snapshots initial input under DI/EI, and links it at the list head. */
 void ControlManagerClass::attach(Control *control, unsigned int slot)
 {
     if (slot < SLOT_COUNT)
@@ -59,6 +64,7 @@ void ControlManagerClass::attach(Control *control, unsigned int slot)
     EI();
 }
 
+/* Unlinks a Control from the manager's doubly linked list under DI/EI. */
 void ControlManagerClass::detach(Control *control)
 {
     DI();
@@ -76,6 +82,7 @@ void ControlManagerClass::clearControls()
     first = 0;
 }
 
+/* Returns the connection state of slot, or CONTROL_DISCONNECTED if out of range. */
 int ControlManagerClass::getSlotState(unsigned int slot)
 {
     if (slot < SLOT_COUNT)

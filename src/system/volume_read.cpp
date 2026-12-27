@@ -1,7 +1,9 @@
+/* Volume archive file loading built on the disc sector reader. */
 #include "c_library.h"
 #include "volume.h"
 
-extern "C" void *loadVolumeFile(const char *path, void *dst, int size)
+/* Load a volume file, allocating storage when the caller provides no buffer. */
+extern "C" void *loadVolumeFile(const char *path, void *destination, int size)
 {
     int sector;
     void *allocated = 0;
@@ -11,13 +13,13 @@ extern "C" void *loadVolumeFile(const char *path, void *dst, int size)
     int sectors = (length + DISC_SECTOR_SIZE - 1) / DISC_SECTOR_SIZE;
     if (!size)
         size = sectors * DISC_SECTOR_SIZE;
-    if (!dst) {
-        dst = malloc(size);
-        allocated = dst;
+    if (!destination) {
+        destination = malloc(size);
+        allocated = destination;
     }
-    if (readDiscSectors((unsigned char *)dst, sector, sectors) < 0) {
+    if (readDiscSectors((unsigned char *)destination, sector, sectors) < 0) {
         free(allocated);
         return 0;
     }
-    return dst;
+    return destination;
 }

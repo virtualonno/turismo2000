@@ -1,3 +1,4 @@
+/* PlayStation Festival demo race loop, dynamic reflection capture, and layered scene renderer. */
 #pragma implementation "race_festival.h"
 
 #include "app_display.h"
@@ -48,6 +49,7 @@ void RacePS2Festival::freeCourseTextures()
         g_appDisplay.freeTextureMemory(textureAddress);
 }
 
+/* Advances simulation, cameras, car audio, pause menu, and tire-smoke particles by one frame. */
 void RacePS2Festival::update()
 {
     if (finished) {
@@ -160,6 +162,7 @@ static inline void setOverlayColor(int bright)
         pglColor4f(0.2f, 0.2f, 0.2f, 1.0f);
 }
 
+/* Captures the dynamic car reflection map, then renders sky, backdrop, course, cars, effects, and HUD. */
 void RacePS2Festival::draw(BackgroundSurface *surface)
 {
     CameraSwitcher *view = &camera;
@@ -265,6 +268,7 @@ void RacePS2Festival::draw(BackgroundSurface *surface)
     pglClear(PGL_DEPTH_BUFFER);
     pglEnable(PGL_LIGHT1);
     course.bind();
+    /* Non-null out with count 0 latches the camera view matrix for environment texcoord generation. */
     pgluEnvironmentTexCoords((float *)1, 0, 0, 0, 0);
     pglSetTexcoordCallback(pgluEnvironmentTexCoords);
     drawCourseMesh(scene);
@@ -303,6 +307,7 @@ void RacePS2Festival::draw(BackgroundSurface *surface)
         pause.draw(surface, race, camera.activeCamera);
 }
 
+/* Initializes race mode, input playback, particles/flare, and permanent course texture upload. */
 void RacePS2Festival::start(int mode)
 {
     RaceContext *race = context;

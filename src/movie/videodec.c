@@ -32,7 +32,7 @@ int mpegStopDMA(sceMpeg *mp, sceMpegCbData *data, void *arg);
 int mpegRestartDMA(sceMpeg *mp, sceMpegCbData *data, void *arg);
 int mpegBackground(sceMpeg *mp, sceMpegCbData *data, void *arg);
 int mpegTimeStamp(sceMpeg *mp, sceMpegCbData *data, void *arg);
-int cpy2area(unsigned char *dest0, int destLen0, unsigned char *dest1, int destLen1,
+int cpy2area(unsigned char *dest0, int destinationLen0, unsigned char *dest1, int destinationLen1,
              unsigned char *src0, int srcLen0, unsigned char *src1, int srcLen1);
 void proceedAudio(void);
 int printThreadStatus(int status);
@@ -60,7 +60,7 @@ int viBufGetTs(struct ViBuf *buf, struct ViTimeStamp *stamp);
 
 int g_videoDecVerbosity = 1;
 static unsigned int g_particleRandomState;
-static float g_particleFieldCentre[4] __attribute__((aligned(16)));
+static float g_particleFieldCenter[4] __attribute__((aligned(16)));
 
 void appendTexturedSprite(int x0, int y0, int x1, int y1,
                           int textureLeft, int textureTop, int textureRight, int textureBottom);
@@ -135,6 +135,7 @@ int videoDecSetState(struct VideoDec *dec, int state)
     return old;
 }
 
+/* The MPEG callbacks consume timestamps from the process-wide decoder instance. */
 int videoDecPutTs(struct VideoDec *dec, long pts, long dts, unsigned char *start, int len)
 {
     struct ViTimeStamp stamp;
@@ -311,19 +312,19 @@ int mpegTimeStamp(sceMpeg *mp, sceMpegCbData *data, void *arg)
     return 1;
 }
 
-int cpy2area(unsigned char *dest0, int destLen0, unsigned char *dest1, int destLen1,
+int cpy2area(unsigned char *dest0, int destinationLen0, unsigned char *dest1, int destinationLen1,
              unsigned char *src0, int srcLen0, unsigned char *src1, int srcLen1)
 {
-    if (destLen0 + destLen1 < srcLen0 + srcLen1)
+    if (destinationLen0 + destinationLen1 < srcLen0 + srcLen1)
         return 0;
-    if (destLen0 <= srcLen0) {
-        memcpy(dest0, src0, destLen0);
-        memcpy(dest1, src0 + destLen0, srcLen0 - destLen0);
-        memcpy(dest1 + srcLen0 - destLen0, src1, srcLen1);
-    } else if (destLen0 - srcLen0 <= srcLen1) {
+    if (destinationLen0 <= srcLen0) {
+        memcpy(dest0, src0, destinationLen0);
+        memcpy(dest1, src0 + destinationLen0, srcLen0 - destinationLen0);
+        memcpy(dest1 + srcLen0 - destinationLen0, src1, srcLen1);
+    } else if (destinationLen0 - srcLen0 <= srcLen1) {
         memcpy(dest0, src0, srcLen0);
-        memcpy(dest0 + srcLen0, src1, destLen0 - srcLen0);
-        memcpy(dest1, src1 + destLen0 - srcLen0, srcLen1 - (destLen0 - srcLen0));
+        memcpy(dest0 + srcLen0, src1, destinationLen0 - srcLen0);
+        memcpy(dest1, src1 + destinationLen0 - srcLen0, srcLen1 - (destinationLen0 - srcLen0));
     } else {
         memcpy(dest0, src0, srcLen0);
         memcpy(dest0 + srcLen0, src1, srcLen1);
@@ -703,6 +704,7 @@ void viBufBeginPut(struct ViBuf *buf, unsigned char **dest0, int *len0,
     int inFlightBlocks, pos, freeBytes;
 
     WaitSema(buf->sema);
+    /* Keep the two blocks ahead of the DMA chain unavailable to the producer. */
     inFlightBlocks = buf->dmaBlocks + 2;
     freeBytes = (buf->blocks - inFlightBlocks) * VI_BLOCK_SIZE - buf->readBytes;
     pos = ((buf->dmaStart + buf->dmaBlocks) * VI_BLOCK_SIZE + buf->readBytes) % buf->size;
@@ -811,6 +813,7 @@ int viBufRestartDMA(struct ViBuf *buf)
     base = (unsigned int)buf->data;
     /* Replay the quadwords that were still in the IPU when DMA stopped. */
     if (madr < base) {
+        /* The IPU has wrapped below the ring base; resume from its final segment. */
         qwc = (base - madr) / 16;
         madr += buf->blocks * VI_BLOCK_SIZE;
         tadr = EE_PHYSICAL(buf->tags);
@@ -823,6 +826,7 @@ int viBufRestartDMA(struct ViBuf *buf)
             buf->dmaBlocks++;
         }
     } else {
+        /* Otherwise, restart within the current ring segment if its block changed. */
         int oldBlock = getFIFOindex(buf, buf->env.d4madr);
         int block = getFIFOindex(buf, madr);
         if (oldBlock != block) {
@@ -969,6 +973,7 @@ int viBufGetTs(struct ViBuf *buf, struct ViTimeStamp *stamp)
     int size = buf->blocks * VI_BLOCK_SIZE;
     int pos, count, writeIndex, i;
 
+    /* Rewind MADR over quadwords already buffered inside the IPU. */
     madr -= buffered * 16;
     WaitSema(buf->sema);
     stamp->pts = -1;
@@ -1157,13 +1162,13 @@ void drawParticleField(struct ParticleField *field, int frame)
     unsigned int *packet;
     int i;
 
-    g_particleFieldCentre[0] = 0.0f;
-    g_particleFieldCentre[1] = 0.0f;
-    g_particleFieldCentre[2] = -field->distance;
-    g_particleFieldCentre[3] = 1.0f;
+    g_particleFieldCenter[0] = 0.0f;
+    g_particleFieldCenter[1] = 0.0f;
+    g_particleFieldCenter[2] = -field->distance;
+    g_particleFieldCenter[3] = 1.0f;
     pglPushMatrix();
     pgluInvertRigidMatrix();
-    pgluTransformVector(field->origin, g_particleFieldCentre);
+    pgluTransformVector(field->origin, g_particleFieldCenter);
     pglPopMatrix();
     ctx = &gPglContext;
     pglDepthMask(0);

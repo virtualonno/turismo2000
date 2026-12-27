@@ -1,5 +1,6 @@
 #pragma implementation "race_input.h"
 
+/* Converts controller state to per-frame driver input and records replays. */
 #include "race_input.h"
 
 enum { RECORDING_LENGTH = (2 * 60 + 1) * 60 };       /* frames: two minutes and a second */
@@ -10,6 +11,7 @@ struct RaceInputRecording {
 };
 static RaceInputRecording g_raceInputRecording;
 
+/* Restarts playback or recording at the first frame. */
 void rewindRaceInputRecording()
 {
     g_raceInputRecording.position = 0;
@@ -17,6 +19,7 @@ void rewindRaceInputRecording()
 
 static DriverInput g_emptyRaceInputRecord __attribute__((section(".data"), aligned(8))) = { 0 };
 
+/* Appends one frame to the bounded race-input recording. */
 void recordRaceInput(const DriverInput *input)
 {
     if (g_raceInputRecording.position < RECORDING_LENGTH) {
@@ -25,6 +28,7 @@ void recordRaceInput(const DriverInput *input)
     }
 }
 
+/* Returns the next recorded frame, or the neutral fallback after the end. */
 DriverInput *readRecordedRaceInput()
 {
     if (g_raceInputRecording.position >= g_raceInputRecording.count)
@@ -32,6 +36,7 @@ DriverInput *readRecordedRaceInput()
     return &g_raceInputRecording.records[g_raceInputRecording.position++];
 }
 
+/* Reports whether recording or replay playback has reached its end. */
 int isRaceInputRecordingDone(int playback)
 {
     if (!playback) {
@@ -42,14 +47,17 @@ int isRaceInputRecordingDone(int playback)
     return g_raceInputRecording.position == g_raceInputRecording.count;
 }
 
+/* Constructs a controller adapter; Control supplies the pad state. */
 RaceInput::RaceInput()
 {
 }
 
+/* The controller adapter owns no resources. */
 RaceInput::~RaceInput()
 {
 }
 
+/* Expands an 8-bit pressure reading to the 0..256 input range. */
 int scalePadPressure(unsigned char pressure)
 {
     int value = pressure * 2;
@@ -58,6 +66,7 @@ int scalePadPressure(unsigned char pressure)
     return value;
 }
 
+/* Converts the current pad or replay frame into driver controls. */
 void RaceInput::read(DriverInput *input)
 {
     input->flags = 0;
@@ -108,7 +117,7 @@ void RaceInput::read(DriverInput *input)
     }
 }
 
-/* A digital controller has one motor, which only runs or stops. */
+/* Sends the requested motor strengths when vibration is enabled. */
 void RaceInput::setMotors(unsigned char *strengths)
 {
     if (!this || playback || !vibration)

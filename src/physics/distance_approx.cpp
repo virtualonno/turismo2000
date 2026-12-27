@@ -1,3 +1,4 @@
+/* Cheap component-weighted distance estimates used by collision and proximity code. */
 #include "fixed_point.h"
 
 #define ABS_COMPONENTS_2D(x, y) \
@@ -28,6 +29,7 @@
         } \
     } while (0)
 
+/* Estimate a planar distance from absolute components without a square root. */
 extern "C" int approximateDistance2D(int dx, int dy)
 {
     int x = dx, y = dy;
@@ -37,6 +39,7 @@ extern "C" int approximateDistance2D(int dx, int dy)
     return x + y - (smaller >> 1);
 }
 
+/* Estimate a 3D distance by ordering absolute components and weighting the two smaller ones. */
 extern "C" int approximateDistance3D(int x, int y, int z)
 {
     ORDER_COMPONENTS_3D(x, y, z);

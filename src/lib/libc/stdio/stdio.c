@@ -28,11 +28,10 @@
  * These maintain the `known seek offset' for seek optimisation.
  */
 
+/* Read up to n bytes from fp's descriptor and advance its cached seek offset. */
+
 int
-__sread (cookie, buf, n)
-     _PTR cookie;
-     char *buf;
-     int n;
+__sread (void *cookie, char *buf, int n)
 {
   FILE *fp = (FILE *) cookie;
   int ret;
@@ -48,8 +47,10 @@ __sread (cookie, buf, n)
   return ret;
 }
 
+/* Write n bytes to fp's descriptor, seeking to EOF first in append mode. */
+
 int
-__swrite (_PTR cookie, const char *buf, int n)
+__swrite (void *cookie, const char *buf, int n)
 {
   FILE *fp = (FILE *) cookie;
 
@@ -59,11 +60,10 @@ __swrite (_PTR cookie, const char *buf, int n)
   return _write_r (fp->_data, fp->_file, buf, n);
 }
 
+/* Reposition fp's descriptor via _lseek_r and update the cached seek offset. */
+
 fpos_t
-__sseek (cookie, offset, whence)
-     _PTR cookie;
-     fpos_t offset;
-     int whence;
+__sseek (void *cookie, fpos_t offset, int whence)
 {
   FILE *fp = (FILE *) cookie;
   off_t ret;
@@ -79,9 +79,10 @@ __sseek (cookie, offset, whence)
   return ret;
 }
 
+/* Close fp's underlying descriptor via _close_r. */
+
 int
-__sclose (cookie)
-     _PTR cookie;
+__sclose (void *cookie)
 {
   FILE *fp = (FILE *) cookie;
 

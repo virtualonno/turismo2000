@@ -7,6 +7,7 @@
 
 EMIT_HEADER_STRINGS;
 
+/* Renders the sky dome and course environment geometry into a reflection capture target. */
 extern "C" void drawEnvironmentScene(CourseScene *scene, CameraBase *camera)
 {
     pglEnable(PGL_CULL_FACE);

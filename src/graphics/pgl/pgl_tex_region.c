@@ -1,5 +1,7 @@
+/* Texture clamp region bounds, TEXFLUSH scheduling, and texcoord callback setup. */
 #include "pgl_context.h"
 
+/* Sets the GS CLAMP region minimum and maximum along the S (0) or T (1) axis. */
 void pglTexRegion(int axis, int min, int max)
 {
     struct PglContext *ctx = &gPglContext;
@@ -21,11 +23,13 @@ void pglTexRegion(int axis, int min, int max)
     }
 }
 
+/* Marks GS TEXFLUSH dirty so texture cache is invalidated before the next draw. */
 void pglRequestTextureFlush(void)
 {
     gPglContext.dirty |= PGL_DIRTY_TEXFLUSH;
 }
 
+/* Registers the software texture-coordinate generator callback for strip submission. */
 void pglSetTexcoordCallback(PglVertexCallback callback)
 {
     gPglContext.texcoordCallback = callback;

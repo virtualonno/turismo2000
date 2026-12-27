@@ -40,9 +40,7 @@
  */
 
 int
-__sfvwrite (fp, uio)
-     register FILE *fp;
-     register struct __suio *uio;
+__sfvwrite (FILE *fp, struct __suio *uio)
 {
   size_t len;
   _CONST char *p;

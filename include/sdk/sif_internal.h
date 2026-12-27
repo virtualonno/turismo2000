@@ -113,7 +113,7 @@ void print(const char *text);
 void serialPutchar(int ch);
 void kputs(const char *text);
 int sceDeci2Open(unsigned short protocol, void *opt, void (*handler)(int, int, void *));
-int sceDeci2ReqSend(int socket, char ch);
+int sceDeci2ReqSend(int socket, char dest);
 void sceDeci2Poll(int socket);
 int sceDeci2ExRecv(int socket, void *buf, unsigned short len);
 int sceDeci2ExSend(int socket, void *buf, unsigned short len);

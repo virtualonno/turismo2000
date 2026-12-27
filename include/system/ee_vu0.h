@@ -114,8 +114,8 @@ static __inline__ void vu0NormalizeLightVector(void)
         "vmulq.xyzw $vf2,$vf2,Q");
 }
 
-#define EE_VU0_STORE_VF2_MEM(dst) do { \
-    __asm__ volatile ("sqc2 $vf2,0(%0)" : : "r"(&(dst)) : "memory"); \
+#define EE_VU0_STORE_VF2_MEM(destination) do { \
+    __asm__ volatile ("sqc2 $vf2,0(%0)" : : "r"(&(destination)) : "memory"); \
 } while (0)
 
 #define EE_VU0_STORE_FOG_RANGE(offsetSlot, scaleSlot, limitsSlot, levelPlus, inverse, start, value) \
@@ -613,8 +613,8 @@ static __inline__ void vu0InitViewDirection(void)
 #define EE_VU0_FTOI4_VF12_FROM_VF5() \
     __asm__ volatile ("vftoi4 $vf12,$vf5")
 
-#define EE_VU0_STORE_VF12_MEM(dst) \
-    __asm__ volatile ("sqc2 $vf12,0(%0)" : : "r"(dst) : "memory")
+#define EE_VU0_STORE_VF12_MEM(destination) \
+    __asm__ volatile ("sqc2 $vf12,0(%0)" : : "r"(destination) : "memory")
 
 #define EE_VU0_OFFSET_FLARE_VF7() \
     __asm__ volatile ("vmulz.xy $vf7,$vf7,$vf7z\n\t" \
@@ -793,12 +793,12 @@ static __inline__ void vu0Multiply24By1(void)
         "vmulw $vf26,$vf3,$vf0w");
 }
 
-static __inline__ void vu0StoreSlotViaVf1(int slot, unsigned int *dst)
+static __inline__ void vu0StoreSlotViaVf1(int slot, unsigned int *destination)
 {
     __asm__ volatile ("ctc2.ni %0,$10\n\t"
                       "vlqi $vf1,($vi10++)\n\t"
                       "vnop\n\tvnop\n\t"
-                      "sqc2 $vf1,0(%1)" : : "r"(slot), "r"(dst) : "memory");
+                      "sqc2 $vf1,0(%1)" : : "r"(slot), "r"(destination) : "memory");
 }
 
 #define EE_VU0_LOAD_SCALE_VF10(value, hi, lo) \
@@ -818,54 +818,54 @@ static __inline__ void vu0ScaleLitColorsByVf10(void)
                       "vmul.xyzw $vf8,$vf8,$vf10");
 }
 
-static __inline__ void vu0StoreVf1Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf1Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf1,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf1,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf2Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf2Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf2,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf2,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf3Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf3Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf3,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf3,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf4Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf4Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf4,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf4,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf5Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf5Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf5,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf5,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf6Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf6Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf7Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf7Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf7,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf7,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf8Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf8Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf8,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf8,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf9Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf9Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf9,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf9,0(%0)" : : "r"(destination) : "memory");
 }
 
-static __inline__ void vu0StoreVf23Memory(unsigned int *dst)
+static __inline__ void vu0StoreVf23Memory(unsigned int *destination)
 {
-    __asm__ volatile ("sqc2 $vf23,0(%0)" : : "r"(dst) : "memory");
+    __asm__ volatile ("sqc2 $vf23,0(%0)" : : "r"(destination) : "memory");
 }
 
 static __inline__ void vu0ResetBothUnits(void)
@@ -1000,51 +1000,51 @@ static __inline__ float vu0PositiveRemainder(float offset, float span)
     __asm__ volatile ("mfc1 %0,%1" : "=r"(offset) : "f"(dx)); \
     __asm__ volatile ("qmtc2.ni %0,$vf5" : : "r"(offset))
 
-#define EE_VU0_STORE_VF1_PLUS_VF5_FIXED4(dst) \
+#define EE_VU0_STORE_VF1_PLUS_VF5_FIXED4(destination) \
     __asm__ volatile ("vadd $vf6,$vf1,$vf5\n\t" \
                       "vftoi4 $vf6,$vf6" : : : "memory"); \
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory")
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory")
 
-#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_XY_VF2(dst) \
+#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_XY_VF2(destination) \
     __asm__ volatile ("vsub $vf6,$vf1,$vf5\n\t" \
                       "vmax.xy $vf6,$vf6,$vf2\n\t" \
                       "vftoi4 $vf6,$vf6" : : : "memory"); \
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory")
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory")
 
-#define EE_VU0_STORE_VF1_PLUS_VF5_CLAMP_Y_VF2X(dst) \
+#define EE_VU0_STORE_VF1_PLUS_VF5_CLAMP_Y_VF2X(destination) \
     __asm__ volatile ("vadd $vf6,$vf1,$vf5\n\t" \
                       "vmaxx.y $vf6,$vf6,$vf2x\n\t" \
                       "vftoi4 $vf6,$vf6" : : : "memory"); \
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory")
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory")
 
-#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_X_VF2(dst) \
+#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_X_VF2(destination) \
     __asm__ volatile ("vsub $vf6,$vf1,$vf5\n\t" \
                       "vmax.x $vf6,$vf6,$vf2\n\t" \
                       "vftoi4 $vf6,$vf6" : : : "memory"); \
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory")
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory")
 
 #define EE_VU0_PARTICLE_SHIFT_TO_UV() \
     __asm__ volatile ("vsub $vf1,$vf1,$vf4\n\t" \
                       "vadd.x $vf1,$vf1,$vf3\n\t" \
                       "vsub.y $vf1,$vf1,$vf3")
 
-#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_XY_ZERO(dst) \
+#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_XY_ZERO(destination) \
     __asm__ volatile ("vsub $vf6,$vf1,$vf5\n\t" \
                       "vmaxx.xy $vf6,$vf6,$vf0x\n\t" \
                       "vftoi4 $vf6,$vf6" : : : "memory"); \
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory")
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory")
 
-#define EE_VU0_STORE_VF1_PLUS_VF5_CLAMP_Y_ZERO(dst) \
+#define EE_VU0_STORE_VF1_PLUS_VF5_CLAMP_Y_ZERO(destination) \
     __asm__ volatile ("vadd $vf6,$vf1,$vf5\n\t" \
                       "vmaxx.y $vf6,$vf6,$vf0x\n\t" \
                       "vftoi4 $vf6,$vf6" : : : "memory"); \
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory")
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory")
 
-#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_X_ZERO(dst) \
+#define EE_VU0_STORE_VF1_MINUS_VF5_CLAMP_X_ZERO(destination) \
     __asm__ volatile ("vsub $vf6,$vf1,$vf5\n\t" \
                       "vmaxx.x $vf6,$vf6,$vf0x\n\t" \
                       "vftoi4 $vf6,$vf6" : : : "memory"); \
-    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(dst) : "memory")
+    __asm__ volatile ("sqc2 $vf6,0(%0)" : : "r"(destination) : "memory")
 
 #define EE_VU0_LOAD_PROJECTION_SCALE_X(slot, row, scale) \
     __asm__ volatile ("ctc2.ni %2,$10\n\t" \
@@ -1099,13 +1099,13 @@ static __inline__ float vu0PositiveRemainder(float offset, float span)
     __asm__ volatile ("vftoi4 $vf12,$vf5" : : : "memory"); \
     __asm__ volatile ("sqc2 $vf12,0(%0)" : : "r"(centerDst) : "memory")
 
-#define EE_VU0_FLARE_MASK_STEP(dst) \
+#define EE_VU0_FLARE_MASK_STEP(destination) \
     __asm__ volatile ("vmul $vf12,$vf7,$vf11\n\t" \
                       "vadd $vf12,$vf5,$vf12\n\t" \
                       "vftoi4 $vf12,$vf12\n\t" \
                       "sqc2 $vf12,0(%0)\n\t" \
                       "vmulax ACC,$vf9,$vf7x\n\t" \
-                      "vmaddy $vf7,$vf10,$vf7y" : : "r"(dst) : "memory")
+                      "vmaddy $vf7,$vf10,$vf7y" : : "r"(destination) : "memory")
 
 /* Copies the active VU0 matrix (vf28..vf31) into scratch registers vf20..vf23. */
 #define EE_VU0_COPY_MATRIX_TO_VF20() do { \

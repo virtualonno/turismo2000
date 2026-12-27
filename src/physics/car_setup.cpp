@@ -2,6 +2,7 @@
 #include "car_simulation.h"
 #include "environment.h"
 
+/* Multiply signed Q12 values, truncating the result toward zero. */
 int fixedMulQ12(int a, int b)
 {
     long product = (long)a * b;
@@ -241,6 +242,7 @@ void buildTireSlipGripCurves(unsigned char *drivingSlips, unsigned char *driving
     drivingLateralGrips[0] = brakingLateralGrips[0];
     int i, j;
     int peak = 0;
+    /* Driving slips occupy the negative side; braking slips share the zero sample. */
     tire->slipForces.drivingPeak = 0;
     for (i = 0; i < drivingCount; ++i) {
         j = drivingCount - 1 - i;
@@ -451,6 +453,7 @@ extern "C" int buildCarPhysicsFromSpec(CarPhysics *physics, CarSpec *spec, int c
         spec->camberCurves[1].inputs, spec->camberCurves[1].grips, spec->camberCurves[1].count,
         physics->transmission.tireWidths[1], axleGrips[1], &physics->tires[1], flags);
 
+    /* Drag and downforce use the same projected body area and air-density scale. */
     int area = fixedMulQ12(physics->width, physics->height);
     physics->dragArea = fixedMulQ12(area, fixedMulQ12(g_airDensity / 2, (spec->drag << 12) / 100));
     physics->downforceAreas[0] =

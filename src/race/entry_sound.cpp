@@ -1,3 +1,4 @@
+/* Updates one race entry's engine, exhaust, and surface-effect voices. */
 #include "camera_view.h"
 #include "entry_sound.h"
 
@@ -9,6 +10,7 @@ enum { /* samples of the effect bank */
     SAMPLE_TURBO = 17
 };
 
+/* Binds the shared effect samples to this entry's voice slots. */
 EntrySound::EntrySound()
 {
     initializeEffectVoice(&effects[TURBO], getSoundSample(&g_effectSoundBank, SAMPLE_TURBO));
@@ -18,10 +20,12 @@ EntrySound::EntrySound()
     started = 0;
 }
 
+/* The sound state owns no sample-bank resources. */
 EntrySound::~EntrySound()
 {
 }
 
+/* Starts both engine voices once for this entry. */
 void EntrySound::start()
 {
     if (!started) {
@@ -31,6 +35,7 @@ void EntrySound::start()
     }
 }
 
+/* Limits a normalized gain to the SPU volume input range. */
 float clampSoundGain(float value)
 {
     if (value < -1.0f)
@@ -40,11 +45,13 @@ float clampSoundGain(float value)
     return value;
 }
 
+/* Converts normalized gain to a signed 14-bit SPU volume. */
 int toSpuVolume(float volume)
 {
     return (int)(clampSoundGain(volume) * 16383.0f);
 }
 
+/* Converts a pitch scale to the SPU pitch range. */
 int toSpuPitch(float scale)
 {
     int pitch = (int)(scale * 4096.0f);
@@ -55,6 +62,7 @@ int toSpuPitch(float scale)
     return pitch;
 }
 
+/* Updates spatialized engine, exhaust, and effect voices for one frame. */
 void EntrySound::update(Params *params)
 {
     float distance = params->distance;
@@ -114,6 +122,7 @@ void EntrySound::update(Params *params)
                         toSpuVolume(params->impactVolume), priority);
 }
 
+/* Stops all voices belonging to this entry. */
 void EntrySound::stop()
 {
     if (started) {

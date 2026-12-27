@@ -1,3 +1,4 @@
+/* Provides frame-counted completion callbacks for menu objects. */
 #pragma implementation "menu_timer.h"
 
 #include "menu_timer.h"

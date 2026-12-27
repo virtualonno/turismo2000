@@ -1,7 +1,9 @@
+/* Packs current colours, decodes VU microcode, emits dirty GS registers, and computes the display pointer. */
 #include "pgl_context.h"
 
 static unsigned int gPglRandomState = 0x32277070;
 
+/* Sets opaque current colour and its textured form from three clamped components. */
 void pglColor3f(float red, float green, float blue)
 {
     float alpha;
@@ -32,6 +34,7 @@ void pglColor3f(float red, float green, float blue)
         pglApplyColorMaterial(ctx->colorMaterialFace, ctx->colorMaterialProperty, ctx->color);
 }
 
+/* Sets current colour and its textured form from four clamped components. */
 void pglColor4f(float red, float green, float blue, float alpha)
 {
     struct PglContext *ctx = &gPglContext;
@@ -61,11 +64,13 @@ void pglColor4f(float red, float green, float blue, float alpha)
         pglApplyColorMaterial(ctx->colorMaterialFace, ctx->colorMaterialProperty, ctx->color);
 }
 
+/* Advances and returns the generator state used to decode VU microcode. */
 unsigned int pglNextRandom(void)
 {
     return gPglRandomState = gPglRandomState * 0x5d588b65UL + 1;
 }
 
+/* XOR-decodes a VU microcode byte range with the PGL generator stream. */
 void pglDecodeMicrocode(unsigned char *data, int count)
 {
     int i;
@@ -74,6 +79,7 @@ void pglDecodeMicrocode(unsigned char *data, int count)
         *data++ ^= pglNextRandom();
 }
 
+/* Packs pending shared and context-specific GS register writes into a GIF packet. */
 int pglPackDirtyRegisters(struct PglContext *ctx, unsigned int *packet)
 {
     struct PglPacket *out = (struct PglPacket *)packet;
@@ -81,7 +87,7 @@ int pglPackDirtyRegisters(struct PglContext *ctx, unsigned int *packet)
     unsigned long *value = (unsigned long *)&ctx->colclamp;
     unsigned char *reg = gPglSharedRegisters;
 
-    /* The registers both drawing contexts share. */
+    /* Pack register values shared by both GS drawing contexts. */
     ctx->dirty &= ~PGL_DIRTY_SHARED;
     for (; bits; value++, reg++, bits >>= 1) {
         if ((int)(bits & 1)) {
@@ -91,8 +97,8 @@ int pglPackDirtyRegisters(struct PglContext *ctx, unsigned int *packet)
         }
     }
 
-    /* The low two halfwords track the two drawing contexts. TEX2 is sent for
-       context 1 only: its bit is dropped for the other. */
+    /* The low two halfwords track the drawing contexts; TEX2 is sent only
+       for context 1. */
     value = (unsigned long *)&ctx->frameReg;
     if (!ctx->path) {
         reg = gPglContext1Registers;
@@ -105,7 +111,7 @@ int pglPackDirtyRegisters(struct PglContext *ctx, unsigned int *packet)
         ctx->dirty &= ~PGL_DIRTY_CONTEXT_2;
     }
 
-    /* The notes about FRAME and XYOFFSET grow down from the end of the buffer. */
+    /* FRAME and XYOFFSET notes are allocated from packetEnd downward. */
     if ((int)(bits & 1)) {
         struct PglFrameWrite *note = (struct PglFrameWrite *)ctx->packetEnd - 1;
 
@@ -145,11 +151,10 @@ int pglPackDirtyRegisters(struct PglContext *ctx, unsigned int *packet)
     return ((unsigned int)out - (unsigned int)packet) >> 4;
 }
 
-/* The picture is 2,560 clocks wide and 448 lines high. It begins at clock 652 and at line 50
-   of the frame, or line 25 of a field. */
+/* Encodes the active NTSC display geometry and viewport into the GS DISPLAY state. */
 void __pglComputeDisplayPtr(struct PglDisplayState *state)
 {
-    gPglDisplay.pmode = 0x66;           /* the second read circuit alone */
+    gPglDisplay.pmode = 0x66;           /* enable the second read circuit */
     if (gPglDisplay.standard == PGL_NTSC) {
         int x = state->x, y = state->y;
         int w = state->width, h = state->height;

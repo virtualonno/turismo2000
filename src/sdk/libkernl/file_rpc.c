@@ -1,3 +1,4 @@
+/* IOP file, heap, loadfile, reset, and Deci2 RPC wrappers. */
 #include <sifdev.h>
 #include "c_library.h"
 #include "ee_kernel_calls.h"
@@ -260,18 +261,18 @@ int sceLseek(int fd, int offset, int whence)
 void fs_read_intr(void *data)
 {
     struct FileReadEdges *edges = (struct FileReadEdges *)UNCACHED_ALIAS(data);
-    unsigned char *dst;
+    unsigned char *destination;
     int i;
 
     if (edges->startSize > 0) {
-        dst = (unsigned char *)UNCACHED_ALIAS(edges->start);
+        destination = (unsigned char *)UNCACHED_ALIAS(edges->start);
         for (i = 0; i < edges->startSize; i++)
-            dst[i] = edges->startData[i];
+            destination[i] = edges->startData[i];
     }
     if (edges->endSize > 0) {
-        dst = (unsigned char *)UNCACHED_ALIAS(edges->end);
+        destination = (unsigned char *)UNCACHED_ALIAS(edges->end);
         for (i = 0; i < edges->endSize; i++)
-            dst[i] = edges->endData[i];
+            destination[i] = edges->endData[i];
     }
 }
 
@@ -344,8 +345,6 @@ int sceWrite(int fd, void *buf, int nbyte)
 
 int sceIoctl(int fd, int request, void *arg)
 {
-    /* The frame reserves a local packet but sends no ioctl RPC.
-       Its field layout is inferred from the arguments. */
     struct IoctlRequest {
         int fd, command;
         unsigned int arg;

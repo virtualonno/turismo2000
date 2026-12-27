@@ -1,3 +1,4 @@
+/* GS TEX2 CLUT reload configuration from TEX0 or fixed 16/256-color palettes. */
 #include "pgl_context.h"
 
 void pglClutLoad(int mode)
@@ -26,7 +27,7 @@ void pglClutLoad(int mode)
         ctx->tex2.csa = 0;
         break;
     default:
-        printf("%s: Invalid enumerate.\n", "pglClutLoad");
+        PGL_ERROR("pglClutLoad", "Invalid enumerate");
     }
     ctx->dirty |= PGL_DIRTY_TEX2 | PGL_DIRTY_TEX0;
 }

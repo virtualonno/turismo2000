@@ -1,21 +1,18 @@
-/* Minimal C-locale implementation of setlocale, localeconv, and reentrant variants. */
-
-/*
- * setlocale, localeconv : internationalize your locale.
- *                         (Only "C" or null supported).
- */
+/* C-locale state and reentrant locale wrappers. */
 
 #include <locale.h>
 #include <string.h>
 #include <limits.h>
 #include <reent.h>
 
+/* Maximum bytes in a multibyte character for the active locale. */
 #ifdef __CYGWIN__
 int __declspec(dllexport) __mb_cur_max = 1;
 #else
 int __mb_cur_max = 1;
 #endif
 
+/* The implementation's fixed C-locale formatting conventions. */
 static _CONST struct lconv lconv = 
 {
   ".", "", "", "", "", "", "", "", "", "",
@@ -24,6 +21,7 @@ static _CONST struct lconv lconv =
 };
 
 
+/* Updates or queries per-reent locale state for the supported C locales. */
 char *
 _setlocale_r (struct _reent *p, int category, const char *locale)
 {
@@ -88,6 +86,7 @@ _setlocale_r (struct _reent *p, int category, const char *locale)
 }
 
 
+/* Returns the shared C-locale formatting record. */
 struct lconv *
 _localeconv_r (struct _reent *data)
 {
@@ -96,6 +95,7 @@ _localeconv_r (struct _reent *data)
 
 #ifndef _REENT_ONLY
 
+/* Non-reentrant wrapper using the process reentrancy object. */
 char *
 setlocale (int category, const char *locale)
 {
@@ -103,6 +103,7 @@ setlocale (int category, const char *locale)
 }
 
 
+/* Non-reentrant wrapper for the shared locale-conventions record. */
 struct lconv *
 localeconv (void)
 {

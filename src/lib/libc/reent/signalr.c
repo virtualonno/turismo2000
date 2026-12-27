@@ -1,7 +1,7 @@
-#define MISSING_SYSCALL_NAMES 1
 /* Reentrant versions of syscalls need to support signal/raise.
    These implementations just call the usual system calls.  */
 
+#include "reent_config.h"
 #include <reent.h>
 #include <_syslist.h>
 
@@ -27,10 +27,7 @@ extern int errno;
 /* Reentrant kill(pid, sig) using ptr->_errno. */
 
 int
-_kill_r (ptr, pid, sig)
-     struct _reent *ptr;
-     int pid;
-     int sig;
+_kill_r (struct _reent *ptr, int pid, int sig)
 {
   int ret;
 
@@ -43,8 +40,7 @@ _kill_r (ptr, pid, sig)
 /* Reentrant getpid() keeping the reentrant context argument. */
 
 int
-_getpid_r (ptr)
-     struct _reent *ptr;
+_getpid_r (struct _reent *ptr)
 {
   int ret;
   ret = _getpid ();

@@ -3,10 +3,12 @@
 #include <sif.h>
 #include "c_library.h"
 #include "spu2_remote.h"
+/* Transfers decoded PCM ring data to the SPU2 IOP DMA ring. */
 #include "movie_decoder.h"
 
 int g_audioDecVerbosity = 0;
 
+/* Sends complete 512-byte PCM blocks into the available IOP DMA window. */
 int audioDecSendToIOP(AudioDec *dec)
 {
     int dst0, len0, dst1, len1;
@@ -51,6 +53,7 @@ int audioDecSendToIOP(AudioDec *dec)
     return sent;
 }
 
+/* Computes the wrapped IOP destination window while preserving one DMA block. */
 void iopGetArea(int *dest0, int *len0, int *dest1, int *len1, AudioDec *dec, int play)
 {
     /* Keep one DMA block clear of the playback cursor. */
@@ -70,10 +73,11 @@ void iopGetArea(int *dest0, int *len0, int *dest1, int *len1, AudioDec *dec, int
     }
 }
 
-int sendToIOP2area(int dest0, int destLen0, int dest1, int destLen1, unsigned char *src0,
+/* Sends a wrapped PCM source into a possibly wrapped IOP destination. */
+int sendToIOP2area(int dest0, int destinationLen0, int dest1, int destinationLen1, unsigned char *src0,
                    int srcLen0, unsigned char *src1, int srcLen1)
 {
-    int capacity = destLen0 + destLen1;
+    int capacity = destinationLen0 + destinationLen1;
     int total = srcLen0 + srcLen1;
 
     if (capacity < total) {
@@ -85,14 +89,14 @@ int sendToIOP2area(int dest0, int destLen0, int dest1, int destLen1, unsigned ch
             srcLen1 -= excess;
         }
     }
-    if (destLen0 <= srcLen0) {
-        sendToIOP(dest0, src0, destLen0);
-        sendToIOP(dest1, src0 + destLen0, srcLen0 - destLen0);
-        sendToIOP(dest1 + srcLen0 - destLen0, src1, srcLen1);
-    } else if (destLen0 - srcLen0 <= srcLen1) {
+    if (destinationLen0 <= srcLen0) {
+        sendToIOP(dest0, src0, destinationLen0);
+        sendToIOP(dest1, src0 + destinationLen0, srcLen0 - destinationLen0);
+        sendToIOP(dest1 + srcLen0 - destinationLen0, src1, srcLen1);
+    } else if (destinationLen0 - srcLen0 <= srcLen1) {
         sendToIOP(dest0, src0, srcLen0);
-        sendToIOP(dest0 + srcLen0, src1, destLen0 - srcLen0);
-        sendToIOP(dest1, src1 + destLen0 - srcLen0, srcLen1 - (destLen0 - srcLen0));
+        sendToIOP(dest0 + srcLen0, src1, destinationLen0 - srcLen0);
+        sendToIOP(dest1, src1 + destinationLen0 - srcLen0, srcLen1 - (destinationLen0 - srcLen0));
     } else {
         sendToIOP(dest0, src0, srcLen0);
         sendToIOP(dest0 + srcLen0, src1, srcLen1);
@@ -100,6 +104,7 @@ int sendToIOP2area(int dest0, int destLen0, int dest1, int destLen1, unsigned ch
     return srcLen0 + srcLen1;
 }
 
+/* Performs one synchronous SIF DMA transfer to IOP memory. */
 int sendToIOP(int dest, unsigned char *src, int size)
 {
     sceSifDmaData dma;

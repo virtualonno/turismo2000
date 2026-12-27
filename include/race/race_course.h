@@ -27,7 +27,7 @@ public:
     int findCameraShot(int lap, float distance);
     CourseCamera *applyCameraShot(int index, const RaceVehicle *vehicle);
 
-    RaceCourse *prev, *next;        /* of all the courses there are */
+    RaceCourse *previous, *next;    /* of all the courses there are */
     CourseScene *scene;             /* start of the memory unit with the three files */
     CourseData *course;
     EnemyLines *enemyLines;

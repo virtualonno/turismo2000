@@ -1,3 +1,4 @@
+/* RaceContext lifecycle, entry/course ownership, and countdown frame clock. */
 #include "race.h"
 
 RaceContext::RaceContext()
@@ -14,36 +15,42 @@ RaceContext::~RaceContext()
     deleteCourse();
 }
 
+/* Deletes the owned RaceEntryBase collection and clears entries to null. */
 void RaceContext::deleteEntries()
 {
     delete entries;
     entries = 0;
 }
 
-void RaceContext::setEntries(RaceEntryBase *newEntries)
+/* Replaces the owned RaceEntryBase collection after deleting any previous instance. */
+void RaceContext::setEntries(RaceEntryBase *entries)
 {
     deleteEntries();
-    entries = newEntries;
+    this->entries = entries;
 }
 
+/* Deletes the owned RaceCourse and clears course to null. */
 void RaceContext::deleteCourse()
 {
     delete course;
     course = 0;
 }
 
-void RaceContext::setCourse(RaceCourse *newCourse)
+/* Replaces the owned RaceCourse after deleting any previous instance. */
+void RaceContext::setCourse(RaceCourse *course)
 {
     deleteCourse();
-    course = newCourse;
+    this->course = course;
 }
 
+/* Resets timeRemaining to timeLimit and returns the reset value. */
 int RaceContext::resetClock()
 {
     timeRemaining = timeLimit;
     return timeRemaining;
 }
 
+/* Decrements timeRemaining by one frame when a nonzero timeLimit is active. */
 void RaceContext::tickClock()
 {
     if (timeLimit && timeRemaining)
@@ -54,6 +61,7 @@ void doNothingInRaceContext(void)
 {
 }
 
+/* Returns nonzero when a timeLimit is configured and timeRemaining has reached zero. */
 int RaceContext::isTimeUp()
 {
     if (!timeLimit)

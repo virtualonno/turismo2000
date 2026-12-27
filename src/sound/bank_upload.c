@@ -1,3 +1,5 @@
+/* Sound lookup tables, volume fades, SPU2 sample DMA upload, and instrument-bank relocation. */
+
 #include <eekernel.h>
 #include <sif.h>
 #include <sifdev.h>
@@ -58,6 +60,7 @@ const unsigned short g_soundPitchTable[384] = {
     32240, 32298, 32357, 32415, 32474, 32532, 32591, 32650, 32709
 };
 
+/* Initializes a linear volume fade across sequencer ticks over the given duration in ms. */
 void startVolumeFade(struct SeqFadeState *fade, int from, int to, int milliseconds)
 {
     int difference = to - from;
@@ -112,18 +115,21 @@ int stepVolumeFade(struct SeqFadeState *fade)
     return delta;
 }
 
+/* Starts fading a single sequence from its current volume to the target volume. */
 void fadeSequenceVolume(struct Sequence *sequence, unsigned short volume, int milliseconds)
 {
     sequence->fade.count = 0;
     startVolumeFade(&sequence->fade, sequence->volume, volume, milliseconds);
 }
 
+/* Starts fading the global sequencer volume from its current level to the target volume. */
 void fadeSequencerVolume(unsigned short volume, int milliseconds)
 {
     g_sequencer.fade.count = 0;
     startVolumeFade(&g_sequencer.fade, g_sequencer.volume, volume, milliseconds);
 }
 
+/* DMAs sample data to IOP heap and transfers it into SPU2 sound memory at address. */
 void uploadSoundSamples(unsigned int address, const unsigned char *data, unsigned int size)
 {
     sceSifDmaData dma;
@@ -148,6 +154,7 @@ void uploadSoundSamples(unsigned int address, const unsigned char *data, unsigne
     sceSifFreeIopHeap(buffer);
 }
 
+/* Validates an "INST" bank header and relocates its internal pointers and sample offsets. */
 struct SoundInstBank *relocateInstrumentBank(struct SoundInstBank *bank, unsigned int sampleBase)
 {
     unsigned int delta, i;
@@ -170,6 +177,7 @@ struct SoundInstBank *relocateInstrumentBank(struct SoundInstBank *bank, unsigne
     return bank;
 }
 
+/* Converts a note and baseNote (1/256-semitone units) into an SPU2 pitch value. */
 unsigned short getNotePitch(int note, int baseNote)
 {
     int shift = -2;
@@ -193,4 +201,5 @@ unsigned short getNotePitch(int note, int baseNote)
     return pitch >> -shift;
 }
 
+/* Shared SPU2 common attributes buffer sent to the IOP sound server. */
 struct Spu2CommonAttributes g_soundCommonAttributes __attribute__((aligned(64))) = { 0 };

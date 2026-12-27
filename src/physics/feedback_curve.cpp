@@ -1,5 +1,6 @@
 #include "environment.h"
 
+/* Converts g_environmentSettings byte tables into Q12/Q8 runtime physics globals. */
 void loadEnvironmentSettings()
 {
     int i;
@@ -36,6 +37,7 @@ void loadEnvironmentSettings()
         (g_environmentSettings.wallSpeedRetentionAlternate << 12) / 100;
 }
 
+/* Fixed-point air density, rolling-resistance, surface-wave, and wall-impact globals. */
 int g_airDensity = 0xccc;
 int g_slipstreamForceShare = 0x400;
 int g_resistancePointCount = 8;

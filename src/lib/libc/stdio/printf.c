@@ -1,10 +1,13 @@
+/*
+ * Reentrant and default-context printf wrappers dispatching to vfprintf.
+ */
 
 #include <_ansi.h>
 #include <stdio.h>
-
-#ifdef _HAVE_STDC
-
 #include <stdarg.h>
+#include "local.h"
+
+/* Format and write arguments to ptr's stdout stream. */
 
 int
 _printf_r (struct _reent *ptr, const char *fmt, ...)
@@ -18,66 +21,21 @@ _printf_r (struct _reent *ptr, const char *fmt, ...)
   return ret;
 }
 
-#else
-
-#include <varargs.h>
-
-int
-_printf_r (ptr, fmt, va_alist)
-     struct _reent *ptr;
-     char *fmt;
-     va_dcl
-{
-  int ret;
-  va_list ap;
-
-  va_start (ap);
-  ret = _vfprintf_r (ptr, _stdout_r (ptr), fmt, ap);
-  va_end (ap);
-  return ret;
-}
-
-#endif
-
-
 #ifndef _REENT_ONLY
 
-#ifdef _HAVE_STDC
-
-#include <stdarg.h>
+/* Format and write arguments to the current reentrant context's stdout stream. */
 
 int
-printf (const char *fmt, ...)
+printf (const char *format, ...)
 {
   int ret;
   va_list ap;
 
-  va_start (ap, fmt);
+  va_start (ap, format);
   _stdout_r (_REENT)->_data = _REENT;
-  ret = vfprintf (_stdout_r (_REENT), fmt, ap);
+  ret = vfprintf (_stdout_r (_REENT), format, ap);
   va_end (ap);
   return ret;
 }
-
-#else
-
-#include <varargs.h>
-
-int
-printf (fmt, va_alist)
-     char *fmt;
-     va_dcl
-{
-  int ret;
-  va_list ap;
-
-  va_start (ap);
-  _stdout_r (_REENT)->_data = _REENT;
-  ret = vfprintf (_stdout_r (_REENT), fmt, ap);
-  va_end (ap);
-  return ret;
-}
-
-#endif /* ! _HAVE_STDC */
 
 #endif /* ! _REENT_ONLY */

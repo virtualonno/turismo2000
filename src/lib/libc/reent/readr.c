@@ -1,6 +1,6 @@
-#define MISSING_SYSCALL_NAMES 1
 /* Reentrant versions of read system call. */
 
+#include "reent_config.h"
 #include <reent.h>
 #include <unistd.h>
 #include <_syslist.h>
@@ -22,11 +22,7 @@ extern int errno;
 /* Reentrant read(fd, buf, cnt) using ptr->_errno. */
 
 long
-_read_r (ptr, fd, buf, cnt)
-     struct _reent *ptr;
-     int fd;
-     _PTR buf;
-     size_t cnt;
+_read_r (struct _reent *ptr, int fd, void *buf, size_t cnt)
 {
   long ret;
 

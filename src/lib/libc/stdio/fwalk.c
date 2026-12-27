@@ -26,10 +26,13 @@ static char sccsid[] = "%W% (Berkeley) %G%";
 #include <errno.h>
 #include "local.h"
 
+/*
+ * Apply function to every active FILE slot in ptr's stdio glue chain
+ * and return the bitwise OR of its return values.
+ */
+
 int
-_fwalk (ptr, function)
-     struct _reent *ptr;
-     int (*function) ();
+_fwalk (struct _reent *ptr, int (*function) (FILE *))
 {
   FILE *fp;
   int n, ret = 0;

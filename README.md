@@ -25,7 +25,7 @@ The 737,888-byte executable relinks **100% byte-exactly** from 259 source object
 
 The game source is organized by domain under `src/app/`, `src/menu/`, `src/race/`, `src/hud/`, `src/physics/`, `src/ai/`, `src/camera/`, `src/sound/`, `src/movie/`, `src/graphics/`, and `src/system/`, with reconstructed Sony SDK 1.4.4 C modules under `src/sdk/` and upstream GNU/Sony runtime code under `src/lib/`. Target-specific hardware intrinsics (including the 41 `cvt.w.s` float-to-integer conversions) stay in `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`, leaving `src/system/print_format.cpp`'s single owner-reviewed `%F` widening block as the only `__asm__` statement in C/C++ source (documented with binary witnesses in [Assembly](docs/assembly.md)).
 
-Matching proves the output bytes, not the original source text or every name. The disc archive, movies, streamed audio, and IOP modules remain on the original media. See [Build and verification](docs/building.md) for the required inputs and period tools, and [Assembly](docs/assembly.md) for the provenance class and binary witness of every assembly unit.
+Matching proves the output bytes, not the original source text or every name. The disc archive, movies, streamed audio, and IOP modules remain on the original media. See [Build and verification](docs/building.md) for the required inputs and period tools, and [Assembly](docs/assembly.md) for the provenance class and binary witness of every assembly unit. `.github/workflows/verify.yml` publishes the committed objdiff match report from verified local builds without compiling in CI.
 
 ## Technical Book & Documentation
 

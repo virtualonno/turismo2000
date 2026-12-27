@@ -1,3 +1,4 @@
+/* SPU2 and CD-stream SIF RPC clients, callbacks, and command wrappers. */
 #include <stdarg.h>
 #include "c_library.h"
 #include "ee_kernel_calls.h"
@@ -5,14 +6,12 @@
 #include "cd_stream.h"
 #include "spu2_remote.h"
 
-/* The library's sound chip client. */
 sceSifClientData g_spu2Client = { { 0 } };
 static unsigned int g_spu2Request[16] __attribute__((aligned(64)));
 static unsigned char g_spu2CallbackStack[4096] __attribute__((aligned(16)));
 static unsigned char g_spu2ReservedReplyBuffer[256] __attribute__((aligned(64)));
 static unsigned int g_spu2CallbackData[16] __attribute__((aligned(64)));
 
-/* The client of cdstream.irx. */
 sceSifClientData g_cdStreamClient = { { 0 } };
 static unsigned int g_cdStreamRequest[16] __attribute__((aligned(64)));
 static unsigned int g_cdStreamReservedBuffer[48] __attribute__((aligned(64)));
@@ -42,7 +41,6 @@ int sceSpu2RemoteInit(void)
     sceSifInitRpc(0);
     do {
         if (sceSifBindRpc(&g_spu2Client, SPU2_SERVER, 0) < 0) {
-            /* Bind errors are fatal; only a missing server is retried. */
             printf("error \n");
             for (;;)
                 ;
@@ -67,22 +65,16 @@ static sceSifEndFunc g_cdStreamEndFunction = 0;
 static unsigned int g_cdStreamRpcMode = 0;
 void (*g_cdStreamCallback)(void) = 0;
 
-/* function runs at the end of the calls that don't wait. Declared returning
-   sceSifEndFunc per <librspu2.h>, but RTL 1.0 falls off the end without returning. */
 sceSifEndFunc sceSpu2RemoteCallBack(sceSifEndFunc function)
 {
     g_spu2EndFunction = function;
 }
 
-/* The highest digit of a command says what its first argument is: an address to
-   store the answer at (6), or the address of a record to send (7). */
 int sceSpu2Remote(int sync, ...)
 {
     va_list ap;
     int command;
     int i, result;
-    /* The frame reserves one quadword. Its use is uncertain: the
-       16-byte reply actually comes back in the shared request buffer. */
     unsigned int reply[4];
     sceSifEndFunc callback = 0;
 
@@ -98,7 +90,6 @@ int sceSpu2Remote(int sync, ...)
     } else {
         sync = 0;
     }
-    /* The server needn't know of the first three callbacks. */
     if (command >= SPU2_SET_EVENT5_CALLBACK) {
         if (command == SPU2_SET_EVENT1_CALLBACK) {
             g_spu2Event1Callback = (void (*)(int, int))g_spu2Request[1];
@@ -136,7 +127,7 @@ int sceSpu2Remote(int sync, ...)
                       g_spu2Request, sizeof(reply), callback, g_spu2Request);
         result = g_spu2Request[0];
     }
-    /* The other RPC paths leave the return word indeterminate. */
+    /* Only the generic RPC path returns a reply word. */
     return result;
 }
 
@@ -228,7 +219,6 @@ void *dispatchCdStreamCallback(unsigned int command, void *buffer, int size)
     return 0;
 }
 
-/* function runs at the end of every call. */
 int setCdStreamEndFunction(sceSifEndFunc function)
 {
     g_cdStreamEndFunction = function;
@@ -258,7 +248,6 @@ int initializeCdStream(int callbackPriority)
     thread.stackSize = sizeof(g_cdStreamCallbackStack);
     thread.initPriority = callbackPriority;
     thread.gpReg = &_gp;
-    /* After creation the option slot holds the ID across StartThread. */
     thread.option = CreateThread(&thread);
     StartThread(thread.option, 0);
     return thread.option;
@@ -309,7 +298,6 @@ int stopCdStream(unsigned int stream)
     return callCdStream(CD_STREAM_STOP, stream, 0, 0);
 }
 
-/* Nothing calls this, so what the command does is not known. */
 int sendCdStreamCommand1012(unsigned int argument)
 {
     return callCdStream(0x1012, argument, 0, 0);

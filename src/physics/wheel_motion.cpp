@@ -1,5 +1,7 @@
+/* Wheel kinematics, ground pose, and axle rotation updates. */
 #include "car_simulation.h"
 
+/* Computes the ground plane under the car from wheel heights and updates its axes. */
 extern "C" void updateGroundPoseFromWheels(CarState *car)
 {
     int h[4];
@@ -18,7 +20,7 @@ extern "C" void updateGroundPoseFromWheels(CarState *car)
                             car->groundPitch, car->groundRoll, car->yaw);
 }
 
-/* Half as much at rest as from 100 km/h on. */
+/* Scales wheel slip response from half strength at rest to full strength above 100 km/h. */
 int computeWheelSpeedFactor(int speed)
 {
     int scale = 4096;
@@ -31,6 +33,7 @@ int computeWheelSpeedFactor(int speed)
     return scale;
 }
 
+/* Combines body motion and yaw rate into each wheel's local velocity and slip gain. */
 void computeWheelVelocities(CarState *car)
 {
     int lateral[4], forward[4];
@@ -51,6 +54,7 @@ void computeWheelVelocities(CarState *car)
     }
 }
 
+/* Projects body velocity onto ground axes, updates display speed, and refreshes wheel velocities. */
 void updateLocalAndWheelVelocities(CarState *car)
 {
     int forward, lateral;
@@ -72,6 +76,7 @@ void updateLocalAndWheelVelocities(CarState *car)
     computeWheelVelocities(car);
 }
 
+/* Converts wheel velocities into rolling and axle speeds for active wheel groups. */
 void updateWheelAndAxleSpeeds(CarState *car)
 {
     int active[2];
@@ -95,6 +100,7 @@ void updateWheelAndAxleSpeeds(CarState *car)
     }
 }
 
+/* Integrates wheel rotation and updates local and axle speeds for one simulation step. */
 void updateWheelSpinAndAxleSpeeds(RaceVehicle *vehicle, CarState *car)
 {
     updateLocalAndWheelVelocities(car);

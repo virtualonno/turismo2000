@@ -6,14 +6,16 @@
 #include "c_library.h"
 #include "ee_hw_regs.h"
 #include "spu2_remote.h"
+/* Moves MPEG video and PCM payloads between the read, decoder, and audio rings. */
 #include "movie_decoder.h"
 
+/* Copies a wrapped video payload into the decoder input ring and records its timestamps. */
 int videoCallback(sceMpeg *mp, sceMpegCbDataStr *stream, ReadBuf *buf)
 {
     unsigned char *dest0;
-    int destLen0;
+    int destinationLen0;
     unsigned char *dest1;
-    int destLen1;
+    int destinationLen1;
     unsigned char *start = stream->data;
     unsigned char *second = buf->data;
     unsigned int first = second + buf->size - start;
@@ -23,10 +25,10 @@ int videoCallback(sceMpeg *mp, sceMpegCbDataStr *stream, ReadBuf *buf)
         first = stream->len;
     rest = stream->len - first;
 retry:
-    videoDecBeginPut(&g_mpegVideoDec, &dest0, &destLen0, &dest1, &destLen1);
+    videoDecBeginPut(&g_mpegVideoDec, &dest0, &destinationLen0, &dest1, &destinationLen1);
     /* Write through the uncached alias; timestamps use the original buffer address. */
-    copied = copy2area((unsigned char *)EE_UNCACHED(dest0), destLen0,
-                       (unsigned char *)EE_UNCACHED(dest1), destLen1, start, first, second, rest);
+    copied = copy2area((unsigned char *)EE_UNCACHED(dest0), destinationLen0,
+                       (unsigned char *)EE_UNCACHED(dest1), destinationLen1, start, first, second, rest);
     if (!copied && !g_movieForeground) {
         SleepThread();
         goto retry;
@@ -37,12 +39,13 @@ retry:
     return copied > 0;
 }
 
+/* Copies a wrapped PCM payload after its four-byte stream header into the audio ring. */
 int pcmCallback(sceMpeg *mp, sceMpegCbDataStr *stream, ReadBuf *buf)
 {
     unsigned char *dest0;
-    int destLen0;
+    int destinationLen0;
     unsigned char *dest1;
-    int destLen1;
+    int destinationLen1;
     unsigned char *start, *second, *end;
     int length, size, first, rest, copied;
 
@@ -61,8 +64,8 @@ retry:
     second = end - size;
     rest = length - first;
 
-    audioDecBeginPut(&g_mpegAudioDec, &dest0, &destLen0, &dest1, &destLen1);
-    copied = copy2area(dest0, destLen0, dest1, destLen1, start, first, second, rest);
+    audioDecBeginPut(&g_mpegAudioDec, &dest0, &destinationLen0, &dest1, &destinationLen1);
+    copied = copy2area(dest0, destinationLen0, dest1, destinationLen1, start, first, second, rest);
     if (!copied && !g_movieForeground) {
         SleepThread();
         goto retry;
@@ -71,19 +74,20 @@ retry:
     return length > 0;
 }
 
-int copy2area(unsigned char *dest0, int destLen0, unsigned char *dest1, int destLen1,
+/* Copies a two-segment source into a two-segment destination without splitting data incorrectly. */
+int copy2area(unsigned char *dest0, int destinationLen0, unsigned char *dest1, int destinationLen1,
               unsigned char *src0, int srcLen0, unsigned char *src1, int srcLen1)
 {
-    if (destLen0 + destLen1 < srcLen0 + srcLen1)
+    if (destinationLen0 + destinationLen1 < srcLen0 + srcLen1)
         return 0;
-    if (destLen0 <= srcLen0) {
-        memcpy(dest0, src0, destLen0);
-        memcpy(dest1, src0 + destLen0, srcLen0 - destLen0);
-        memcpy(dest1 + srcLen0 - destLen0, src1, srcLen1);
-    } else if (destLen0 - srcLen0 <= srcLen1) {
+    if (destinationLen0 <= srcLen0) {
+        memcpy(dest0, src0, destinationLen0);
+        memcpy(dest1, src0 + destinationLen0, srcLen0 - destinationLen0);
+        memcpy(dest1 + srcLen0 - destinationLen0, src1, srcLen1);
+    } else if (destinationLen0 - srcLen0 <= srcLen1) {
         memcpy(dest0, src0, srcLen0);
-        memcpy(dest0 + srcLen0, src1, destLen0 - srcLen0);
-        memcpy(dest1, src1 + destLen0 - srcLen0, srcLen1 - (destLen0 - srcLen0));
+        memcpy(dest0 + srcLen0, src1, destinationLen0 - srcLen0);
+        memcpy(dest1, src1 + destinationLen0 - srcLen0, srcLen1 - (destinationLen0 - srcLen0));
     } else {
         memcpy(dest0, src0, srcLen0);
         memcpy(dest0 + srcLen0, src1, srcLen1);
@@ -91,21 +95,25 @@ int copy2area(unsigned char *dest0, int destLen0, unsigned char *dest1, int dest
     return srcLen0 + srcLen1;
 }
 
+/* Initializes the disc-read ring. */
 void readBufCreate(ReadBuf *buf)
 {
     readBufReset(buf);
 }
 
+/* Resets the read ring's capacity and producer/consumer count. */
 void readBufReset(ReadBuf *buf)
 {
     buf->size = sizeof(buf->data);
     buf->count = buf->put = 0;
 }
 
+/* Retains no separate allocation for the embedded read ring. */
 void readBufDelete(ReadBuf *buf)
 {
 }
 
+/* Returns the free tail span available to the disc reader. */
 int readBufBeginPut(ReadBuf *buf, unsigned char **dest)
 {
     int freeBytes = buf->size - buf->count;
@@ -114,6 +122,7 @@ int readBufBeginPut(ReadBuf *buf, unsigned char **dest)
     return freeBytes;
 }
 
+/* Commits bytes written at the read ring's producer position. */
 void readBufEndPut(ReadBuf *buf, int size)
 {
     int freeBytes = buf->size - buf->count;
@@ -123,6 +132,7 @@ void readBufEndPut(ReadBuf *buf, int size)
     buf->count += freeBytes;
 }
 
+/* Returns the readable head span available to the demultiplexer. */
 int readBufBeginGet(ReadBuf *buf, unsigned char **src)
 {
     if (buf->count)
@@ -130,6 +140,7 @@ int readBufBeginGet(ReadBuf *buf, unsigned char **src)
     return buf->count;
 }
 
+/* Consumes bytes from the read ring and returns the bounded count. */
 int readBufEndGet(ReadBuf *buf, int size)
 {
     int consumed = size < buf->count ? size : buf->count;
@@ -137,6 +148,7 @@ int readBufEndGet(ReadBuf *buf, int size)
     return consumed;
 }
 
+/* Initializes the EE audio ring and allocates its IOP DMA ring. */
 int audioDecCreate(AudioDec *dec, unsigned char *data, int size, int iopSize)
 {
     dec->state = AUDIO_HEADER;
@@ -160,6 +172,7 @@ int audioDecCreate(AudioDec *dec, unsigned char *data, int size, int iopSize)
     return 1;
 }
 
+/* Silences both SPU2 cores and resets the audio decoder rings. */
 void audioDecReset(AudioDec *dec)
 {
     SpuCommonAttr attr;
@@ -181,6 +194,7 @@ void audioDecReset(AudioDec *dec)
     dec->iopPut = 0;
 }
 
+/* Releases the audio decoder's IOP ring allocation. */
 int audioDecDelete(AudioDec *dec)
 {
     if (g_audioDecVerbosity)
@@ -189,6 +203,7 @@ int audioDecDelete(AudioDec *dec)
     return 1;
 }
 
+/* Returns the writable header or ring spans for incoming PCM data. */
 void audioDecBeginPut(AudioDec *dec, unsigned char **dest0, int *len0, unsigned char **dest1,
                       int *len1)
 {
@@ -215,6 +230,7 @@ void audioDecBeginPut(AudioDec *dec, unsigned char **dest0, int *len0, unsigned 
     }
 }
 
+/* Commits incoming PCM, completing the header before entering ring playback. */
 void audioDecEndPut(AudioDec *dec, int size)
 {
     if (dec->state == AUDIO_HEADER) {
@@ -251,6 +267,7 @@ void audioDecEndPut(AudioDec *dec, int size)
     dec->total += size;
 }
 
+/* Reports whether enough PCM has been transferred to the IOP ring. */
 int audioDecIsPreset(AudioDec *dec)
 {
     if (dec->iopTotal >= dec->iopSize) {
@@ -263,6 +280,7 @@ int audioDecIsPreset(AudioDec *dec)
     return 0;
 }
 
+/* Sets SPU2 volume, starts auto-DMA, and enters audio playback state. */
 void audioDecStart(AudioDec *dec)
 {
     SpuCommonAttr attr;

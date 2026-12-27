@@ -20,10 +20,10 @@ At startup, `main()` calls `openVolume("gt2k.vol")`:
 flowchart TD
   O["openVolume('gt2k.vol')"] --> F["findDiscFile() -> sceCdSearchFile('\\GT2K.VOL;1') -> g_volumeSector"]
   F --> D["readDiscSectors(g_volumeDirectory 0x006e31d0, g_volumeSector, 2) [4096 B]"]
-  L["loadVolumeFile(path, dst, size)"] --> V["findVolumeFile() -> compareVolumeName()"]
+  L["loadVolumeFile(path, destination, size)"] --> V["findVolumeFile() -> compareVolumeName()"]
   V -->|"miss (-1)"| N["return 0"]
-  V -->|"hit (length, sector)"| A["sectors = ceil(length / 2048); if !dst malloc(size ? size : sectors*2048)"]
-  A --> R["readDiscSectors(dst, sector, sectors)"]
+  V -->|"hit (length, sector)"| A["sectors = ceil(length / 2048); if !destination malloc(size ? size : sectors*2048)"]
+  A --> R["readDiscSectors(destination, sector, sectors)"]
   R --> C["sceCdDiskReady(0) -> spin sceCdRead() -> sceCdSync(0) -> wait sceCdGetReadPos()==0 -> retry while sceCdGetError()"]
 ```
 
@@ -36,8 +36,8 @@ flowchart TD
   entry's NUL terminator ([formats.md](../formats.md)). On a match, `*sector = relativeSector + g_volumeSector` and the
   exact byte length is returned; on miss, `findVolumeFile()` returns `-1` and `loadVolumeFile()` returns `0`.
 - **Whole-sector reads and allocation size:** `loadVolumeFile()` computes `sectors = (length + 2047) / 2048`. When the
-  caller passes `size == 0`, `size` defaults to `sectors * 2048` bytes; when `dst == 0`, `malloc(size)` allocates the
-  destination buffer. Passing an explicit `size` changes only the `malloc()` byte count (when `dst == 0`) and never
+  caller passes `size == 0`, `size` defaults to `sectors * 2048` bytes; when `destination == 0`, `malloc(size)` allocates the
+  destination buffer. Passing an explicit `size` changes only the `malloc()` byte count (when `destination == 0`) and never
   reduces the `sectors` argument passed to `readDiscSectors()`. Callers supplying a fixed destination buffer (such as
   `RaceCourse::load()` passing `0x700000`, `0x80000`, and `0x8000` into `g_courseArena`) must therefore leave whole-sector
   headroom.

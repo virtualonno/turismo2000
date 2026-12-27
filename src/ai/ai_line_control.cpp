@@ -2,6 +2,8 @@
 #include "enemy_lines.h"
 #include "race_simulation.h"
 
+/* Controls AI course-line selection, target speed, steering, and throttle. */
+
 /* Whether a car may change its line. */
 enum LineRule {
     RULE_FREE,
@@ -18,12 +20,13 @@ enum AiSegmentResult {
     AI_SEGMENT_INTERIOR
 };
 
-/* The demo uses a fixed two-lap race. */
+/* Returns the fixed demo lap limit. */
 static inline int lapLimit(const RaceSimulation *)
 {
     return 2;
 }
 
+/* Checks lap, course position, and timeout conditions for race completion. */
 int hasCarFinished(RaceSimulation *race, int index)
 {
     CarState *car = &race->vehicles[index].getState();
@@ -40,6 +43,7 @@ int hasCarFinished(RaceSimulation *race, int index)
     return car->lap >= laps;
 }
 
+/* Interpolates the AI lookahead distance from vehicle speed. */
 int interpolateLookahead(AiDriverSettings *settings, int speed)
 {
     if (speed <= 0)
@@ -51,6 +55,7 @@ int interpolateLookahead(AiDriverSettings *settings, int speed)
            (int)(((long)t * (settings->maximumLookahead - settings->minimumLookahead)) >> 12);
 }
 
+/* Computes a grip- and curvature-limited target speed for a line point. */
 int computeCornerTargetSpeed(RaceSimulation *race, CarState *car, int index)
 {
     CarPhysics *physics = &car->physics;
@@ -79,6 +84,7 @@ int computeCornerTargetSpeed(RaceSimulation *race, CarState *car, int index)
     return speed;
 }
 
+/* Updates current and upcoming line segments and their target speeds. */
 void updateLineTargetSpeed(RaceSimulation *race, CarState *car)
 {
     CarPhysics *physics = &car->physics;
@@ -105,20 +111,21 @@ void updateLineTargetSpeed(RaceSimulation *race, CarState *car)
     }
 }
 
+/* Finds the line segment containing a course distance from a nearby index. */
 extern "C" int findLineSegment(RaceSimulation *race, int kind, int start, int distance, int *next,
-                               int *prev)
+                               int *previous)
 {
     EnemyLine *line = race->enemyLines->lines[kind];
     EnemyLinePoint *points = line->points;
     int count = line->pointCount;
 
     if (distance < points[0].distance) {
-        *prev = count - 1;
+        *previous = count - 1;
         *next = 0;
         return AI_SEGMENT_BEFORE_FIRST;
     }
     if (distance >= points[count - 1].distance) {
-        *prev = count - 1;
+        *previous = count - 1;
         *next = 0;
         return AI_SEGMENT_AFTER_LAST;
     }
@@ -136,11 +143,11 @@ extern "C" int findLineSegment(RaceSimulation *race, int kind, int start, int di
             nextIndex -= count;
         if (!nextIndex)
             continue;
-        int prevIndex = nextIndex - 1;
-        if (prevIndex < 0)
-            prevIndex += count;
-        if (distance >= points[prevIndex].distance && distance < points[nextIndex].distance) {
-            *prev = prevIndex;
+        int previousIndex = nextIndex - 1;
+        if (previousIndex < 0)
+            previousIndex += count;
+        if (distance >= points[previousIndex].distance && distance < points[nextIndex].distance) {
+            *previous = previousIndex;
             *next = nextIndex;
             return AI_SEGMENT_INTERIOR;
         }
@@ -148,13 +155,14 @@ extern "C" int findLineSegment(RaceSimulation *race, int kind, int start, int di
     return AI_SEGMENT_NONE;
 }
 
+/* Interpolates a point on a course line, including circular curve geometry. */
 extern "C" int interpolateCourseLinePosition(RaceSimulation *race, int kind, int start,
                                              int distance, int *outX, int *outY)
 {
     int length = getCourseLengthFixed(race);
     EnemyLine *line = race->enemyLines->lines[kind];
     EnemyLinePoint *points = line->points;
-    int next = 0, prev = 0;
+    int next = 0, previous = 0;
     int offset, span;
 
     if (distance < 0)
@@ -162,33 +170,33 @@ extern "C" int interpolateCourseLinePosition(RaceSimulation *race, int kind, int
     else if (distance >= length)
         distance -= length;
 
-    switch (findLineSegment(race, kind, start, distance, &next, &prev)) {
+    switch (findLineSegment(race, kind, start, distance, &next, &previous)) {
     case AI_SEGMENT_BEFORE_FIRST:
-        offset = distance + length - points[prev].distance;
-        span = points[next].distance + length - points[prev].distance;
+        offset = distance + length - points[previous].distance;
+        span = points[next].distance + length - points[previous].distance;
         break;
     case AI_SEGMENT_AFTER_LAST:
-        offset = distance - points[prev].distance;
-        span = points[next].distance + length - points[prev].distance;
+        offset = distance - points[previous].distance;
+        span = points[next].distance + length - points[previous].distance;
         break;
     case AI_SEGMENT_INTERIOR:
-        offset = distance - points[prev].distance;
-        span = points[next].distance - points[prev].distance;
+        offset = distance - points[previous].distance;
+        span = points[next].distance - points[previous].distance;
         break;
     default:
         return 0;
     }
 
     int t = ((long)offset << 12) / span;
-    int x = points[prev].x, y = points[prev].y;
+    int x = points[previous].x, y = points[previous].y;
     int x2 = points[next].x, y2 = points[next].y;
-    if (!points[prev].curve) {
+    if (!points[previous].curve) {
         int dx = x2 - x, dy = y2 - y;
         *outX = mulShiftWide<12>(t, dx) + x;
         *outY = mulShiftWide<12>(t, dy) + y;
     } else {
-        int radius = points[prev].radius;
-        int heading = points[prev].heading;
+        int radius = points[previous].radius;
+        int heading = points[previous].heading;
         int sine = -g_sineTable[heading & 4095];
         int cosine = g_cosineTable[heading & 4095];
         int cx = x - mulShiftWide<12>(cosine, radius);
@@ -210,19 +218,21 @@ extern "C" int interpolateCourseLinePosition(RaceSimulation *race, int kind, int
     return 1;
 }
 
+/* Reports whether the emergency line reverses the passing sides at a distance. */
 int arePassingSidesSwapped(RaceSimulation *race, int start, int distance)
 {
     EnemyLine *line = race->enemyLines->lines[LINE_EMERGENCY];
-    int next, prev;
+    int next, previous;
     if (!line)
         return 0;
     if (start > line->pointCount)
         start = 0;
-    if (!findLineSegment(race, LINE_EMERGENCY, start, distance, &next, &prev))
+    if (!findLineSegment(race, LINE_EMERGENCY, start, distance, &next, &previous))
         return 0;
-    return race->enemyLines->lines[LINE_EMERGENCY]->points[prev].curve != 0;
+    return race->enemyLines->lines[LINE_EMERGENCY]->points[previous].curve != 0;
 }
 
+/* Interpolates a point on the pit line within its supported distance range. */
 extern "C" int interpolatePitLinePosition(RaceSimulation *race, int kind, int, int distance,
                                           int *outX, int *outY)
 {
@@ -230,7 +240,7 @@ extern "C" int interpolatePitLinePosition(RaceSimulation *race, int kind, int, i
     EnemyLine *line = race->enemyLines->lines[kind];
     int count = line->pointCount;
     EnemyLinePoint *points = line->points;
-    int next = 0, prev = 0, t = 0;
+    int next = 0, previous = 0, t = 0;
 
     if (distance < 0)
         distance += length;
@@ -244,21 +254,22 @@ extern "C" int interpolatePitLinePosition(RaceSimulation *race, int kind, int, i
         return 0;
 
     for (int i = 0; i < count - 1; i++) {
-        prev = i;
+        previous = i;
         next = i + 1;
-        if (distance >= points[prev].distance && distance < points[next].distance) {
-            t = ((long)(distance - points[prev].distance) << 12) /
-                (points[next].distance - points[prev].distance);
+        if (distance >= points[previous].distance && distance < points[next].distance) {
+            t = ((long)(distance - points[previous].distance) << 12) /
+                (points[next].distance - points[previous].distance);
             break;
         }
     }
-    int x = points[prev].x, y = points[prev].y;
+    int x = points[previous].x, y = points[previous].y;
     int dx = points[next].x - x, dy = points[next].y - y;
     *outX = mulShiftWide<12>(t, dx) + x;
     *outY = mulShiftWide<12>(t, dy) + y;
     return 1;
 }
 
+/* Synchronizes a car's line index, segment, and target speed with its position. */
 extern "C" void syncCarCourseLine(RaceSimulation *race, CarState *car)
 {
     CarPhysics *physics = &car->physics;
@@ -275,17 +286,18 @@ extern "C" void syncCarCourseLine(RaceSimulation *race, CarState *car)
             break;
         }
     }
-    int prev = car->lineIndex + count - 1;
-    while (prev >= count)
-        prev -= count;
-    car->nextSegment = points[prev].segment;
+    int previous = car->lineIndex + count - 1;
+    while (previous >= count)
+        previous -= count;
+    car->nextSegment = points[previous].segment;
     if (!car->nextSegment)
         car->nextSegmentSpeed = physics->topSpeed;
     else
-        car->nextSegmentSpeed = computeCornerTargetSpeed(race, car, prev);
+        car->nextSegmentSpeed = computeCornerTargetSpeed(race, car, previous);
     updateLineTargetSpeed(race, car);
 }
 
+/* Updates braking state, line-change rules, and throttle scale from the next segment. */
 extern "C" int updateAiBrakingAndThrottleScale(RaceSimulation *race, CarState *car, int, int *rule)
 {
     int scale = 4096;
@@ -346,12 +358,14 @@ extern "C" int updateAiBrakingAndThrottleScale(RaceSimulation *race, CarState *c
     return scale;
 }
 
+/* Selects a car's course line and resynchronizes its line state. */
 extern "C" void setCarCourseLine(RaceSimulation *race, CarState *car, int line)
 {
     car->line = line;
     syncCarCourseLine(race, car);
 }
 
+/* Returns the available line immediately left of the current line. */
 extern "C" int selectLineLeftOf(RaceSimulation *race, int line)
 {
     if (line == LINE_RIGHT || line == LINE_ATTACK) {
@@ -361,6 +375,7 @@ extern "C" int selectLineLeftOf(RaceSimulation *race, int line)
     return -1;
 }
 
+/* Returns the available line immediately right of the current line. */
 int selectLineRightOf(RaceSimulation *race, int line)
 {
     if (line == LINE_LEFT || line == LINE_ATTACK) {
@@ -370,6 +385,7 @@ int selectLineRightOf(RaceSimulation *race, int line)
     return -1;
 }
 
+/* Chooses the left passing line, accounting for emergency-line side swapping. */
 int selectLeftPassingLine(RaceSimulation *race, int line, int index, int distance)
 {
     if (!arePassingSidesSwapped(race, index, distance))
@@ -377,6 +393,7 @@ int selectLeftPassingLine(RaceSimulation *race, int line, int index, int distanc
     return selectLineRightOf(race, line);
 }
 
+/* Chooses the right passing line, accounting for emergency-line side swapping. */
 int selectRightPassingLine(RaceSimulation *race, int line, int index, int distance)
 {
     if (!arePassingSidesSwapped(race, index, distance))
@@ -384,6 +401,7 @@ int selectRightPassingLine(RaceSimulation *race, int line, int index, int distan
     return selectLineLeftOf(race, line);
 }
 
+/* Chooses the attack line for returning from a passing line. */
 int selectReturnLine(RaceSimulation *race, int line)
 {
     if (line == LINE_ATTACK)
@@ -391,6 +409,7 @@ int selectReturnLine(RaceSimulation *race, int line)
     return selectAvailableCourseLine(race, LINE_ATTACK);
 }
 
+/* Chooses the pit-entry line when it is available and not already selected. */
 int selectPitLaneLine(RaceSimulation *race, int line)
 {
     if (!race->enemyLines->lines[LINE_PIT_IN])
@@ -398,6 +417,7 @@ int selectPitLaneLine(RaceSimulation *race, int line)
     return line != LINE_PIT_IN ? LINE_PIT_IN : -1;
 }
 
+/* Chooses the pit-service line when it is available and not already selected. */
 int selectPitServiceLine(RaceSimulation *race, int line)
 {
     if (!race->enemyLines->lines[LINE_PIT_STOP])
@@ -405,6 +425,7 @@ int selectPitServiceLine(RaceSimulation *race, int line)
     return line != LINE_PIT_STOP ? LINE_PIT_STOP : -1;
 }
 
+/* Changes AI driving mode and performs the required course-line transition. */
 extern "C" int setCarDrivingMode(RaceSimulation *race, CarState *car, int mode)
 {
     int line;
@@ -449,6 +470,7 @@ extern "C" int setCarDrivingMode(RaceSimulation *race, CarState *car, int mode)
     return 1;
 }
 
+/* Marks a vehicle finished and returns it to cruise mode when appropriate. */
 void applyPostFinishDrivingMode(RaceVehicle *vehicle)
 {
     CarState *car = &vehicle->getState();
@@ -461,12 +483,13 @@ void applyPostFinishDrivingMode(RaceVehicle *vehicle)
     setCarDrivingMode(race, car, AI_MODE_CRUISE);
 }
 
-/* Always says no; nothing calls it. */
+/* Reports that the car is not in the pit lane. */
 int isDistanceInPitLane()
 {
     return 0;
 }
 
+/* Controls launch throttle and brake inputs while holding the requested launch state. */
 void holdLaunchRpm(CarState *car, int, int ticks)
 {
     CarPhysics *physics = &car->physics;
@@ -498,6 +521,7 @@ void holdLaunchRpm(CarState *car, int, int ticks)
     car->steeringAngle = 0;
 }
 
+/* Converts bounded speed error into a clamped throttle demand. */
 int computeSpeedErrorThrottle(int speed, int target, int base, int gain)
 {
     int delta = speed - target;
@@ -513,6 +537,7 @@ int computeSpeedErrorThrottle(int speed, int target, int base, int gain)
     return delta;
 }
 
+/* Applies target-speed throttle and braking demand to the car. */
 void applyTargetSpeed(CarState *car, int target, int gain)
 {
     int amount = computeSpeedErrorThrottle(car->speed, target - 2 * KMH, 3072, gain);
@@ -525,6 +550,7 @@ void applyTargetSpeed(CarState *car, int target, int gain)
         ++car->shiftTimer;
 }
 
+/* Finds a sufficiently separated lookahead vector on the car's active line. */
 int computeLookaheadVector(RaceSimulation *race, CarState *car, int offset, int *outX, int *outY)
 {
     int x, y, dx, dy;
@@ -548,6 +574,7 @@ int computeLookaheadVector(RaceSimulation *race, CarState *car, int offset, int 
     return offset;
 }
 
+/* Moves steering toward a target at the vehicle's steering rate. */
 void stepSteeringToward(RaceVehicle *vehicle, CarState *car, int target)
 {
     int step = (car->physics.steeringRate * vehicle->timeStep) >> 16;
@@ -563,6 +590,7 @@ void stepSteeringToward(RaceVehicle *vehicle, CarState *car, int target)
     }
 }
 
+/* Steers and brakes until the vehicle is stopped, then enters stopped mode. */
 void brakeToStop(RaceVehicle *vehicle, RaceSimulation *race, CarState *car, int target)
 {
     stepSteeringToward(vehicle, car, target);
@@ -586,6 +614,7 @@ void brakeToStop(RaceVehicle *vehicle, RaceSimulation *race, CarState *car, int 
     }
 }
 
+/* Centers steering and releases throttle and brake controls at rest. */
 void releaseControlsAtRest(RaceVehicle *vehicle, CarState *car)
 {
     stepSteeringToward(vehicle, car, 0);
@@ -596,6 +625,7 @@ void releaseControlsAtRest(RaceVehicle *vehicle, CarState *car)
         car->wheels[i].brakeInput = 0;
 }
 
+/* Computes AI recovery, steering, throttle, braking, and passing controls for one step. */
 extern "C" void updateAiDrivingControls(RaceVehicle *vehicle, RaceSimulation *race, CarState *car,
                                         int index)
 {
@@ -765,15 +795,15 @@ extern "C" void updateAiDrivingControls(RaceVehicle *vehicle, RaceSimulation *ra
     car->brakeInput = 0;
 
     if (drive == 1) {
-        int prevSpeed, targetSpeed, type;
+        int previousSpeed, targetSpeed, type;
         int allowChange = 0;
         car->shortLookahead = 0;
         if (car->line == LINE_PIT_STOP) {
             car->shortLookahead = 1;
-            targetSpeed = prevSpeed = 20 * KMH;
+            targetSpeed = previousSpeed = 20 * KMH;
             type = SEGMENT_BRAKING;
         } else if (car->line != LINE_PIT_IN) {
-            prevSpeed = car->segmentSpeed;
+            previousSpeed = car->segmentSpeed;
             allowChange = 1;
             targetSpeed = car->nextSegmentSpeed;
             type = car->segment;
@@ -786,22 +816,22 @@ extern "C" void updateAiDrivingControls(RaceVehicle *vehicle, RaceSimulation *ra
             if (distance < length / 2)
                 distance += length;
             if (distance < points[1].distance) {
-                prevSpeed = 102 * KMH;
-                if (car->segmentSpeed < prevSpeed)
-                    prevSpeed = car->segmentSpeed;
+                previousSpeed = 102 * KMH;
+                if (car->segmentSpeed < previousSpeed)
+                    previousSpeed = car->segmentSpeed;
                 targetSpeed = 102 * KMH;
                 if (car->nextSegmentSpeed < targetSpeed)
                     targetSpeed = car->nextSegmentSpeed;
                 type = car->segment;
             } else if (distance < points[2].distance) {
-                targetSpeed = prevSpeed = 79 * KMH;
+                targetSpeed = previousSpeed = 79 * KMH;
                 type = SEGMENT_BRAKING;
             } else if (distance < points[count - 3].distance) {
                 car->shortLookahead = 1;
-                targetSpeed = prevSpeed = 79 * KMH;
+                targetSpeed = previousSpeed = 79 * KMH;
                 type = SEGMENT_LEFT_CURVE;
             } else {
-                prevSpeed = car->segmentSpeed;
+                previousSpeed = car->segmentSpeed;
                 targetSpeed = car->nextSegmentSpeed;
                 type = car->segment;
             }
@@ -815,7 +845,7 @@ extern "C" void updateAiDrivingControls(RaceVehicle *vehicle, RaceSimulation *ra
             break;
         case SEGMENT_LEFT_CURVE:
         case SEGMENT_RIGHT_CURVE:
-            applyTargetSpeed(car, prevSpeed, -2048);
+            applyTargetSpeed(car, previousSpeed, -2048);
             if (rule == RULE_FREE) {
                 if (car->throttleDemand == 4096) {
                     if (type == SEGMENT_LEFT_CURVE)
@@ -928,6 +958,7 @@ extern "C" void updateAiDrivingControls(RaceVehicle *vehicle, RaceSimulation *ra
     }
 }
 
+/* Runs the AI clutch, launch, stopped, and driving-control state machine. */
 extern "C" void updateAiDriver(RaceVehicle *vehicle, DriverInput *)
 {
     CarState *car = &vehicle->state;

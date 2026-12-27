@@ -25,7 +25,7 @@ flowchart TD
 - **Four-corner world sweep (`advanceAndTestWallContact()`, `probeCornerWallHits()`):** applies `delta[0..2]` and
   `delta[3]` (yaw), flips `cornerBufferIndex`, recomputes the four body corners (`computeCarWorldCorners()`), and
   builds four `CourseWallQuery` segments from previous to current corners, converting Q12 `(x, y)` to Q16 `(x << 4, 0, -(y << 4))`.
-  Each `RaceCourse::traceWalls()` -> `traceCourseWalls()` searches the car's nearest section plus one `prev` and one
+  Each `RaceCourse::traceWalls()` -> `traceCourseWalls()` searches the car's nearest section plus one `previous` and one
   `next` neighbour, initializing `query->fraction = 4096` (`0x1000` = no hit).
 - **Wall impact response (`resolveWallImpact()`):** projects horizontal velocity onto `car->wallDirection`, scales
   upward `velocity[2]` when `velocity[2] > 4096`, computes `impactStrength = (normalDelta * 41) >> 12` when speed

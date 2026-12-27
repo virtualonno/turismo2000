@@ -28,9 +28,6 @@ fflush (FILE *fp)
   unsigned char *p;
   int n, t;
 
-
-
-
   if (fp == NULL)
     return _fwalk (_REENT, fflush);
 

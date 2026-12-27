@@ -1,13 +1,17 @@
+/* Race heap allocator wrapper, RaceContext factory, and class-specific new/delete operators. */
+
 #include "pdistd.h"
 #include "race_festival.h"
 
 static pdistd::Allocator g_raceHeap(0);
 
+/* Configures the backing memory buffer for the race object heap. */
 void addRaceHeapMemory(void *base, unsigned int size)
 {
     g_raceHeap.setMemory(base, size);
 }
 
+/* Allocates and wires a RaceContext, its entry list, course, and RACE_CARS entry cars. */
 extern "C" RaceContext *createRaceContext(int)
 {
     RaceContext *context = new RaceContext;
@@ -23,7 +27,7 @@ extern "C" RaceContext *createRaceContext(int)
     return context;
 }
 
-/* All objects of the race come from g_raceHeap. */
+/* Class-specific 16-byte-aligned new/delete operators routing all race objects through g_raceHeap. */
 
 void *RaceBase::operator new(__SIZE_TYPE__ size)
 {

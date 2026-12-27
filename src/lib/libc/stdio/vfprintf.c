@@ -79,7 +79,7 @@ static char *rcsid = "$Id: vfprintf.c,v 1.27 1999/03/18 03:11:07 jjohnstn Exp $"
  * Flush out all the vectors defined by the given uio,
  * then reset it so that it can be reused.
  */
-static int
+int
 __sprint(fp, uio)
 	FILE *fp;
 	struct __suio *uio;
@@ -101,7 +101,7 @@ __sprint(fp, uio)
  * temporary buffer.  We only work on write-only files; this avoids
  * worries about ungetc buffers and so forth.
  */
-static int
+int
 __sbprintf(fp, fmt, ap)
 	FILE *fp;
 	const char *fmt;
@@ -138,11 +138,13 @@ __sbprintf(fp, fmt, ap)
 #include <math.h>
 #include "floatio.h"
 
+extern struct lconv *localeconv(void);
+
 #define	BUF		(MAXEXP+MAXFRACT+1)	/* + decimal point */
 #define	DEFPREC		6
 
-static char *cvt _PARAMS((struct _reent *, double, int, int, char *, int *, int, int *));
-static int exponent _PARAMS((char *, int, int));
+char *cvt(struct _reent *, double, int, int, char *, int *, int, int *);
+int exponent(char *, int, int);
 
 #else /* no FLOATING_POINT */
 
@@ -239,6 +241,7 @@ _vfprintf_r (struct _reent *data,
 
 	/*
 	 * BEWARE, these `goto error' on error, and PAD uses `n'.
+	 * PRINT batches output into the current iovec list.
 	 */
 #define	PRINT(ptr, len) { \
 	iovp->iov_base = (ptr); \
@@ -502,6 +505,7 @@ reswitch:	switch (ch) {
 			break;
 #endif /* FLOATING_POINT */
 		case 'n':
+			/* Store the count produced so far; %n itself emits no bytes. */
 #ifndef _NO_LONGLONG
 			if (flags & QUADINT)
 				*va_arg(ap, quad_t *) = ret;
@@ -721,7 +725,8 @@ number:			if ((dprec = prec) >= 0)
 		if (flags & LADJUST)
 			PAD(width - realsz, blanks);
 
-		/* finally, adjust ret */
+			/* finally, adjust ret */
+		/* ret counts the formatted field width, including padding. */
 		ret += width > realsz ? width : realsz;
 
 		FLUSH();	/* copy out the I/O vectors */
@@ -737,10 +742,10 @@ error:
 
 #ifdef FLOATING_POINT
 
-extern char *_dtoa_r _PARAMS((struct _reent *, double, int,
-			      int, int *, int *, char **));
+extern char *_dtoa_r(struct _reent *, double, int,
+		     int, int *, int *, char **);
 
-static char *
+char *
 cvt(data, value, ndigits, flags, sign, decpt, ch, length)
 	struct _reent *data;
 	double value;
@@ -787,7 +792,7 @@ cvt(data, value, ndigits, flags, sign, decpt, ch, length)
 	return (digits);
 }
 
-static int
+int
 exponent(p0, exp, fmtch)
 	char *p0;
 	int exp, fmtch;

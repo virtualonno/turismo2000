@@ -1,5 +1,7 @@
+/* Piecewise-linear paired curve helpers. */
 #include "fixed_point.h"
 
+/* Interpolate two result curves over the first curve's ordered key table. */
 extern "C" int interpolateCurvePair(const CurveShort *first, const CurveShort *second, short x,
                                     short *firstY, short *secondY)
 {

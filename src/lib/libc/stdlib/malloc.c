@@ -14,7 +14,7 @@ int _dummy_malloc = 1;
 
 #else
 
-/* Public wrappers for the reentrant malloc, realloc, free, memalign, and malloc_usable_size routines. */
+/* Public malloc and free wrappers forwarding to _malloc_r and _free_r on _REENT. */
 
 #include <_ansi.h>
 #include <reent.h>
@@ -23,14 +23,14 @@ int _dummy_malloc = 1;
 
 #ifndef _REENT_ONLY
 
-_PTR
+void *
 malloc (size_t nbytes)		/* get a block */
 {
   return _malloc_r (_REENT, nbytes);
 }
 
 void
-free (_PTR aptr)
+free (void *aptr)
 {
   _free_r (_REENT, aptr);
 }

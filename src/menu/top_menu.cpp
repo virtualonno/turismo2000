@@ -1,3 +1,4 @@
+/* Top-level menu lifecycle: owns the menu heap, frame object, and TaikenSequence wake/sleep handoff. */
 #pragma implementation "top_menu.h"
 
 #include "taiken_sequence.h"
@@ -46,6 +47,7 @@ void TopMenu::draw(BackgroundSurface *surface)
     g_menuObjectRoot.draw();
 }
 
+/* Allocates and installs the menu heap, starts the TaikenSequence, then sleeps until closeTopMenu wakes this thread. */
 extern "C" int runTopMenu(MenuSettings *settings)
 {
     g_menuObjectHeapMemory = (unsigned char *)malloc(MENU_HEAP_SIZE);
@@ -59,6 +61,7 @@ extern "C" int runTopMenu(MenuSettings *settings)
     return demonstration;
 }
 
+/* Destroys the TaikenSequence, releases the menu heap, and wakes the sleeping menu thread. */
 extern "C" void closeTopMenu(int thread)
 {
     delete g_taikenSequence;

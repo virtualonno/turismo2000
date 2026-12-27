@@ -79,21 +79,21 @@ char *getSurfaceListEnd(CourseSurface *surface)
     return (char *)&surface->triangles[surface->count];
 }
 
-CourseData *relocateCourse(CourseData *file)
+CourseData *relocateCourse(CourseData *course)
 {
-    CourseData *course = file;
-    int count = course->sectionCount;
-    char *next = (char *)&course->sections[count];
+    CourseData *data = course;
+    int count = data->sectionCount;
+    char *next = (char *)&data->sections[count];
 
     for (int i = 0; i < count; ++i) {
-        course->sections[i].walls = (CourseWallList *)next;
+        data->sections[i].walls = (CourseWallList *)next;
         next = getWallListEnd((CourseWallList *)next);
-        course->sections[i].surface = (CourseSurface *)next;
+        data->sections[i].surface = (CourseSurface *)next;
         next = getSurfaceListEnd((CourseSurface *)next);
     }
-    course->cameraShots = (CameraShotList *)next;
+    data->cameraShots = (CameraShotList *)next;
     relocateCameraShots((CameraShotList *)next);
-    return file;
+    return course;
 }
 
 int resolveCourseSection(CourseData *course, int index, float x, float y, float z)
@@ -123,7 +123,7 @@ int resolveCourseSection(CourseData *course, int index, float x, float y, float 
         float dot = dx * nx + dy * ny + dz * nz;
         if (dot > 0.0f)
             break;
-        index = course->sections[index].prev;
+        index = course->sections[index].previous;
     }
     return index;
 }
@@ -204,12 +204,12 @@ void queryCourseSurface(CourseData *course, CourseHeightQuery *query)
     }
 
     /* Search one neighbouring section in each direction. */
-    int prev = index;
+    int previous = index;
     int next = index;
     for (int i = 0; i < 1; i++) {
-        prev = course->sections[prev].prev;
-        if (querySectionSurface(course, query, course->sections[prev].surface)) {
-            query->section = prev;
+        previous = course->sections[previous].previous;
+        if (querySectionSurface(course, query, course->sections[previous].surface)) {
+            query->section = previous;
             return;
         }
         next = course->sections[next].next;
@@ -296,11 +296,11 @@ void traceCourseWalls(CourseData *course, CourseWallQuery *query)
     traceSectionWalls(course, query, course->sections[index].walls);
 
     /* Search one neighbouring section in each direction. */
-    int prev = index;
+    int previous = index;
     int next = index;
     for (int i = 0; i < 1; i++) {
-        prev = course->sections[prev].prev;
-        traceSectionWalls(course, query, course->sections[prev].walls);
+        previous = course->sections[previous].previous;
+        traceSectionWalls(course, query, course->sections[previous].walls);
         next = course->sections[next].next;
         traceSectionWalls(course, query, course->sections[next].walls);
     }

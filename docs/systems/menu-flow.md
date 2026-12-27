@@ -45,7 +45,7 @@ Each screen uses an internal `phase` counter to coordinate entrance animations, 
   Automatic vs Manual).
 - **`VIBRATION_SELECT` (`updateVibrationSelect()`):** Left increments `choices[VIBRATION]` (`1` = On, displayed on the
   left) and Right decrements it (`0` = Off, on the right). Confirmation sets `*demonstration = 0` and enters `CLOSE`.
-- **`CLOSE` (`updateClosing()`):** plays `g_menuFadeOutScript` (`createMenuFadeOut()`), calls `finish()` on all
+- **`CLOSE` (`updateClosing()`):** plays `kMenuFadeOutScript` (`createMenuFadeOut()`), calls `finish()` on all
   layers once the transition signal clears, polls `g_menuMovie.stop()` and `g_menuMovie.stopped()`, calls `release()`
   (writing the four `MenuRange` indices back to `settings`, stopping music, deleting `tmpMpeg`, freeing reflection and
   texture buffers, detaching `control`), and calls `closeTopMenu(threadId)`.

@@ -1,3 +1,4 @@
+/* Orthographic quad/strip meshes projecting captured scene views into the reflection map. */
 #include "camera.h"
 #include "mesh.h"
 #include "pglu.h"

@@ -1,3 +1,4 @@
+/* Face-culling mode selection and VU1 drawing-program reselection. */
 #include "pgl_context.h"
 
 void pglCullFace(int face)

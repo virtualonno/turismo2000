@@ -38,7 +38,7 @@
 /* Define terminate, unexpected, set_terminate, set_unexpected as
    well as the default terminate func and default unexpected func.  */
 
-extern std::terminate_handler __terminate_func __attribute__((__noreturn__));
+extern void (*__terminate_func) (void) __attribute__((__noreturn__));
 using std::terminate;
 
 void
@@ -100,7 +100,7 @@ struct cp_eh_info
 
 /* Language-specific EH info pointer, defined in libgcc2. */
 
-extern "C" cp_eh_info **__get_eh_info (); 	// actually void **
+extern "C" void **__get_eh_info (void);
 
 /* Is P the type_info node for a pointer of some kind?  */
 
@@ -115,7 +115,7 @@ extern bool __is_pointer (void *);
 extern "C" void *
 __cp_exception_info (void)
 {
-  return &((*__get_eh_info ())->value);
+  return &((*(cp_eh_info **) __get_eh_info ())->value);
 }
 
 #define CP_EH_INFO ((cp_eh_info *) *__get_eh_info ())
@@ -213,7 +213,7 @@ __cp_push_exception (void *value, void *type, void (*cleanup)(void *, int))
   p->eh_info.language = EH_LANG_C_plus_plus;
   p->eh_info.version = 1;
 
-  cp_eh_info **q = __get_eh_info ();
+  cp_eh_info **q = (cp_eh_info **) __get_eh_info ();
 
   p->next = *q;
   *q = p;
@@ -226,7 +226,7 @@ __cp_push_exception (void *value, void *type, void (*cleanup)(void *, int))
 extern "C" void
 __cp_pop_exception (cp_eh_info *p)
 {
-  cp_eh_info **q = __get_eh_info ();
+  cp_eh_info **q = (cp_eh_info **) __get_eh_info ();
 
   --p->handlers;
 

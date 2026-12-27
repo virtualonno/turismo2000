@@ -123,6 +123,7 @@ void pgluDownsampleGlow(struct PgluFlare *flare)
     pglColorPacked(0x80ffffff);
     pglTexParameter(PGL_TEXTURE_MIN_FILTER, PGL_LINEAR);
     pgluFlushRegisters();
+    /* The six passes reduce the 64x64 glow through 32, 16, 8, 4, 2, and 1. */
     for (i = 0; i < 6; i++) {
         pgluDrawTexturedRect(0, 0, dw, dh, 0, 0, w, h);
         w = dw;
@@ -151,6 +152,7 @@ void pgluDrawFlareTriangle(int index)
                                         PGL_PRIM_TEXTURE | PGL_PRIM_BLEND | PGL_PRIM_TEXELS);
     packet->tag[2] = 0x413;     /* UV, RGBAQ, XYZF2 */
     packet->tag[3] = 0;
+    /* All three vertices share the triangle's fixed texture coordinate. */
     EE_VU0_LOAD_VF7(gFlareTriangles[index].corners[0]);
     EE_VU0_LOAD_VF8(gFlareTriangles[index].corners[1]);
     for (i = 0; i < 3; i++) {
@@ -221,6 +223,7 @@ void pgluDrawFlare(struct PgluFlare *flare, int frame, float alpha, float scale)
     if (flare->clip)
         return;
 
+    /* Build the glow in the 64x64 scratch texture, then composite it into frame. */
     step = 1.0f / 32.0f;
     flare->width = gPglContext.frame.width;
     flare->height = gPglContext.frame.height;

@@ -303,6 +303,7 @@ void _getPtsDtsFlags(MpegRefImage *picture, long *pts, long *dts, unsigned long 
              ((long)picture->structure << 3) | (long)picture->codingType;
 }
 
+/* `frame` remains in the signature for callers; the reference image carries the output state. */
 void _dispRefImage(MpegRefImage *picture, int frame)
 {
     MpegDecoder *decoder = gMpegActiveDecoder->sys;
@@ -328,6 +329,7 @@ void _dispRefImage(MpegRefImage *picture, int frame)
     }
 }
 
+/* `frame` remains in the signature for callers; field order comes from the picture structure. */
 void _dispRefImageField(MpegRefImage *top, MpegRefImage *bottom, int frame)
 {
     MpegRefImage *first, *second;
@@ -335,10 +337,12 @@ void _dispRefImageField(MpegRefImage *top, MpegRefImage *bottom, int frame)
     int fieldFlag = 0;
 
     if (gMpegPictureStructure == MPEG_BOTTOM_FIELD) {
+        /* A bottom-field callback completes a top-then-bottom pair. */
         first = top;
         second = bottom;
         fieldFlag = 1 << 6;     /* the top field is first */
     } else {
+        /* For a top-field picture, preserve the stored pair's bottom-then-top order. */
         first = bottom;
         second = top;
     }

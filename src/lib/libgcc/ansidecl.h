@@ -1,3 +1,4 @@
+/* Compatibility macros shared by libgcc's ANSI and traditional-C source paths. */
 /* ANSI and traditional C compatability macros
    Copyright 1991, 1992, 1996 Free Software Foundation, Inc.
    This file is part of the GNU C Library.
@@ -120,7 +121,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 #ifndef IN_GCC
 #define CONST				const
 #define DOTS				, ...
-#define PROTO(type, name, arglist)	type name arglist
 #define EXFUN(name, proto)		name proto
 #define DEFUN(name, arglist, args)	name(args)
 #define DEFUN_VOID(name)		name(void)
@@ -152,7 +152,6 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 #ifndef IN_GCC
 #define CONST
 #define DOTS
-#define PROTO(type, name, arglist)	type name ()
 #define EXFUN(name, proto)		name()
 #define DEFUN(name, arglist, args)	name arglist args;
 #define DEFUN_VOID(name)		name()

@@ -43,7 +43,7 @@ int determineNextGear(CarState *car, GearRequest *request);   /* -1 to keep the 
 
 /* engine_limits.cpp, engine_performance.cpp */
 int computeThrottleOutput(CarState *car, int throttle);
-int computeEngineOutput(RaceVehicle *vehicle, CarState *car, int throttle);
+int computeEngineOutput(RaceVehicle *vehicle, CarState *car, int input);
 int evaluateTurboBoostClamped(EngineCurve *engine, short firstRpm, short secondRpm);
 
 /* drivetrain.cpp */

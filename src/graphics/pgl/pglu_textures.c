@@ -28,6 +28,7 @@ struct TexFile *pgluRemapTextures(struct TexFile *file, unsigned int address)
         file->textures[i].tbp += delta;
         file->textures[i].cbp += delta;
     }
+    /* Image links are byte offsets; the zero-next record terminates the image chain. */
     if (file->images) {
         image = file->images;
         while (image->next) {
@@ -213,39 +214,44 @@ struct StripHead {
     int tagHigh;
 };
 
-#define PGL_STRIP_TAG_LOW(dst, src) \
+#define PGL_STRIP_TAG_LOW(destination, src) \
     do { \
         const struct StripHead *strip = (src); \
-        (dst) = strip->tagLow; \
+        (destination) = strip->tagLow; \
     } while (0)
 
 /* Calls a strip whose GIF tag takes the bits of primKept from the context: the changed tag
    goes to the VU behind the strip's own. */
 void pgluCallMaskedStrip(struct PglContext *ctx, unsigned int *data, int count, int pending)
 {
+    struct MaskedStripPacket {
+        struct PglDmaTag refTag;
+        struct PglDmaTag cntTag;
+        struct PglPacket stripTag;
+    };
     const struct StripHead *head = (const struct StripHead *)data;
     struct PgluState *state = &gPgluState;
-    struct PglDmaTag *tag = (struct PglDmaTag *)ctx->packet;
+    struct MaskedStripPacket *tag = (struct MaskedStripPacket *)ctx->packet;
     unsigned long low, high;
     unsigned int prim;
 
-    tag[0].command = PGL_DMA_REF | (count - 1);
-    tag[0].address = (unsigned int)(data + 1);
-    tag[0].vif0 = pending ? PGL_VIF_MSCAL | pending : PGL_VIF_NOP;
-    tag[0].vif1 = PGL_VIF_NOP;
-    tag[1].command = PGL_DMA_CNT | 1;
-    tag[1].address = 0;
-    tag[1].vif0 = PGL_VIF_NOP;
-    tag[1].vif1 = PGL_UNPACK_4_WORDS | PGL_VU_STRIP_TAG | (1 << 16);
+    tag->refTag.command = PGL_DMA_REF | (count - 1);
+    tag->refTag.address = (unsigned int)(data + 1);
+    tag->refTag.vif0 = pending ? PGL_VIF_MSCAL | pending : PGL_VIF_NOP;
+    tag->refTag.vif1 = PGL_VIF_NOP;
+    tag->cntTag.command = PGL_DMA_CNT | 1;
+    tag->cntTag.address = 0;
+    tag->cntTag.vif0 = PGL_VIF_NOP;
+    tag->cntTag.vif1 = PGL_UNPACK_4_WORDS | PGL_VU_STRIP_TAG | (1 << 16);
     PGL_STRIP_TAG_LOW(low, head);
     high = head->tagHigh;
     low &= ~((unsigned long)state->primKept << 47);
     prim = state->primKept;
     prim &= ctx->prim;
     low |= (unsigned long)prim << 47;
-    ((struct PglPacket *)tag)[2].data = low;
-    ((struct PglPacket *)tag)[2].reg = high;
-    ctx->packet = (struct PglPacket *)(tag + 3);
+    tag->stripTag.data = low;
+    tag->stripTag.reg = high;
+    ctx->packet = (struct PglPacket *)(tag + 1);
 }
 
 void pgluDrawTstripList(struct PgluTstripList *list, int program)
@@ -423,8 +429,8 @@ int pgluPutChar(int c)
         break;
     default:
         if (state->previousChar >= 0) {
-            struct PgluGlyph *prev = &font->glyphs[state->previousChar];
-            int bit = (prev->right * font->columns + g->left) * font->bits;
+            struct PgluGlyph *previous = &font->glyphs[state->previousChar];
+            int bit = (previous->right * font->columns + g->left) * font->bits;
             int i = bit >> 3;
             int pair = font->kerning[i] | (font->kerning[i + 1] << 8);
             pair = (pair >> (bit & 7)) & ((1 << font->bits) - 1);

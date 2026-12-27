@@ -108,8 +108,8 @@ assertions and RTTI: `tmpmpeg.cxx`, `videodec.c`, and `vsprintf.cxx`.
 | Members and locals | `camelCase`; document unverified spans as explicit byte ranges rather than encoding byte offsets into identifiers | `linePosition` |
 | Constants and macros | `UPPER_CASE` with subsystem prefix (`PascalCase` permitted for class enums) | `PGL_DIRTY_FRAME`, `LINE_ATTACK`, `tmpMpeg::Stop` |
 | Globals | `g_camelCase` (game), `gPascalCase` (PGL, movie, SDK), `kPascalCase` (library constants) | `g_raceCarSpecs`, `gPglContext`, `kPowersOfTen` |
-| Strings and literals | `kMsg*`, `kFmt*`, and `kExpr*` for named string constants; plain float literals emit directly into `.lit4` | `kMsgPlayLoop`, `0.016666666f` |
-| Data-unit containers | Aggregate struct matching contiguous section layout; alignment gaps use `*Padding` | `g_festivalConstants`, `g_menuLayoutPadding` |
+| Strings and literals | `k*` for named constant tables; plain float literals emit directly into `.lit4` | `kEngineSoundPaths`, `0.016666666f` |
+| Data-unit containers | Aggregate structs matching contiguous section layout live in owning units; alignment gaps use explicit `aligned(...)` attributes | `g_raceCarSpecs`, `kSmokeTexture` |
 
 Preferred canonical vocabulary across descriptive identifiers: `buffer` (except `ViBuf`/`VoBuf`/`ReadBuf`), `position`
 (except `sceCdPosToInt`), `texture` (except `Tex*`/`pglTex*`/`UTexPool`), `prev` for list links vs `previous` for
@@ -159,7 +159,7 @@ prior-frame state, `src`/`dst`, `index`, `command`, `control`, `direction`, `mes
 | `ee_kernel_calls.h` | Kernel thread/DMA/interrupt declarations for units without `<eekernel.h>` |
 | `fixed_point.h` | Q12/Q16 multiply/divide helpers, angle macros, and curve interpolation |
 | `type_info.h`, `menu_type_info.h` | GNU v2 RTTI descriptors and type-info helper declarations |
-| `vtable.h` | `VtableEntry` and `MemberFunction` 8-byte GNU v2 records |
+| `vtable.h` | `VtableEntry` 8-byte GNU v2 records and `HeaderStrings` helpers |
 | **Start, frame loop, and display** | |
 | `game_object.h` | `GameObject`, `OpeningImage`, `MenuSettings`, frame-thread control |
 | `app_display.h` | `AppDisplay`, `FrameBuffers`, `TransientTextureBuffers` |
@@ -185,7 +185,7 @@ prior-frame state, `src`/`dst`, `index`, `command`, `control`, `direction`, `mes
 | `mount_camera.h` | `MountCamera` preset camera mounts |
 | **Simulation** | |
 | `race_simulation.h` | `RaceSimulation`, `RaceSettings`, `GapScale`, timing/order/collision declarations |
-| `car_spec.h` | `CarSpec`, `CarSpecLoadCurve`, `CarSpecCamberCurve`, `AiDriverSpec` |
+| `car_spec.h` | `CarSpec`, `CarSpecGripCurve`, `CarSpecSuspension`, `AiDriverSpec` |
 | `car_physics.h` | `CarPhysics`, `EngineCurve`, `CarTransmission`, `CarSuspension`, `CarTire`, `FRAME_RATE`, `FRAME_TIME` |
 | `car_state.h` | `CarState`, `CarWheelState`, `WheelDrive`, `RaceVehicle` |
 | `car_setup.h` | Spec-to-physics setup declarations |
@@ -202,7 +202,7 @@ prior-frame state, `src`/`dst`, `index`, `command`, `control`, `direction`, `mes
 | **Input, files, font, and models** | |
 | `control.h` | `Control`, `ControlDevicePort`, `ControlManagerClass`, button/analog enums |
 | `game_font.h` | `FontFile`, `GameFont` |
-| `volume.h` | `DiscFile`, `DISC_SECTOR_SIZE`, volume/disc read declarations |
+| `volume.h` | `DISC_SECTOR_SIZE`, volume archive and disc-sector read declarations |
 | `unit_arena.h` | `_UnitArenaBase`, `UnitArena<N>` |
 | `mesh.h` | `Mesh`, `MeshPart`, `MeshCorner`, `CourseScene` |
 | `car_model.h` | `CarModel`, `CarModelFile`, `CarModelMaterialCallback` |

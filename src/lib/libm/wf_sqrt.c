@@ -1,4 +1,3 @@
-#include "lib/libm/fdlibm.h"
 /* wf_sqrt.c -- float version of w_sqrt.c.
  * Conversion to float by Ian Lance Taylor, Cygnus Support, ian@cygnus.com.
  */
@@ -14,6 +13,11 @@
  * ====================================================
  */
 
+/*
+ * wrapper sqrtf(x)
+ */
+
+#include "fdlibm.h"
 #include <errno.h>
 
 float sqrtf(float x)

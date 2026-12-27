@@ -3,13 +3,11 @@
 #include <malloc.h>
 
 void
-__malloc_lock (ptr)
-     struct _reent *ptr;
+__malloc_lock (struct _reent *ptr)
 {
 }
 
 void
-__malloc_unlock (ptr)
-     struct _reent *ptr;
+__malloc_unlock (struct _reent *ptr)
 {
 }

@@ -1,3 +1,4 @@
+/* Float-vector material property entry point for shininess and RGBA terms. */
 #include "pgl_context.h"
 
 void pglMaterialfv(int face, int property, const float *params)

@@ -1,3 +1,4 @@
+/* PGLU material callback managing texture bank uploads, reflection maps, and strip materials. */
 #include "pglu.h"
 #include "app_display.h"
 #include "material_callback.h"

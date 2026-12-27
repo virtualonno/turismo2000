@@ -8,6 +8,7 @@ enum PitLiftMode { PIT_LIFT_DOWN, PIT_LIFT_LOWERING, PIT_LIFT_UP };
    most 45 degrees. */
 enum { MAXIMUM_BODY_VELOCITY = DEGREES(90) << 4, MAXIMUM_LEAN = DEGREES(45) };
 
+/* Evaluates a 2D sine-plus-cosine surface ripple wave at course coordinates (x, y). */
 int sampleSurfaceWave(int x, int y, short scale)
 {
     x = ((long)scale * x) >> 12;
@@ -15,6 +16,7 @@ int sampleSurfaceWave(int x, int y, short scale)
     return g_sineTable[x & 4095] + g_cosineTable[y & 4095];
 }
 
+/* Queries course height, surface material, and ripple displacement under each wheel. */
 void updateWheelSurfaces(RaceVehicle *vehicle)
 {
     CarState *car = &vehicle->state;
@@ -54,6 +56,7 @@ void updateWheelSurfaces(RaceVehicle *vehicle)
     car->lapFlags &= ~LAP_IN_PIT_LANE;
 }
 
+/* Evaluates the square-root bound or rebound damper curve for a clamped suspension velocity. */
 int computeDamperForce(const CarSuspension *spec, int speed)
 {
     if (speed < 0) {
@@ -74,6 +77,7 @@ int computeDamperForce(const CarSuspension *spec, int speed)
     }
 }
 
+/* Computes spring, bump-stop, damper, and tire vertical load for one wheel. */
 int updateWheelSuspensionForce(const CarState *car, CarWheelState *wheel, int length,
                                const CarSuspension *spec, int)
 {
@@ -110,6 +114,7 @@ int updateWheelSuspensionForce(const CarState *car, CarWheelState *wheel, int le
     return force;
 }
 
+/* Computes signed quadratic anti-roll bar transfer force from left-right travel difference. */
 int computeAntiRollForce(CarState *, const CarWheelState *left, const CarWheelState *right,
                          const CarSuspension *spec)
 {
@@ -119,6 +124,7 @@ int computeAntiRollForce(CarState *, const CarWheelState *left, const CarWheelSt
     return -(int)((long)spec->antiRoll * ((diff * diff) >> 12) >> 12);
 }
 
+/* Derives each wheel's Q12 spring length from body height, ground height, and ride offset. */
 void computeSuspensionLengths(CarState *car, const CarPhysics *physics, int scale)
 {
     int limit[4];
@@ -134,6 +140,7 @@ void computeSuspensionLengths(CarState *car, const CarPhysics *physics, int scal
     }
 }
 
+/* Sets a 4-bit mask of wheels compressed past their minimum suspension travel. */
 int getBottomedWheelMask(const CarState *car, const CarPhysics *physics, int mask)
 {
     int bit = 1;
@@ -161,6 +168,7 @@ int evaluatePitLift(int frames, int *mode)
     return 0;
 }
 
+/* Lifts the body to at least center[2] + offset and zeroes vertical and lean velocities. */
 int raiseCarToHeight(CarState *car, int offset)
 {
     int limit = car->center[2] + offset;
@@ -173,6 +181,7 @@ int raiseCarToHeight(CarState *car, int offset)
     return 1;
 }
 
+/* Updates suspension tilt scale, spring lengths, and bottomed-wheel mask for active cars. */
 void updateSuspensionLengths(CarState *car)
 {
     const CarPhysics *physics = &car->physics;
@@ -184,6 +193,7 @@ void updateSuspensionLengths(CarState *car)
     }
 }
 
+/* Combines wheel spring/damper forces, anti-roll, aero downforce, and weight transfer. */
 void updateSuspensionForces(CarState *car)
 {
     const CarPhysics *physics = &car->physics;
@@ -215,11 +225,13 @@ void updateSuspensionForces(CarState *car)
         car->damperForces[i] = car->wheels[i].damperForce;
 }
 
+/* Pit-lift hook; always returns 0 in this demo build. */
 extern "C" int applyPitLift(RaceVehicle *, CarState *)
 {
     return 0;
 }
 
+/* Integrates pitch, roll, airborne state, orientation axes, and sprung vertical velocity. */
 void integrateBodyMotion(RaceVehicle *vehicle)
 {
     CarState *car = &vehicle->state;

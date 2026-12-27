@@ -1,3 +1,4 @@
+/* Manages rectangular GS surfaces used as frames, depth buffers, and textures. */
 #include "pgl.h"
 #include "app_display.h"
 #include "vtable.h"

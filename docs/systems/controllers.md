@@ -32,7 +32,7 @@ sequenceDiagram
 
 - **Device identification and pressure activation:** `PSPort::update()` (`src/system/pad_port.cpp`) checks
   `scePadRead(port, slot, report) <= 0 || report[0]`. A nonzero status marks `CONTROL_DISCONNECTED`. When connected,
-  `report[1]` is matched against `g_padTypes` to set `mode` (`CONTROL_DIGITAL` or `CONTROL_PRESSURE`) and `type`. If
+  `report[1]` is matched against `kPadTypes` to set `mode` (`CONTROL_DIGITAL` or `CONTROL_PRESSURE`) and `type`. If
   `mode != CONTROL_PRESSURE` and `scePadInfoPressMode()` returns `1`, `scePadEnterPressMode()` requests analog button
   pressure mode.
 - **Actuator configuration and output:** once `scePadGetState()` reaches `PAD_FIND_CTP1` (2) or `PAD_STABLE` (6),

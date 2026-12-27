@@ -1,5 +1,7 @@
+/* Signed-short fixed-point curve lookup helper. */
 #include "fixed_point.h"
 
+/* Interpolate a signed-short curve, clamping outside its key range. */
 extern "C" short interpolateCurve(const CurveShort *curve, short value)
 {
     unsigned short last = curve->count - 1;

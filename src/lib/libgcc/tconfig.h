@@ -31,7 +31,6 @@
 #define FP_REG_LAST 63
 #define DWARF_FRAME_RETURN_COLUMN (FP_REG_LAST + 1)
 #define INCOMING_RETURN_ADDR_RTX 1
-#define DWARF2_UNWIND_INFO 1
 #define OBJECT_FORMAT_ELF 1
 #define INVOKE__main 1
 extern void _cleanup (void);

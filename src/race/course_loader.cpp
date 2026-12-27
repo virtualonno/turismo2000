@@ -1,3 +1,4 @@
+/* Single-course 64-byte-aligned arena and Seattle scene/track/enemy-line loader. */
 #include "c_library.h"
 #include "mesh.h"
 #include "race_course.h"
@@ -29,25 +30,25 @@ void shutdownCourseArena()
 
 RaceCourse::RaceCourse()
 {
-    prev = 0;
+    previous = 0;
     next = g_firstRaceCourse;
     g_firstRaceCourse = this;
     if (next)
-        next->prev = this;
+        next->previous = this;
     scene = 0;
 }
 
 RaceCourse::~RaceCourse()
 {
     unload();
-    RaceCourse *prev = this->prev;
+    RaceCourse *previous = this->previous;
     RaceCourse *next = this->next;
-    if (!prev)
+    if (!previous)
         g_firstRaceCourse = next;
     else
-        prev->next = next;
+        previous->next = next;
     if (next)
-        next->prev = prev;
+        next->previous = previous;
 }
 
 void RaceCourse::update()

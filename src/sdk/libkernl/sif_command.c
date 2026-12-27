@@ -1,11 +1,9 @@
+/* Kernel console formatting and SIF/DECI2 command transport. */
 #include "ee_scalar.h"
 #include "ee_hw_regs.h"
 #include "ee_kernel_calls.h"
 #include <stdarg.h>
 #include "sif_internal.h"
-
-/* The kernel's own printf. It writes to the serial port or, for scePrintf, line by line to the
-   debugging host. */
 
 #define CONSOLE_LINE_SIZE 128
 #define SIO_TX_FULL       0x8000
@@ -14,6 +12,7 @@ static char gConsoleLine[CONSOLE_LINE_SIZE] __attribute__((aligned(64)));
 int gConsoleLineLength __attribute__((section(".data"))) = 0;
 void (*gConsolePutChar)(int ch) = serialPutchar;
 
+/* Write one character to the serial transmit FIFO. */
 int kputchar(int ch)
 {
     while (*EE_SIO_ISR & SIO_TX_FULL)
@@ -22,6 +21,7 @@ int kputchar(int ch)
     return ch;
 }
 
+/* Buffer console characters into DECI2 lines and flush completed lines. */
 void deci2Putchar(int ch)
 {
     if (gConsoleLineLength >= CONSOLE_LINE_SIZE - 2) {
@@ -39,6 +39,7 @@ void deci2Putchar(int ch)
     }
 }
 
+/* Write a character to serial output with CRLF translation. */
 void serialPutchar(int ch)
 {
     if (ch == '\n') {
@@ -49,8 +50,7 @@ void serialPutchar(int ch)
     }
 }
 
-/* The whole part of the double with these bits, without its sign. It is rounded up from three
-   quarters on. */
+/* Convert encoded double bits to the bounded decimal display value. */
 int ftoi(unsigned long bits)
 {
     long exponent = (long)((bits << 1) >> 53);
@@ -75,7 +75,7 @@ int ftoi(unsigned long bits)
     return (int)bits;
 }
 
-/* The bits of the double with this value. Nothing calls it. */
+/* Construct an encoded double value from a signed integer. */
 double itof(ee_s64 value)
 {
     ee_s64 exponent = 0;
@@ -101,8 +101,7 @@ double itof(ee_s64 value)
     return sign | (biased << 52) | value;
 }
 
-/* Six digits after the point and an exponent of ten. The digits always come out as 0, because
-   ftoi expects the bits of a double and gets the product as a whole number. */
+/* Console float formatter with six fractional digits and a decimal exponent. */
 void printfloat(double value)
 {
     int digits;
@@ -131,6 +130,7 @@ void printfloat(double value)
         kprintf("e%d", exponent);
 }
 
+/* Format supported integer, string, character, and float conversions. */
 void _printf(const char *fmt, va_list args)
 {
     char buf[32], *p, *pad;
@@ -145,8 +145,7 @@ void _printf(const char *fmt, va_list args)
         modifier:
             switch (*++fmt) {
             case '0': {
-                /* Optional zero-pad field width: one or two decimal digits, capped at 31. */
-                int first = fmt[1] - '0';
+                            int first = fmt[1] - '0';
                 int second = fmt[2];
                 if ((unsigned char)first < 10) {
                     int width;
@@ -177,7 +176,6 @@ void _printf(const char *fmt, va_list args)
                 length = 'h';
                 goto modifier;
             case 'o':
-                /* Unsigned octal conversion built backward into buf[31]. */
                 if (length == 'l')
                     u = va_arg(args, unsigned long);
                 else if (length == 'h')
@@ -200,7 +198,6 @@ void _printf(const char *fmt, va_list args)
                     gConsolePutChar(*p++);
                 break;
             case 'x':
-                /* Lowercase unsigned hexadecimal conversion into buf[31]. */
                 if (length == 'l')
                     u = va_arg(args, unsigned long);
                 else if (length == 'h')
@@ -227,7 +224,6 @@ void _printf(const char *fmt, va_list args)
                     gConsolePutChar(*p++);
                 break;
             case 'd':
-                /* Signed decimal conversion; negative sign precedes zero padding. */
                 if (length == 'l')
                     n = va_arg(args, long);
                 else if (length == 'h')
@@ -254,7 +250,6 @@ void _printf(const char *fmt, va_list args)
                     gConsolePutChar(*p++);
                 break;
             case 'u':
-                /* Unsigned decimal conversion into buf[31]. */
                 if (length == 'l')
                     u = va_arg(args, unsigned long);
                 else if (length == 'h')
@@ -278,7 +273,6 @@ void _printf(const char *fmt, va_list args)
                 break;
             case 'e':
             case 'f': {
-                /* Single-precision float promoted to scientific notation via printfloat. */
                 float f = va_arg(args, float);
                 if (f == 0.0f)
                     gConsolePutChar('0');
@@ -287,7 +281,6 @@ void _printf(const char *fmt, va_list args)
                 break;
             }
             case 's': {
-                /* Empty strings print "(null)" literally rather than checking str == 0. */
                 char *str = va_arg(args, char *);
                 if (!*str) {
                     gConsolePutChar('(');
@@ -313,6 +306,7 @@ void _printf(const char *fmt, va_list args)
     }
 }
 
+/* Format arguments through the active kernel console character sink. */
 void kprintf(const char *fmt, ...)
 {
     va_list args;
@@ -321,6 +315,7 @@ void kprintf(const char *fmt, ...)
     va_end(args);
 }
 
+/* Format arguments through the line-buffered DECI2 console sink. */
 void scePrintf(const char *fmt, ...)
 {
     va_list args;

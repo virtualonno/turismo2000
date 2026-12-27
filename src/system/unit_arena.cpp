@@ -1,10 +1,14 @@
+/* Fixed-size unit pool base class backed by a caller-supplied buffer. */
+
 #include "unit_arena.h"
 
+/* Releases the backing buffer on destruction. */
 _UnitArenaBase::~_UnitArenaBase()
 {
     releaseMemory();
 }
 
+/* Constructs an empty arena with no backing buffer. */
 _UnitArenaBase::_UnitArenaBase()
 {
     memory = 0;
@@ -15,7 +19,7 @@ _UnitArenaBase::_UnitArenaBase()
     freeCount = 0;
 }
 
-/* Leaves the list of free units empty. */
+/* Binds a backing buffer and unit size while leaving the free list empty. */
 _UnitArenaBase::_UnitArenaBase(char *memory, int size, int unitSize)
 {
     this->memory = memory;
@@ -26,6 +30,7 @@ _UnitArenaBase::_UnitArenaBase(char *memory, int size, int unitSize)
     freeCount = 0;
 }
 
+/* Detaches the backing buffer, clears pool state, and returns the previous buffer. */
 char *_UnitArenaBase::releaseMemory()
 {
     char *previous = memory;
@@ -36,6 +41,7 @@ char *_UnitArenaBase::releaseMemory()
     return previous;
 }
 
+/* Replaces the backing buffer, rebuilds the free list, and returns the previous buffer. */
 char *_UnitArenaBase::setMemory(char *memory, int size, int unitSize)
 {
     char *previous = releaseMemory();
@@ -47,6 +53,7 @@ char *_UnitArenaBase::setMemory(char *memory, int size, int unitSize)
     return previous;
 }
 
+/* Pops and returns one unit from the free list (size argument is ignored). */
 void *_UnitArenaBase::allocate(int)
 {
     FreeUnit *unit = freeHead;
@@ -56,6 +63,7 @@ void *_UnitArenaBase::allocate(int)
     return unit;
 }
 
+/* Pushes a previously allocated unit back onto the head of the free list. */
 void _UnitArenaBase::free(void *memory)
 {
     FreeUnit *unit = (FreeUnit *)memory;
@@ -65,11 +73,13 @@ void _UnitArenaBase::free(void *memory)
     freeHead = unit;
 }
 
+/* Returns the number of currently allocated units. */
 int _UnitArenaBase::getUsedCount()
 {
     return usedCount;
 }
 
+/* Returns the number of units remaining on the free list. */
 int _UnitArenaBase::getFreeCount()
 {
     return freeCount;

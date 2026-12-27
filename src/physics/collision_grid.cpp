@@ -1,12 +1,15 @@
+/* Broad-phase corner caches and narrow-phase car collision response. */
 #include "car_simulation.h"
 #include "race_simulation.h"
 
+/* Marks both cars' four cached corner observations as out of range for one bank. */
 extern "C" void invalidateCornerPair(RaceSimulation *race, int bank, int row, int column)
 {
     for (int i = 3; i >= 0; --i)
         race->corners[row][column][i].sides[bank] = CORNER_FAR;
 }
 
+/* Clears pair corner caches and initializes hit results for both banks. */
 extern "C" void initializeCollisionCache(RaceSimulation *race)
 {
     for (int bank = 0; bank < 2; ++bank) {
@@ -26,6 +29,7 @@ extern "C" void initializeCollisionCache(RaceSimulation *race)
     race->cornerBank = 1;
 }
 
+/* Invalidates every cached pair involving one car. */
 extern "C" void invalidateCarCorners(RaceSimulation *race, int index)
 {
     for (int bank = 0; bank < 2; ++bank) {
@@ -39,6 +43,7 @@ extern "C" void invalidateCarCorners(RaceSimulation *race, int index)
     }
 }
 
+/* Returns side bits for a point outside the car's front, rear, left, and right bounds. */
 extern "C" int classifyCornerAgainstCar(int front, int rear, int halfWidth, int x, int y)
 {
     int sides = 0;
@@ -55,7 +60,7 @@ extern "C" int classifyCornerAgainstCar(int front, int rear, int halfWidth, int 
 
 #define IS_BETWEEN(low, value, high) ((((low) - (value)) ^ ((high) - (value))) <= 0)
 
-/* a * b + c * d of Q12 numbers, rounded once towards zero. */
+/* Computes two Q12 products with one truncating shift. */
 #define SUM_PRODUCTS(a, b, c, d) ({ \
         long sum = (long)(a) * (b) + (long)(c) * (d); \
         if (sum < 0) \
@@ -63,6 +68,7 @@ extern "C" int classifyCornerAgainstCar(int front, int rear, int halfWidth, int 
         (int)(sum >> 12); \
     })
 
+/* Transforms one car's corners into the indexed car's frame and stores side classifications. */
 extern "C" void updateCarCollisionCorners(RaceSimulation *race, int index)
 {
     CarState *car = &race->vehicles[index].getState();
@@ -107,6 +113,7 @@ extern "C" void updateCarCollisionCorners(RaceSimulation *race, int index)
     }
 }
 
+/* Flips the cache bank and refreshes every car's corner observations. */
 extern "C" void updateAllCollisionCorners(RaceSimulation *race)
 {
     race->cornerBank = 1 - race->cornerBank;
@@ -114,11 +121,13 @@ extern "C" void updateAllCollisionCorners(RaceSimulation *race)
         updateCarCollisionCorners(race, i);
 }
 
+/* Tests an inclusive integer interval. */
 extern "C" int isInInclusiveRange(int low, int value, int high)
 {
     return low <= value && value <= high;
 }
 
+/* Finds the earliest corner crossing of a car edge between collision-cache banks. */
 extern "C" int findFirstCornerEdgeHit(RaceSimulation *race, int row, int column, CarState *car,
                                       int *corner, int *side)
 {
@@ -187,6 +196,7 @@ extern "C" int findFirstCornerEdgeHit(RaceSimulation *race, int row, int column,
     return best;
 }
 
+/* Finds the first edge hit for each active car pair. */
 extern "C" void detectCarPairCollisions(RaceSimulation *race)
 {
     for (int i = 0; i < race->vehicleCount; ++i) {
@@ -209,6 +219,7 @@ extern "C" void detectCarPairCollisions(RaceSimulation *race)
     }
 }
 
+/* Applies pair collision impulses and advances cars away from the contact. */
 extern "C" void resolveCarCollisionImpulses(RaceSimulation *const race)
 {
     int i, j, k, ia, ib;
@@ -316,6 +327,7 @@ extern "C" void resolveCarCollisionImpulses(RaceSimulation *const race)
     }
 }
 
+/* Rebuilds collision corners for cars impacted by another car. */
 extern "C" void refreshImpactedCarCorners(RaceSimulation *race)
 {
     for (int i = 0; i < race->vehicleCount; ++i) {
@@ -328,10 +340,10 @@ extern "C" void refreshImpactedCarCorners(RaceSimulation *race)
     }
 }
 
-/* Pushes two cars apart: half of it at the first touch, all of it (8 tons) as soon as half
-   the length or width of the other car has gone in. */
+/* Q12 force applied while car bodies overlap. */
 enum { OVERLAP_FORCE = 8000 * KGF_SCALE / 4096 };
 
+/* Computes separating corrections for overlapping car bodies. */
 extern "C" void computeCarOverlapCorrections(RaceSimulation *race)
 {
     int x[4], y[4], inside[4], normal[2];

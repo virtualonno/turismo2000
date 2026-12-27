@@ -1,3 +1,4 @@
+/* Provides the libsdr wrapper for registering a CD-stream callback. */
 #include "cd_stream.h"
 
 /* callCdStream keeps the function too: the module only announces the event. */

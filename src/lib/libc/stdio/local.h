@@ -24,23 +24,25 @@
 
 #include <_ansi.h>
 #include <stdarg.h>
+#include <stddef.h>
 #include <reent.h>
 #include <unistd.h>
 
-extern int    _EXFUN(__svfscanf,(FILE *, _CONST char *,va_list));
-extern FILE  *_EXFUN(__sfp,(struct _reent *));
-extern int    _EXFUN(__sflags,(struct _reent *,_CONST char*, int*));
-extern int    _EXFUN(__srefill,(FILE *));
-extern int    _EXFUN(__sread,(void *, char *, int));
-extern int    _EXFUN(__swrite,(void *, char const *, int));
-extern fpos_t _EXFUN(__sseek,(void *, fpos_t, int));
-extern int    _EXFUN(__sclose,(void *));
-extern void   _EXFUN(__sinit,(struct _reent *));
-extern void   _EXFUN(_cleanup_r,(struct _reent *));
-extern void   _EXFUN(__smakebuf,(FILE *));
-extern int    _EXFUN(_fwalk,(struct _reent *, int (*)(FILE *)));
-struct _glue * _EXFUN(__sfmoreglue,(struct _reent *,int n));
-extern int   _EXFUN(__srefill,(FILE *fp));
+extern int    fflush(FILE *);
+extern int    vfprintf(FILE *, const char *, va_list);
+extern int    _vfprintf_r(struct _reent *, FILE *, const char *, va_list);
+extern int    _mbtowc_r(struct _reent *, wchar_t *, const char *, size_t, int *);
+extern int    isatty(int fd);
+extern FILE  *__sfp(struct _reent *);
+extern int    __sread(void *, char *, int);
+extern int    __swrite(void *, const char *, int);
+extern fpos_t __sseek(void *, fpos_t, int);
+extern int    __sclose(void *);
+extern void   __sinit(struct _reent *);
+extern void   _cleanup_r(struct _reent *);
+extern void   __smakebuf(FILE *);
+extern int    _fwalk(struct _reent *, int (*)(FILE *));
+struct _glue *__sfmoreglue(struct _reent *, int n);
 
 /* Called by the main entry point fns to ensure stdio has been initialized.  */
 
@@ -77,12 +79,12 @@ extern int   _EXFUN(__srefill,(FILE *fp));
 
 /* WARNING: _dcvt is defined in the stdlib directory, not here!  */
 
-char *_EXFUN(_dcvt,(struct _reent *, char *, double, int, int, char, int));
-char *_EXFUN(_sicvt,(char *, short, char));
-char *_EXFUN(_icvt,(char *, int, char));
-char *_EXFUN(_licvt,(char *, long, char));
+char *_dcvt(struct _reent *, char *, double, int, int, char, int);
+char *_sicvt(char *, short, char);
+char *_icvt(char *, int, char);
+char *_licvt(char *, long, char);
 #ifdef __GNUC__
-char *_EXFUN(_llicvt,(char *, long long, char));
+char *_llicvt(char *, long long, char);
 #endif
 
 #define CVT_BUF_SIZE 128

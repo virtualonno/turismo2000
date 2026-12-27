@@ -1,3 +1,4 @@
+/* Logical Control state update, digital-to-analog synthesis, actuator control, and input accessors. */
 #include "control.h"
 
 Control::~Control()
@@ -29,11 +30,13 @@ int Control::getActuatorCount()
     return source->actuatorCount;
 }
 
+/* Sets the requested vibration strength on the attached PSPort actuator slot. */
 void Control::setMotor(int index, int strength)
 {
     source->motors[index] = strength;
 }
 
+/* Clears all motor vibration levels on the attached PSPort. */
 void Control::stopMotors()
 {
     source->clearMotors();

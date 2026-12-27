@@ -1,3 +1,4 @@
+/* libkernl runtime hooks for VSync, console I/O, and unsupported file calls. */
 #include "ee_kernel_calls.h"
 #include "ee_hw_regs.h"
 
@@ -6,6 +7,7 @@
 char gLibkernlVersion[16] __attribute__((aligned(8))) = "PsIIlibkernl144";
 int gConsoleReady __attribute__((section(".data"))) = 0;
 
+/* Wait for and acknowledge the EE vertical-blank interrupt. */
 void VSync(void)
 {
     volatile unsigned int *status = EE_INTC_STAT;
@@ -16,7 +18,7 @@ void VSync(void)
     *status = VBLANK_FLAG;
 }
 
-/* The same with the kernel's own flag; returns the GS status that it stored with it. */
+/* Wait for vertical blank or the kernel VSync flag and return its result. */
 long VSync2(void)
 {
     volatile unsigned int *status;
@@ -35,7 +37,7 @@ long VSync2(void)
     return sync.result;
 }
 
-/* The files of the C library: only the console exists. */
+/* Write stdout and stderr through the lazily initialized TTY channel. */
 int write(int fd, const char *buf, int len)
 {
     if (fd == 1 || fd == 2) {
@@ -49,6 +51,7 @@ int write(int fd, const char *buf, int len)
     return -1;
 }
 
+/* Read stdin through the lazily initialized TTY channel. */
 int read(int fd, char *buf, int len)
 {
     if (fd == 0) {
@@ -62,6 +65,7 @@ int read(int fd, char *buf, int len)
     return -1;
 }
 
+/* Reject file opens with the EIO error used by this runtime. */
 int open(void)
 {
     *__errno() = 5; /* EIO */

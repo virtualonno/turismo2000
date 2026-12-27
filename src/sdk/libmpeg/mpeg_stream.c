@@ -278,7 +278,7 @@ int _system_header(MpegBitStream *stream, struct MpegPackHeader *pack)
 }
 
 /* A time stamp has 33 bits, in three parts that end with a marker bit. */
-#define READ_TIMESTAMP(dst) do { \
+#define READ_TIMESTAMP(destination) do { \
         unsigned int high, middle, low, word; \
         _sysbitGet(bits, 4); \
         high = _sysbitGet(bits, 3); \
@@ -288,7 +288,7 @@ int _system_header(MpegBitStream *stream, struct MpegPackHeader *pack)
         low = _sysbitGet(bits, 15); \
         _sysbitMarker(bits); \
         word = (high << 30) | (middle << 15) | low; \
-        (dst) = ((unsigned long)((high >> 2) & 1) << 32) | word; \
+        (destination) = ((unsigned long)((high >> 2) & 1) << 32) | word; \
     } while (0)
 
 int _PES_packet(MpegBitStream *bits, struct MpegPesHeader *pes)
@@ -619,7 +619,7 @@ int *sceMpegDispCenterOffX(sceMpeg *mp)
     return state->centerHorizontal;
 }
 
-/* Returns the horizontal offsets as well. */
+/* The original routine returns the horizontal offsets here as well. */
 int *sceMpegDispCenterOffY(sceMpeg *mp)
 {
     MpegDecoder *state = mp->sys;

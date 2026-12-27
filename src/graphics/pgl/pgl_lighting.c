@@ -339,14 +339,14 @@ unsigned int *__pglShading(struct PglContext *ctx, const float *vertices, const 
         float x = ctx->normal[0];
         float y = ctx->normal[1];
         float z = ctx->normal[2];
-        float *dst = (float *)EE_SCRATCHPAD;
+        float *destination = (float *)EE_SCRATCHPAD;
         int i;
 
-        normals = dst;
+        normals = destination;
         for (i = 0; i < count; ++i) {
-            *dst++ = x;
-            *dst++ = y;
-            *dst++ = z;
+            *destination++ = x;
+            *destination++ = y;
+            *destination++ = z;
         }
     }
 

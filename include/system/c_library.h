@@ -9,8 +9,8 @@
 extern "C" {
 #endif
 
-void *memcpy(void *dst, const void *src, __SIZE_TYPE__ size);
-void *memset(void *dst, int value, __SIZE_TYPE__ size);
+void *memcpy(void *destination, const void *src, __SIZE_TYPE__ size);
+void *memset(void *destination, int value, __SIZE_TYPE__ size);
 char *strcpy(char *destination, const char *source);
 char *strncpy(char *destination, const char *source, __SIZE_TYPE__ count);
 __SIZE_TYPE__ strlen(const char *string);

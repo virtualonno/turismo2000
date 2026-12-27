@@ -13,20 +13,16 @@
  * ====================================================
  */
 
+/*
+ * __ieee754_sqrtf(x) computes the IEEE-754 single-precision square root bit by bit.
+ */
+
 #include "fdlibm.h"
 
-#ifdef __STDC__
-static	const float	one	= 1.0, tiny=1.0e-30;
-#else
-static	float	one	= 1.0, tiny=1.0e-30;
-#endif
+static const float one = 1.0, tiny = 1.0e-30;
 
-#ifdef __STDC__
-	float __ieee754_sqrtf(float x)
-#else
-	float __ieee754_sqrtf(x)
-	float x;
-#endif
+float
+__ieee754_sqrtf(float x)
 {
 	float z;
 	__int32_t 	sign = (__int32_t)0x80000000; 

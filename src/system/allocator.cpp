@@ -1,3 +1,5 @@
+/* Free-list memory allocator (pdistd::Allocator) supporting best-fit and first-fit allocation. */
+
 #pragma implementation "pdistd.h"
 
 #include "ee_cpu.h"
@@ -5,12 +7,12 @@
 
 namespace pdistd {
 struct Allocator::Block {
-    Block *prev, *next;                 /* neighbours in memory */
-    Block *prevFree, *nextFree;         /* inUse() while the block is allocated */
+    Block *previous, *next;             /* neighbours in memory */
+    Block *previousFree, *nextFree;     /* inUse() while the block is allocated */
 
     static Block *inUse() { return (Block *)-1; }
     unsigned int size() { return (char *)next - (char *)this; }
-    void markUsed() { nextFree = prevFree = inUse(); }
+    void markUsed() { nextFree = previousFree = inUse(); }
 };
 
 /* Turns interrupts off and returns whether they were on. The loop repeats the instruction until
@@ -38,18 +40,21 @@ static inline unsigned int alignUp(unsigned int value, unsigned int align)
     return (value + mask) & ~mask;
 }
 
-Allocator::Allocator(unsigned int newFirstFit)
+/* Constructs an empty allocator with the requested fit strategy (firstFit != 0 for first-fit). */
+Allocator::Allocator(unsigned int firstFit)
 {
-    firstFit = newFirstFit;
+    this->firstFit = firstFit;
     clear();
 }
 
-Allocator::Allocator(void *memory, unsigned int size, unsigned int newFirstFit)
+/* Constructs an allocator bound to [memory, memory + size) with the requested fit strategy. */
+Allocator::Allocator(void *memory, unsigned int size, unsigned int firstFit)
 {
-    firstFit = newFirstFit;
+    this->firstFit = firstFit;
     setMemory(memory, size);
 }
 
+/* Clears allocator state on destruction. */
 Allocator::~Allocator()
 {
     clear();
@@ -68,16 +73,16 @@ Allocator::Block *Allocator::alignBlock(Block *block, unsigned int align)
     Block *result;
     if (gap < 2 * sizeof(Block)) {
         result = (Block *)aligned - 1;
-        Block *prev = block->prev;
+        Block *previous = block->previous;
         Block *next = block->next;
-        result->prev = prev;
+        result->previous = previous;
         result->next = next;
-        if (prev)
-            prev->next = result;
+        if (previous)
+            previous->next = result;
         else
             first = result;
         if (next < end)
-            next->prev = result;
+            next->previous = result;
     } else {
         result = splitBlock(block, gap);
         addFreeBlock(block);
@@ -91,53 +96,58 @@ void Allocator::moveToStart(Block *block)
     Block *moved = start;
     Block *next = block->next;
     first = moved;
-    moved->prev = 0;
+    moved->previous = 0;
     moved->next = next;
     if (next < end)
-        next->prev = moved;
+        next->previous = moved;
 }
 
+/* Splits block at byte offset size and links the new trailing block into the address list. */
 Allocator::Block *Allocator::splitBlock(Block *block, unsigned int size)
 {
     Block *next = block->next;
     Block *rest = (Block *)((char *)block + size);
     if (next < end)
-        next->prev = rest;
+        next->previous = rest;
     rest->next = next;
     block->next = rest;
-    rest->prev = block;
+    rest->previous = block;
     return rest;
 }
 
+/* Coalesces adjacent block and next in the address-ordered block list. */
 void Allocator::joinBlocks(Block *block, Block *next)
 {
     block->next = next->next;
     if (block->next < end)
-        block->next->prev = block;
+        block->next->previous = block;
 }
 
+/* Pushes block onto the head of the doubly linked free list. */
 void Allocator::addFreeBlock(Block *block)
 {
     Block *head = freeList;
-    block->prevFree = 0;
+    block->previousFree = 0;
     block->nextFree = head;
     if (head)
-        head->prevFree = block;
+        head->previousFree = block;
     freeList = block;
 }
 
+/* Unlinks block from the doubly linked free list. */
 void Allocator::removeFreeBlock(Block *block)
 {
-    Block *prev = block->prevFree;
+    Block *previous = block->previousFree;
     Block *next = block->nextFree;
-    if (prev)
-        prev->nextFree = next;
+    if (previous)
+        previous->nextFree = next;
     else
         freeList = next;
     if (next)
-        next->prevFree = prev;
+        next->previousFree = previous;
 }
 
+/* Aligns [memory, memory + size) to 16 bytes, initializes one free block, and returns the old start. */
 Allocator::Block *Allocator::setMemory(void *memory, unsigned int size)
 {
     Block *old = start;
@@ -148,13 +158,14 @@ Allocator::Block *Allocator::setMemory(void *memory, unsigned int size)
     end = (Block *)(aligned + size);
     first = start;
     freeList = start;
-    start->prev = 0;
+    start->previous = 0;
     start->next = end;
-    start->prevFree = 0;
+    start->previousFree = 0;
     start->nextFree = 0;
     return old;
 }
 
+/* Clears the allocator and returns its previous start pointer. */
 Allocator::Block *Allocator::releaseMemory()
 {
     Block *old = start;
@@ -162,6 +173,7 @@ Allocator::Block *Allocator::releaseMemory()
     return old;
 }
 
+/* Allocates size bytes aligned to align (at least sizeof(Block)) using first-fit or best-fit. */
 void *Allocator::allocate(unsigned int size, unsigned int align)
 {
     unsigned int alignment = blockAlignment(align);
@@ -199,24 +211,25 @@ void *Allocator::allocate(unsigned int size, unsigned int align)
     return best ? (void *)(best + 1) : 0;
 }
 
+/* Frees a previously allocated block, coalescing with free neighbors and returning it to freeList. */
 void Allocator::free(void *memory)
 {
     Block *block = (Block *)memory - 1;
     long enabled = disableInterrupts();
 
-    Block *prev = block->prev;
-    if (prev) {
-        if (prev->prevFree != Block::inUse()) {
-            removeFreeBlock(prev);
-            joinBlocks(prev, block);
-            block = prev;
+    Block *previous = block->previous;
+    if (previous) {
+        if (previous->previousFree != Block::inUse()) {
+            removeFreeBlock(previous);
+            joinBlocks(previous, block);
+            block = previous;
         }
     } else {
         moveToStart(block);
     }
 
     Block *next = block->next;
-    if (next < end && next->prevFree != Block::inUse()) {
+    if (next < end && next->previousFree != Block::inUse()) {
         removeFreeBlock(next);
         joinBlocks(block, next);
     }

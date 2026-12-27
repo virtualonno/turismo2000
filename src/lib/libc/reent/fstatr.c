@@ -1,7 +1,7 @@
-#define MISSING_SYSCALL_NAMES 1
 /* Reentrant versions of fstat system call.  This implementation just
    calls the fstat system call.  */
 
+#include "reent_config.h"
 #include <reent.h>
 #include <unistd.h>
 #include <_syslist.h>
@@ -28,10 +28,7 @@ extern int errno;
 /* Reentrant fstat(fd, pstat) using ptr->_errno. */
 
 int
-_fstat_r (ptr, fd, pstat)
-     struct _reent *ptr;
-     int fd;
-     struct stat *pstat;
+_fstat_r (struct _reent *ptr, int fd, struct stat *pstat)
 {
   int ret;
 

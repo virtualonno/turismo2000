@@ -12,16 +12,19 @@ extern "C" int computeDynamicPressure(int speed)
     return (magnitude * magnitude) >> 12;
 }
 
+/* Scales dynamic pressure by drag area in Q12. */
 extern "C" int computeDragForce(int area, int pressure)
 {
     return (area * pressure) >> 12;
 }
 
+/* Scales dynamic pressure by axle downforce area in Q12. */
 extern "C" int computeDownforce(int area, int pressure)
 {
     return (area * pressure) >> 12;
 }
 
+/* Advances slipstream blending and updates aerodynamic drag and front/rear downforce. */
 extern "C" void updateAerodynamicForces(RaceVehicle *vehicle, CarState *car)
 {
     CarPhysics *physics = &car->physics;
@@ -42,8 +45,8 @@ extern "C" void updateAerodynamicForces(RaceVehicle *vehicle, CarState *car)
     if (car->speed >= 0)
         drag = -drag;
     car->aeroDrag = drag;
-    int *dst = car->aeroDownforces;
+    int *destination = car->aeroDownforces;
     int *src = physics->downforceAreas;
     for (int i = 1; i >= 0; i--)
-        *dst++ = computeDownforce(*src++, pressure);
+        *destination++ = computeDownforce(*src++, pressure);
 }

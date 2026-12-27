@@ -1,3 +1,4 @@
+/* Disables PGL rendering capabilities, DMA paths, GS states, lights, and VU1 modes. */
 #include "pgl_context.h"
 
 void pglDisable(unsigned int cap)

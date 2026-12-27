@@ -124,7 +124,10 @@ do { fprintf (FILE, "\t%s\t", ASM_LONG);				\
 #define ASM_OUTPUT_LABELREF(FILE,NAME)  asm_fprintf ((FILE), "%U%s", (NAME))
 #endif
 
-/* This determines whether or not we support weak symbols.  */
+/* This determines whether or not we support weak symbols.  The numeric
+   value is consumed by libgcc's preprocessor tests, so targets without a
+   weakening directive must use 0 rather than merely leaving the macro
+   undefined.  */
 #ifndef SUPPORTS_WEAK
 #ifdef ASM_WEAKEN_LABEL
 #define SUPPORTS_WEAK 1
@@ -134,7 +137,8 @@ do { fprintf (FILE, "\t%s\t", ASM_LONG);				\
 #endif
 
 /* If we have a definition of INCOMING_RETURN_ADDR_RTX, assume that
-   the rest of the DWARF 2 frame unwind support is also provided.  */
+   the rest of the DWARF 2 frame unwind support is also provided.  Defining
+   the feature flag here keeps frame.c and libgcc2.inc on the same path.  */
 #if !defined (DWARF2_UNWIND_INFO) && defined (INCOMING_RETURN_ADDR_RTX)
 #define DWARF2_UNWIND_INFO 1
 #endif

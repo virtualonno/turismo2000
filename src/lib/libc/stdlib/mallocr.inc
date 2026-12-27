@@ -388,10 +388,6 @@ extern void __malloc_unlock();
 #define DEFINE_MALLOC_STATS
 #define DEFINE_MALLOC_USABLE_SIZE
 #define DEFINE_MALLOPT
-
-#define STATIC static
-#else
-#define STATIC
 #endif
 
 /*
@@ -636,7 +632,7 @@ do {                                                                          \
 #    define malloc_getpagesize sysconf(_SC_PAGE_SIZE)
 #  else
 #    if defined(BSD) || defined(DGUX) || defined(HAVE_GETPAGESIZE)
-       extern size_t getpagesize();
+       extern long getpagesize(void);
 #      define malloc_getpagesize getpagesize()
 #    else
 #      include <sys/param.h>
@@ -1566,7 +1562,7 @@ typedef struct malloc_chunk* mbinptr;
 #define IAV(i)  bin_at(i), bin_at(i)
 
 #ifdef DEFINE_MALLOC
-STATIC mbinptr av_[NAV * 2 + 2] = {
+mbinptr av_[NAV * 2 + 2] = {
  0, 0,
  IAV(0),   IAV(1),   IAV(2),   IAV(3),   IAV(4),   IAV(5),   IAV(6),   IAV(7),
  IAV(8),   IAV(9),   IAV(10),  IAV(11),  IAV(12),  IAV(13),  IAV(14),  IAV(15),
@@ -1673,33 +1669,33 @@ extern mbinptr av_[NAV * 2 + 2];
 
 #ifdef DEFINE_MALLOC
 
-STATIC unsigned long trim_threshold   = DEFAULT_TRIM_THRESHOLD;
-STATIC unsigned long top_pad          = DEFAULT_TOP_PAD;
+unsigned long trim_threshold   = DEFAULT_TRIM_THRESHOLD;
+unsigned long top_pad          = DEFAULT_TOP_PAD;
 #if HAVE_MMAP
-STATIC unsigned int  n_mmaps_max      = DEFAULT_MMAP_MAX;
-STATIC unsigned long mmap_threshold   = DEFAULT_MMAP_THRESHOLD;
+unsigned int  n_mmaps_max      = DEFAULT_MMAP_MAX;
+unsigned long mmap_threshold   = DEFAULT_MMAP_THRESHOLD;
 #endif
 
 /* The first value returned from sbrk */
-STATIC char* sbrk_base = (char*)(-1);
+char* sbrk_base = (char*)(-1);
 
 /* The maximum memory obtained from system via sbrk */
-STATIC unsigned long max_sbrked_mem = 0; 
+unsigned long max_sbrked_mem = 0; 
 
 /* The maximum via either sbrk or mmap */
-STATIC unsigned long max_total_mem = 0; 
+unsigned long max_total_mem = 0; 
 
 /* internal working copy of mallinfo */
-STATIC struct mallinfo current_mallinfo = {  0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
+struct mallinfo current_mallinfo = {  0, 0, 0, 0, 0, 0, 0, 0, 0, 0 };
 
 #if HAVE_MMAP
 
 /* Tracking mmaps */
 
-STATIC unsigned int n_mmaps = 0;
-STATIC unsigned int max_n_mmaps = 0;
-STATIC unsigned long mmapped_mem = 0;
-STATIC unsigned long max_mmapped_mem = 0;
+unsigned int n_mmaps = 0;
+unsigned int max_n_mmaps = 0;
+unsigned long mmapped_mem = 0;
+unsigned long max_mmapped_mem = 0;
 
 #endif
 
@@ -2011,11 +2007,7 @@ static mchunkptr mmap_chunk(size) size_t size;
 
 #ifdef DEFINE_FREE
 
-#if __STD_C
-STATIC void munmap_chunk(mchunkptr p)
-#else
-STATIC void munmap_chunk(p) mchunkptr p;
-#endif
+void munmap_chunk(mchunkptr p)
 {
   INTERNAL_SIZE_T size = chunksize(p);
   int ret;
@@ -2036,11 +2028,7 @@ STATIC void munmap_chunk(p) mchunkptr p;
 
 #else /* ! DEFINE_FREE */
 
-#if __STD_C
-extern void munmap_chunk(mchunkptr);
-#else
-extern void munmap_chunk();
-#endif
+extern void munmap_chunk(mchunkptr p);
 
 #endif /* ! DEFINE_FREE */
 
@@ -3325,7 +3313,7 @@ size_t malloc_usable_size(RARG mem) RDECL Void_t* mem;
 
 /* Utility to update current_mallinfo for malloc_stats and mallinfo() */
 
-STATIC void malloc_update_mallinfo() 
+void malloc_update_mallinfo(void) 
 {
   int i;
   mbinptr b;
@@ -3367,11 +3355,7 @@ STATIC void malloc_update_mallinfo()
 
 #else /* ! DEFINE_MALLINFO */
 
-#if __STD_C
 extern void malloc_update_mallinfo(void);
-#else
-extern void malloc_update_mallinfo();
-#endif
 
 #endif /* ! DEFINE_MALLINFO */
 

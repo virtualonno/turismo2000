@@ -1,5 +1,6 @@
 #include "race_simulation.h"
 
+/* Returns the car's effective lap count, decremented while still behind the start line. */
 extern "C" int getAdjustedLap(const CarState *car)
 {
     int lap = car->lap;
@@ -8,6 +9,7 @@ extern "C" int getAdjustedLap(const CarState *car)
     return lap;
 }
 
+/* Computes lap and course-line distance difference from car b to car a. */
 extern "C" void getCarProgressDifference(const RaceSimulation *race, const CarState *a,
                                          const CarState *b, int *laps, int *distance)
 {
@@ -26,6 +28,7 @@ extern "C" void getCarProgressDifference(const RaceSimulation *race, const CarSt
     *distance = gap;
 }
 
+/* Compares race progress of two cars by lap, finish status/time, and line position. */
 extern "C" int compareCarProgress(const CarState *a, const CarState *b)
 {
     int lapA = getAdjustedLap(a);
@@ -53,6 +56,7 @@ extern "C" int compareCarProgress(const CarState *a, const CarState *b)
     return 0;
 }
 
+/* Insertion-sorts race->order by car progress and writes 1-based racePosition fields. */
 extern "C" void updateRacePositions(RaceSimulation *race)
 {
     int i;
@@ -70,6 +74,7 @@ extern "C" void updateRacePositions(RaceSimulation *race)
         race->vehicles[race->order[i]].state.racePosition = i + 1;
 }
 
+/* Resets race->order to -1 and assigns initial sequential starting grid positions. */
 extern "C" void initializeRacePositions(RaceSimulation *race)
 {
     int empty = -1;

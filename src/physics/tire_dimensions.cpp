@@ -1,5 +1,6 @@
 #include "car_setup.h"
 
+/* Computes Q12 tyre section width, sidewall height, and wheel radius for one axle. */
 short calculateTireDimensions(const CarSpec *spec, int axle, short *radius, short *width,
                               short *height)
 {
@@ -19,6 +20,7 @@ short calculateTireDimensions(const CarSpec *spec, int axle, short *radius, shor
     return *radius = *height + rimRadius;
 }
 
+/* Resolves DriveType, driven axle, Q12 front torque split, and coupling limit from CarSpec. */
 int resolveDrivetrainSettings(const CarSpec *spec, unsigned char *driveType,
                               unsigned char *drivenAxle, short *torqueSplit, short *couplingLimit)
 {

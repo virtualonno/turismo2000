@@ -1,10 +1,12 @@
+/* Menu MPEG playback state and decoded-frame texture upload. */
 #include "menu_movie.h"
 #include "pgl.h"
 #include "vtable.h"
 
 EMIT_HEADER_STRINGS;
 
-void MenuMovie::open(const char *name, int newWidth, int newHeight, int audio, int newRepeat)
+/* Creates the background player and computes power-of-two texture dimensions. */
+void MenuMovie::open(const char *name, int width, int height, int audio, int repeat)
 {
     active = 0;
     picture = 0;
@@ -13,9 +15,9 @@ void MenuMovie::open(const char *name, int newWidth, int newHeight, int audio, i
     player = new tmpMpeg;
     player->init(name, audio, 9);
     player->setMode(tmpMpeg::Background);
-    repeat = newRepeat;
-    pictureWidth = newWidth;
-    pictureHeight = newHeight;
+    this->repeat = repeat;
+    pictureWidth = width;
+    pictureHeight = height;
     for (textureWidth = 1; textureWidth < 1024 && textureWidth < pictureWidth; textureWidth <<= 1)
         ;
     for (textureHeight = 1; textureHeight < 1024 && textureHeight < pictureHeight;
@@ -23,8 +25,7 @@ void MenuMovie::open(const char *name, int newWidth, int newHeight, int audio, i
         ;
 }
 
-/* The decoder leaves a picture as macroblocks of 16 x 16 pixels, one column of 30 after
-   the other. */
+/* Uploads the decoder's 16x16 macroblock columns into the menu texture. */
 void MenuMovie::upload()
 {
     setSize(pictureWidth, pictureHeight);
@@ -44,6 +45,7 @@ void MenuMovie::upload()
     bindTexture();
 }
 
+/* Releases the uploaded texture and marks the movie inactive. */
 void MenuMovie::releaseTexture()
 {
     release();

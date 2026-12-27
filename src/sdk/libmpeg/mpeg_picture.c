@@ -1,9 +1,11 @@
+/* MPEG picture-header extensions, reference-picture selection, color conversion, and bitstream helpers. */
 #include <eekernel.h>
 #include "mpeg_decode.h"
 
+/* Parses picture coding flags and mirrors the IPU coding controls. */
 void _pictureCodingExtension(void)
 {
-    volatile unsigned int *ctrl = IPU_CTRL;
+    volatile unsigned int *control = IPU_CTRL;
 
     gMpegMotionFCodes[0] = _nextBit(4);
     gMpegMotionFCodes[1] = _nextBit(4);
@@ -11,17 +13,17 @@ void _pictureCodingExtension(void)
     gMpegMotionFCodes[3] = _nextBit(4);
 
     gMpegIntraDcPrecision = _nextBit(2);
-    *ctrl = (*ctrl & ~(3 << 16)) | (gMpegIntraDcPrecision << 16);
+    *control = (*control & ~(3 << 16)) | (gMpegIntraDcPrecision << 16);
     gMpegPictureStructure = _nextBit(2);
     gMpegTopFieldFirst = _nextBit(1);
     gMpegFramePredFrameDct = _nextBit(1);
     gMpegConcealmentMotionVectors = _nextBit(1);
     gMpegQuantizerScaleType = _nextBit(1);
-    *ctrl = (*ctrl & ~(1 << 22)) | (gMpegQuantizerScaleType << 22);
+    *control = (*control & ~(1 << 22)) | (gMpegQuantizerScaleType << 22);
     gMpegIntraVlcFormat = _nextBit(1);
-    *ctrl = (*ctrl & ~(1 << 21)) | (gMpegIntraVlcFormat << 21);
+    *control = (*control & ~(1 << 21)) | (gMpegIntraVlcFormat << 21);
     gMpegAlternateScan = _nextBit(1);
-    *ctrl = (*ctrl & ~(1 << 20)) | (gMpegAlternateScan << 20);
+    *control = (*control & ~(1 << 20)) | (gMpegAlternateScan << 20);
     gMpegRepeatFirstField = _nextBit(1);
     gMpegChroma420Type = _nextBit(1);
     gMpegProgressiveFrame = _nextBit(1);
@@ -66,6 +68,7 @@ void _updateTempTackData(void)
         gMpegFrameNumber : gMpegHighestFrameNumber;
 }
 
+/* Parses the group-of-pictures time code and GOP status flags. */
 void _groupOfPicturesHeader(void)
 {
     gMpegFrameNumberBase = gMpegHighestFrameNumber + 1;
@@ -82,6 +85,7 @@ void _groupOfPicturesHeader(void)
     _extensionAndUserData();
 }
 
+/* Parses quantization-matrix extension flags and requests IPU matrix loads. */
 void _quantMatrixExtension(void)
 {
     gMpegLoadIntraMatrix = _nextBit(1);
@@ -102,6 +106,7 @@ void _quantMatrixExtension(void)
         _Error("load_chroma_non_intra_quantizer_matrix == 1\n");
 }
 
+/* Parses the display offsets for each field or frame presentation. */
 void _pictureDisplayExtension(void)
 {
     int count, i;
@@ -126,6 +131,7 @@ void _pictureDisplayExtension(void)
     }
 }
 
+/* Parses the MPEG copyright identifier and registration numbers. */
 void _copyrightExtension(void)
 {
     gMpegCopyrightFlag = _nextBit(1);
@@ -140,6 +146,7 @@ void _copyrightExtension(void)
     gMpegCopyrightNumber3 = _nextBit(22);
 }
 
+/* Selects the current frame or field buffer and decodes its picture data. */
 int _decPicture(int frame, int refCount)
 {
     MpegRefImage *picture;
@@ -288,6 +295,7 @@ int _updateRefImage(void)
     return valid;
 }
 
+/* Copies a reference image through the scratchpad in macroblock-sized storage. */
 void _cpr8(MpegRefImage *picture)
 {
     _copyThroughSpr((unsigned char *)EE_UNCACHED(gMpegOutputImage),
@@ -296,7 +304,7 @@ void _cpr8(MpegRefImage *picture)
 }
 
 /* Copies through the scratchpad, at most 14 of its 16 KB at a time. */
-int _copyThroughSpr(unsigned char *dst, const unsigned char *src, int size)
+int _copyThroughSpr(unsigned char *destination, const unsigned char *src, int size)
 {
     int remaining = size;
 
@@ -313,7 +321,7 @@ int _copyThroughSpr(unsigned char *dst, const unsigned char *src, int size)
             ;
 
         *D8_SADR = 0;
-        *D8_MADR = EE_PHYSICAL(dst);
+        *D8_MADR = EE_PHYSICAL(destination);
         *D8_QWC = chunk >> 4;
         *D8_CHCR = EE_DMA_START;
         while (*D8_CHCR & EE_DMA_START)
@@ -322,7 +330,7 @@ int _copyThroughSpr(unsigned char *dst, const unsigned char *src, int size)
             ;
         remaining -= chunk;
         src += chunk;
-        dst += chunk;
+        destination += chunk;
     }
     return size;
 }
@@ -368,6 +376,7 @@ int _ch3dmaCSC(int channel)
     return 0;
 }
 
+/* Runs a large color-space conversion as two DMA commands with a channel handler. */
 void _doCSC2(unsigned char *output, int count)
 {
     sceMpegCbData event;
@@ -402,6 +411,7 @@ void _doCSC2(unsigned char *output, int count)
     RemoveDmacHandler(EE_DMA_CHANNEL_FROM_IPU, handler);
 }
 
+/* Copies a decoded reference image to the IPU and converts it to the output format. */
 void _csc_storeRefImage(MpegRefImage *picture)
 {
     sceMpegCbData event;
@@ -428,37 +438,41 @@ void _csc_storeRefImage(MpegRefImage *picture)
     _dispatchMpegCallback(gMpegActiveDecoder, &event);
 }
 
-void _sysbitInit(MpegBitStream *bits, const unsigned char *start,
+/* Initializes a circular system bitstream view and preloads its 64-bit window. */
+void _sysbitInit(MpegBitStream *stream, const unsigned char *start,
                  const unsigned char *base, int size)
 {
-    bits->next = bits->start = start;
-    bits->window = 0;
-    bits->available = 0;
-    bits->position = 0;
-    bits->base = base;
-    bits->end = base + size;
-    bits->size = size;
-    _sysbitFlush(bits, 0);
+    stream->next = stream->start = start;
+    stream->window = 0;
+    stream->available = 0;
+    stream->position = 0;
+    stream->base = base;
+    stream->end = base + size;
+    stream->size = size;
+    _sysbitFlush(stream, 0);
 }
 
-int _sysbitNext(MpegBitStream *bits, int count)
+/* Peeks at the next requested bits in a system bitstream without advancing it. */
+int _sysbitNext(MpegBitStream *stream, int count)
 {
-    return bits->window >> (64 - count);
+    return stream->window >> (64 - count);
 }
 
-void _sysbitFlush(MpegBitStream *bits, int count)
+/* Advances the system bitstream window and refills it from the circular input. */
+void _sysbitFlush(MpegBitStream *stream, int count)
 {
-    bits->window <<= count;
-    bits->available -= count;
-    while (bits->available <= 56) {
-        bits->window |= (ee_u64)*bits->next++ << (56 - bits->available);
-        if (bits->next >= bits->end)
-            bits->next = bits->base;
-        bits->available += 8;
+    stream->window <<= count;
+    stream->available -= count;
+    while (stream->available <= 56) {
+        stream->window |= (ee_u64)*stream->next++ << (56 - stream->available);
+        if (stream->next >= stream->end)
+            stream->next = stream->base;
+        stream->available += 8;
     }
-    bits->position += count;
+    stream->position += count;
 }
 
+/* Reads and consumes a requested number of bits from a system bitstream. */
 unsigned int _sysbitGet(MpegBitStream *stream, int count)
 {
     int value = _sysbitNext(stream, count);
@@ -467,6 +481,7 @@ unsigned int _sysbitGet(MpegBitStream *stream, int count)
     return value;
 }
 
+/* Reads and consumes a single marker bit from a system bitstream. */
 int _sysbitMarker(MpegBitStream *stream)
 {
     int bit = _sysbitNext(stream, 1);
@@ -474,23 +489,25 @@ int _sysbitMarker(MpegBitStream *stream)
     return bit;
 }
 
-void _sysbitJump(MpegBitStream *bits, int bytes)
+/* Moves the system bitstream cursor by whole bytes and refills the window. */
+void _sysbitJump(MpegBitStream *stream, int bytes)
 {
-    bits->window = 0;
-    bits->available = 0;
-    bits->position += bytes * 8;
-    bits->next = bits->start + (int)(bits->position >> 3);
-    if (bits->next >= bits->end)
-        bits->next -= bits->size;
-    _sysbitFlush(bits, 0);
+    stream->window = 0;
+    stream->available = 0;
+    stream->position += bytes * 8;
+    stream->next = stream->start + (int)(stream->position >> 3);
+    if (stream->next >= stream->end)
+        stream->next -= stream->size;
+    _sysbitFlush(stream, 0);
 }
 
-const unsigned char *_sysbitPtr(MpegBitStream *bits, int offset)
+/* Returns a circular-input pointer at a bitstream byte offset. */
+const unsigned char *_sysbitPtr(MpegBitStream *stream, int offset)
 {
-    const unsigned char *p = bits->start + (offset >> 3);
+    const unsigned char *p = stream->start + (offset >> 3);
 
-    if (p >= bits->end)
-        p -= bits->size;
+    if (p >= stream->end)
+        p -= stream->size;
     return p;
 }
 

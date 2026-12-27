@@ -58,7 +58,7 @@ enum {
     PGL_BLEND_SUBTRACT_FIXED = 0x62,        /* takes away source times the given factor */
     PGL_BLEND_FIXED = 0x64,                 /* source over destination by the given factor */
     PGL_BLEND_ADD_FIXED = 0x68,             /* adds source times the given factor */
-    PGL_BLEND_SOURCE_FIXED = 0xa8,          /* only the source, times the given factor */
+    PGL_BLEND_SRC_FIXED = 0xa8,             /* only the source, times the given factor */
     PGL_BLEND_DESTINATION_FIXED = 0xa9      /* only the destination, times the given factor */
 };
 

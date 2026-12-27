@@ -1,8 +1,11 @@
+/* Per-tick SPU2 voice update loop, sequence stop cleanup, and stereo panning. */
+
 #include "sound_driver.h"
 #include "spu2_remote.h"
 
 unsigned int g_soundUpdateCount = 0;
 
+/* Unlinks a sequence and clears any sequencer slots still referencing it. */
 void stopSequence(struct Sequence *sequence)
 {
     struct SeqSlot *slot;
@@ -16,14 +19,15 @@ void stopSequence(struct Sequence *sequence)
     }
 }
 
+/* Runs updateSoundVoices once the sound driver has been initialized. */
 void updateVoicesIfEnabled(void)
 {
     if (g_soundInitialized)
         updateSoundVoices();
 }
 
-/* Sends what has changed since the last update to the sound chip, and takes back
-   the voices whose sound has ended. */
+/* Polls SPU2 key status, reclaims ended voices, and flushes pending key-off,
+   packed voice attributes, key-on (ordered for retriggers), and reverb masks. */
 void updateSoundVoices(void)
 {
     struct SoundVoiceState *state = &g_soundVoiceState;
@@ -82,8 +86,6 @@ void updateSoundVoices(void)
         ++voice;
         bit <<= 1;
     } while ((int)s < (int)(status + SOUND_VOICE_COUNT));
-    /* A retrigger can set both masks. Stop the previous sound before
-       sending the packed attribute list, then key on the new sound. */
     if (off)
         sceSpu2Remote(1, SPU2_SET_KEY, 0, off);
     for (voice = state->voices, bit = 1, i = 0; changed; ++voice, changed >>= 1, bit <<= 1) {
@@ -130,6 +132,7 @@ void updateSoundVoices(void)
     }
 }
 
+/* Splits a volume level into left and right channels using the quarter-sine pan table. */
 void panSoundVolume(union SoundVolume *volume, int level, int pan)
 {
     volume->channel.left = level * g_soundPanTable[127 - pan] >> 14;

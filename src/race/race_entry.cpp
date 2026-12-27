@@ -1,3 +1,4 @@
+/* RaceEntryCar 3D body/wheel rendering, Doppler/surface audio updates, and RaceEntryBase container. */
 #include "race.h"
 #include "car_simulation.h"
 #include "pglu.h"
@@ -25,11 +26,13 @@ void RaceEntryCar::release()
 {
 }
 
+/* Associates this entry's AutomobileCamera back-pointer with this RaceEntryCar. */
 void RaceEntryCar::bindCamera()
 {
     camera.car = this;
 }
 
+/* Selects car LOD and draws the ground shadow, body, and four steered/rotating wheels. */
 void RaceEntryCar::draw()
 {
     const float turn = 6.283185307f;
@@ -94,6 +97,7 @@ void RaceEntryCar::draw()
     pglPopMatrix();
 }
 
+/* Computes camera-space position, Doppler pitch, turbo/impact levels, and surface sounds for EntrySound. */
 void RaceEntryCar::updateSound(CameraSwitcher *view, int mode)
 {
     RaceVehicle *vehicle = this->vehicle;
@@ -205,6 +209,7 @@ RaceEntryBase::~RaceEntryBase()
     clear();
 }
 
+/* Deletes all stored RaceEntryCar instances and resets the entry count to zero. */
 void RaceEntryBase::clear()
 {
     if (cars) {
@@ -214,6 +219,7 @@ void RaceEntryBase::clear()
     count = 0;
 }
 
+/* Appends an accepted RaceEntryCar, assigns its index and sound banks, and returns the assigned index. */
 int RaceEntryBase::add(RaceEntryCar *car)
 {
     if (!accept(car))
@@ -234,6 +240,7 @@ RaceEntryCar *RaceEntryBase::create()
     return new RaceEntryCar;
 }
 
+/* Invokes the indirect callback function for every RaceEntryCar currently in the entry list. */
 void RaceEntryBase::forEach(void *context, void (**callback)(void *, RaceEntryCar *))
 {
     int count = this->count;

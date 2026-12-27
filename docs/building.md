@@ -4,7 +4,8 @@
 bytes, SHA-256 `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`) on retail demo disc `PAPX-90203`
 (CD-ROM track `.bin` SHA-256 `65bf3f91d091652a19a041f87a752e935ca39a5f2f3bdcc0feb68644194c1e50`). No disc images,
 executables, Sony PlayStation 2 SDK archives or headers, or third-party compiler binaries are committed in this
-repository. No standalone build script ships in the tree.
+repository. No standalone build script ships in the tree; `.github/workflows/verify.yml` publishes the committed
+match report exported from verified local builds without compiling in CI.
 
 ## Required external inputs
 

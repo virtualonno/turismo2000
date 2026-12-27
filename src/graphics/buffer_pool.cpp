@@ -1,3 +1,4 @@
+/* Double-buffered transient GS texture memory pool with GIF/VIF path synchronization. */
 #include "pglu.h"
 #include "app_display.h"
 #include "pglu_texture.h"
@@ -5,6 +6,7 @@
 
 EMIT_HEADER_STRINGS;
 
+/* Allocates the two 64 KiB transient GS texture buffers at fixed addresses if unallocated. */
 void TransientTextureBuffers::allocate()
 {
     if (!allocated.value) {
@@ -14,6 +16,7 @@ void TransientTextureBuffers::allocate()
     }
 }
 
+/* Frees both transient GS texture buffers when currently allocated. */
 void TransientTextureBuffers::release()
 {
     if (allocated.value) {
@@ -34,6 +37,7 @@ void TransientTextureBuffers::synchronizePaths()
     pglPath(saved);
 }
 
+/* Swaps the front and back transient GS buffer addresses and returns the selected address. */
 int TransientTextureBuffers::swap()
 {
     if (!allocated.value)
@@ -44,6 +48,7 @@ int TransientTextureBuffers::swap()
     return next;
 }
 
+/* Swaps buffers, remaps and uploads a TexFile on PATH3, synchronizes GIF/VIF paths, and flushes. */
 int TransientTextureBuffers::upload(TexFile *file)
 {
     if (!file)

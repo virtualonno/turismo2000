@@ -37,7 +37,7 @@ sequenceDiagram
   CMD->>IOP: DMA payload (if size > 0) + cmd header (SIF_DMA_ERT | SIF_DMA_INT_O)
   IOP-->>ISR: inbound SIF0 packet -> DMAC ch 5 interrupt
   ISR->>ISR: read psize, clear psize=0, copy ceil(psize/16) qwords to stack[7]
-  ISR->>ISR: rearmSifDmaChain() -> dispatch system[0..31] or user handler
+  ISR->>ISR: isceSifSetDChain() -> dispatch system[0..31] or user handler
 ```
 
 ## Outbound vs inbound packet paths
@@ -52,8 +52,8 @@ transfer.
   has landed in IOP RAM before the command descriptor triggers the IOP interrupt.
 - **Interrupt copy and rearm:** `dispatchSifCommand()` enables interrupts (`EI`), reads `n = header->psize` from the
   uncached receive buffer, returns `0` immediately when `n == 0`, clears `header->psize = 0`, copies `(n + 15) / 16`
-  16-byte quadwords into a 7-quadword (112-byte) local stack buffer, rearms SIF0 via `rearmSifDmaChain`
-  (`isceSifSetDChain`), and invokes the selected system or user callback. No inbound size check bounds `n` against the
+  16-byte quadwords into a 7-quadword (112-byte) local stack buffer, rearms SIF0 via `isceSifSetDChain`,
+  and invokes the selected system or user callback. No inbound size check bounds `n` against the
   7-quadword stack buffer; the 16..112 guard exists only on the EE send path.
 
 ### Worked boundary trace

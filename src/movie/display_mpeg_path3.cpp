@@ -1,3 +1,4 @@
+/* MPEG path-3 display timing, DMA setup, and field presentation. */
 #include "c_library.h"
 #include "ee_hw_regs.h"
 #include "ee_kernel_calls.h"
@@ -12,12 +13,11 @@ static int g_movieDisplayVerbosity = 1;
 static unsigned char g_movieDisplayList[8192] __attribute__((aligned(64)));
 static displayMpegPath3 *g_activeMovieDisplay = 0;
 
-/* Sends one field of the oldest picture at every vertical blank. */
+/* Movie VSync handler for alternating GIF field DMA. */
 extern "C" int handleMovieVblank(int channel)
 {
     displayMpegPath3 *display = g_activeMovieDisplay;
     if (display->active) {
-        /* Sample FIELD once per active interrupt, before looking up the frame. */
         const u_long csr = *(const u_long *)GS_CSR;
         int field = (csr >> GS_CSR_FIELD_O) & 1;
         VoTag *picture = voBufGetTag(&g_mpegVoBuf);
@@ -44,7 +44,7 @@ extern "C" int handleMovieVblank(int channel)
     return 0;
 }
 
-/* Releases the picture once its second field is in GS memory. */
+/* Release a movie picture after its pending field DMA completes. */
 extern "C" int handleMovieDmaDone(int channel)
 {
     displayMpegPath3 *display = g_activeMovieDisplay;
@@ -57,34 +57,36 @@ extern "C" int handleMovieDmaDone(int channel)
     return 0;
 }
 
+/* Return the next decoded movie picture's output data. */
 unsigned int *displayMpegPath3::getPicture()
 {
     return voBufGetOutputData(&g_mpegVoBuf);
 }
 
+/* Release the current decoded movie picture. */
 void displayMpegPath3::releasePicture()
 {
     voBufDecCount(&g_mpegVoBuf);
 }
 
-/* Nothing is returned, although the interface declares a result. */
-int displayMpegPath3::init(int newWidth, int newHeight, int newX, int newY, int newW, int newH,
-                           int newImageWidth, int newImageHeight)
+/* Initialize frame storage, GS state, and movie interrupt handlers. */
+int displayMpegPath3::init(int width, int height, int x, int y, int w, int h,
+                           int imageWidth, int imageHeight)
 {
-    int aw = (newWidth + 63) & ~63;
-    int ah = (newHeight + 31) & ~31;
+    int aw = (width + 63) & ~63;
+    int ah = (height + 31) & ~31;
     active = 0;
     pending = 0;
     frame[0] = 0;
     frame[1] = aw * ah >> 11;
-    imageWidth = newImageWidth;
-    imageHeight = newImageHeight;
-    x = newX;
-    y = newY;
-    w = newW;
-    h = newH;
-    width = newWidth;
-    height = newHeight;
+    this->imageWidth = imageWidth;
+    this->imageHeight = imageHeight;
+    this->x = x;
+    this->y = y;
+    this->w = w;
+    this->h = h;
+    this->width = width;
+    this->height = height;
     alignedWidth = aw;
     alignedHeight = ah;
     pglDisable(PGL_VIF_PATH);
@@ -97,8 +99,8 @@ int displayMpegPath3::init(int newWidth, int newHeight, int newX, int newY, int 
     PGL_PUT(p, GS_REG_PRMODECONT, 1);
     PGL_PUT(p, GS_REG_FRAME, ((long)alignedWidth >> 6) << 16);
     PGL_PUT(p, GS_REG_SCISSOR,
-            ((unsigned long)(width - 1) << 16) |
-            ((unsigned long)(2 * alignedHeight + 3 * height) << 48));
+            ((unsigned long)(this->width - 1) << 16) |
+            ((unsigned long)(2 * alignedHeight + 3 * this->height) << 48));
     pglEndFrame();
     pglExecute(0);
     g_activeMovieDisplay = this;
@@ -119,6 +121,7 @@ int displayMpegPath3::init(int newWidth, int newHeight, int newX, int newY, int 
     EI();
 }
 
+/* Stop movie display output and remove its interrupt handlers. */
 int displayMpegPath3::fini()
 {
     clear(0);
@@ -129,6 +132,7 @@ int displayMpegPath3::fini()
     EI();
 }
 
+/* Build the GIF DMA tags for one decoded movie image. */
 int displayMpegPath3::makeTag(void *base, unsigned int size, void *image, unsigned int, int field)
 {
     unsigned int bytes;
@@ -144,6 +148,7 @@ int displayMpegPath3::makeTag(void *base, unsigned int size, void *image, unsign
     return result;
 }
 
+/* Clear the active movie frame and present it. */
 void displayMpegPath3::clear(unsigned int color)
 {
     pglDMABuffer((PglPacket *)EE_UNCACHED(g_movieDisplayList), DISPLAY_LIST_SIZE);
@@ -159,6 +164,7 @@ void displayMpegPath3::clear(unsigned int color)
     pglExecute(0);
 }
 
+/* Prepare field presentation and activate movie VSync handling. */
 void displayMpegPath3::start(int field)
 {
     while (pglSyncFrames(0) == field)
@@ -178,6 +184,7 @@ void displayMpegPath3::start(int field)
     pglSetDisplayRect(0, 0, 640, 448);
 }
 
+/* Deactivate movie field presentation and clear its missed count. */
 void displayMpegPath3::stop()
 {
     missed = 0;

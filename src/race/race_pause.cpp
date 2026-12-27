@@ -1,23 +1,28 @@
+/* Provides the race pause selection state, controller handling, and overlay renderer. */
 #include "game_font.h"
 #include "race_pause.h"
 #include "vtable.h"
 
 EMIT_HEADER_STRINGS;
 
+/* Constructs the pause menu with Continue selected. */
 RacePause::RacePause()
 {
     reset();
 }
 
+/* The pause menu owns no resources. */
 RacePause::~RacePause()
 {
 }
 
+/* Restores the default Continue selection. */
 void RacePause::reset()
 {
     selection = CONTINUE;
 }
 
+/* Applies navigation and returns the selected action or cancellation state. */
 int RacePause::update(Control *control)
 {
     int buttons = control->getPressedButtons();
@@ -40,6 +45,7 @@ static unsigned int g_pauseBackdropColors[4] = { 0x50000000, 0x50000000, 0x50000
 static short g_pauseLinePositions[4][2] = { { 0, 0 }, { 52, 28 }, { 74, 52 }, { 0, 0 } };
 static const char *g_pauseLineTexts[3] = { "", "Continue", "Exit" };
 
+/* Draws the translucent pause panel and its two selectable labels. */
 void RacePause::draw(BackgroundSurface *surface, RaceContext *, RaceCameraBase *)
 {
     surface->bindDrawFrame();
@@ -70,6 +76,7 @@ void RacePause::draw(BackgroundSurface *surface, RaceContext *, RaceCameraBase *
     pglDisable(PGL_BLEND);
 }
 
+/* Returns the current pause-menu selection. */
 int RacePause::getSelection()
 {
     return selection;

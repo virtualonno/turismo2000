@@ -5,10 +5,12 @@
 #include "pgl.h"
 #include "vtable.h"
 
+/* Menu MPEG image renderer and texture-coordinate builder. */
 EMIT_HEADER_STRINGS;
 
 using namespace gt2k_menu;
 
+/* Converts the movie dimensions to normalized texture coordinates. */
 void MpegImage::buildTexCoords(float uv[][2])
 {
     uv[0][0] = 0.0f;
@@ -23,6 +25,7 @@ void MpegImage::buildTexCoords(float uv[][2])
     uv[3][1] = bottom;
 }
 
+/* Updates the menu movie, uploads its frame, and draws the textured quad. */
 void MpegImage::draw()
 {
     if (g_menuMovie.update()) {

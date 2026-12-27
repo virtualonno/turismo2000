@@ -14,18 +14,14 @@
  */
 
 /*
- * isnanf(x) returns 1 is x is nan, else 0;
+ * isnanf(x) returns 1 if x is NaN, else 0;
  * no branching!
  */
 
 #include "fdlibm.h"
 
-#ifdef __STDC__
-	int isnanf(float x)
-#else
-	int isnanf(x)
-	float x;
-#endif
+int
+isnanf(float x)
 {
 	__int32_t ix;
 	GET_FLOAT_WORD(ix,x);
@@ -36,12 +32,8 @@
 
 #ifdef _DOUBLE_IS_32BITS
 
-#ifdef __STDC__
-	int isnan(double x)
-#else
-	int isnan(x)
-	double x;
-#endif
+int
+isnan(double x)
 {
 	return isnanf((float) x);
 }

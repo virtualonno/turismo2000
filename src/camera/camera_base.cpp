@@ -1,3 +1,4 @@
+/* Default no-op virtual interface for CameraBase. */
 #include "camera.h"
 
 CameraBase::~CameraBase()

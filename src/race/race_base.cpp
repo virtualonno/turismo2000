@@ -1,3 +1,4 @@
+/* Base RaceBase frame-object lifecycle, race startup, sound control, and thread completion. */
 #include "ee_kernel_calls.h"
 #include "race.h"
 
@@ -15,12 +16,13 @@ RaceBase::~RaceBase()
 {
 }
 
-void RaceBase::start(int newMode)
+/* Loads the course, binds entry vehicles/cameras/models, initializes simulation, and starts sounds. */
+void RaceBase::start(int mode)
 {
     RaceContext *race = context;
     paused = 0;
     RaceCourse *course = race->course;
-    mode = newMode;
+    this->mode = mode;
     course->load();
     int count = race->entries->count;
     for (int i = 0; i < count; ++i) {
@@ -34,13 +36,15 @@ void RaceBase::start(int newMode)
     startSounds();
 }
 
-void RaceBase::finish(int newResult)
+/* Records the race result, detaches the active frame object, and wakes the owning thread. */
+void RaceBase::finish(int result)
 {
-    result = newResult;
+    this->result = result;
     setFrameObject(0);
     WakeupThread(threadId);
 }
 
+/* Starts engine and tire audio channels for every car entry in the race. */
 void RaceBase::startSounds()
 {
     RaceContext *race = context;
@@ -48,6 +52,7 @@ void RaceBase::startSounds()
         race->entries->getEntry(i)->startSound();
 }
 
+/* Stops engine and tire audio channels for every car entry in the race. */
 void RaceBase::stopSounds()
 {
     RaceContext *race = context;

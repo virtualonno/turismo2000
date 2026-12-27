@@ -1,3 +1,4 @@
+/* Implements bounded menu selection movement with wraparound and clamped endpoints. */
 #include "menu_range.h"
 #include "vtable.h"
 
@@ -5,6 +6,7 @@ EMIT_HEADER_STRINGS;
 
 using namespace gt2k_menu;
 
+/* Advance the menu index with wraparound or clamped bounds. */
 int MenuRange::step(int delta)
 {
     int old = index;

@@ -1,3 +1,4 @@
+/* Bootstraps IOP, display, sound, car data, and the opening/menu/race state loop. */
 #include <libcdvd.h>
 #include <sifdev.h>
 #include <sifrpc.h>
@@ -14,12 +15,14 @@
 
 EMIT_HEADER_STRINGS;
 
+/* Loads the car archive and adds its race heap allocation to the race arena. */
 extern "C" void initializeCarData()
 {
     loadCarModels("car.dat");
     addRaceHeapMemory(malloc(0x8000), 0x4000);
 }
 
+/* Builds an uppercase cdrom path for an IOP module, loads it through SIF, and exits on failure. */
 extern "C" void loadIopModule(const char *name)
 {
     static const char kPrefix[9] __attribute__((aligned(8))) = "cdrom0:\\";
@@ -47,6 +50,7 @@ extern "C" void loadIopModule(const char *name)
 
 static unsigned char g_cdCallbackThreadStack[8192] __attribute__((aligned(16)));
 
+/* Reboots and synchronizes the IOP, resets CD access, installs the EE callback stack, and loads the required IOP modules. */
 extern "C" void initializeIop()
 {
     sceSifInitRpc(0);
@@ -70,6 +74,7 @@ extern "C" void initializeIop()
 
 enum GameStep { STEP_OPENING, STEP_MENU, STEP_RACE, STEP_REPLAY, STEP_DEMO };
 
+/* Initializes platform services, starts the frame thread, and cycles opening, menu, race, replay, and demo states. */
 int main(int argc, char **argv)
 {
     initializeIop();

@@ -23,8 +23,9 @@ flowchart TD
 
 ## `pdistd::formatToTarget()` and `PrintTarget`
 
-- **8-byte argument stride:** `formatToTarget()` reads varargs via `GET_ARG(type)` (`*(type *)((args += 8) - 8)`),
-  matching MIPS EABI64 64-bit register save slots even for 32-bit `int`, `short`, and `%F` float-bit inputs.
+- **8-byte argument stride:** `formatToTarget()` reads varargs via `nextFormatArg<T>(args)` (advancing `args += 8` and
+  reading `*(T *)(args - 8)`), matching MIPS EABI64 64-bit register save slots even for 32-bit `int`, `short`, and `%F`
+  float-bit inputs.
 - **No NUL terminator:** `formatToTarget()` breaks when `*format == 0` without passing `0` to `PrintTarget::put()`.
   Formatting `"AB"` into a 3-byte buffer containing `"xyz"` returns `2` and leaves `"ABz"` ([findings.md](../findings.md)).
   `drawSpeed()` explicitly zeroes all 64 stack bytes before calling `sprintf()`, `drawTimeLimit()` zeroes its first

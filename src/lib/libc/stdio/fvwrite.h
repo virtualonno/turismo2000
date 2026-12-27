@@ -32,7 +32,7 @@ struct __suio {
 };
 
 
-extern int _EXFUN(__sfvwrite,(FILE *, struct __suio *));
-extern int _EXFUN(__swsetup,(FILE *));
+extern int __sfvwrite(FILE *, struct __suio *);
+extern int __swsetup(FILE *);
 
 

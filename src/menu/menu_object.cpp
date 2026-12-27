@@ -1,3 +1,4 @@
+/* ObjectRoot maintains the hierarchical doubly linked menu-object tree and dispatches its update and draw phases. */
 #pragma implementation "gt2k_menu.h"
 
 #include "gt2k_menu.h"
@@ -10,13 +11,13 @@ using gt2k_menu::ObjectRoot;
 
 void Object::insertAfter(Object *object)
 {
-    prev = object;
+    previous = object;
     next = object->next;
     if (object->next)
-        object->next->prev = this;
+        object->next->previous = this;
     object->next = this;
     parent = object->parent;
-    if (parent->last == prev)
+    if (parent->last == previous)
         parent->last = this;
 }
 
@@ -25,7 +26,7 @@ void Object::appendTo(Object *parent)
     Object *last = parent->last;
 
     if (last) {
-        prev = last;
+        previous = last;
         next = 0;
         last->next = this;
     } else {
@@ -69,11 +70,11 @@ void ObjectRoot::updateList(Object *parent, Object *object)
             if (object == parent->first)
                 parent->first = object->next;
             if (object == parent->last)
-                parent->last = object->prev;
-            if (object->prev)
-                object->prev->next = object->next;
+                parent->last = object->previous;
+            if (object->previous)
+                object->previous->next = object->next;
             if (object->next)
-                object->next->prev = object->prev;
+                object->next->previous = object->previous;
             next = object->next;
             delete object;
         } else {

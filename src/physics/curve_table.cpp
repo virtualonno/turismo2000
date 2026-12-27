@@ -1,5 +1,7 @@
+/* Integer fixed-point curve lookup helpers. */
 #include "fixed_point.h"
 
+/* Interpolate an integer curve with endpoint clamping and a wide product. */
 extern "C" int interpolateIntCurve(const CurveInt *curve, int value)
 {
     unsigned short hi = curve->count - 1;

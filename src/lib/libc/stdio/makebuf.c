@@ -34,8 +34,7 @@
  */
 
 void
-__smakebuf (fp)
-     FILE *fp;
+__smakebuf (FILE *fp)
 {
   size_t size, couldbetty;
   _PTR p;

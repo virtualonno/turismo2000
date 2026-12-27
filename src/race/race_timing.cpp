@@ -1,7 +1,9 @@
+/* Race clock, sector ordering, lap crossings, and wrong-way progress tracking. */
 #include "car_simulation.h"
 #include "race_course.h"
 #include "race_simulation.h"
 
+/* Reset the race clock and per-sector timing state. */
 extern "C" void resetRaceTiming(RaceSimulation *race)
 {
     race->clock = 0;
@@ -15,6 +17,7 @@ extern "C" void resetRaceTiming(RaceSimulation *race)
     race->rollingStart = 0;
 }
 
+/* Insert a car's sector time in lap order while preserving time order. */
 extern "C" void recordSectorCrossing(RaceSimulation *race, int index, int lap, int sector,
                                      unsigned int time, unsigned int elapsed)
 {
@@ -45,6 +48,7 @@ extern "C" void recordSectorCrossing(RaceSimulation *race, int index, int lap, i
     }
 }
 
+/* Process forward and reverse line crossings, sector splits, and lap completion. */
 extern "C" int processLapAndSplitCrossings(RaceSimulation *race, int index, int previous)
 {
     CarState *car = &race->vehicles[index].state;
@@ -87,8 +91,7 @@ extern "C" int processLapAndSplitCrossings(RaceSimulation *race, int index, int 
             if (!car->finished) {
                 unsigned int time = (race->clock + delta) / 3;
                 unsigned int elapsed = time - car->lapStartTime;
-                /* GT2 passed this 12-bit crossing fraction to finish timing.
-                   Unused here, but the second division keeps span live in EE GCC. */
+                /* Retain the crossing fraction calculation used by the original timing path. */
                 int fraction = (distance << 12) / span;
                 int lap = car->lap;
                 car->lap++;
@@ -115,6 +118,7 @@ enum {
     STOPPED_SPEED = 3 * KMH * (3 * KMH) >> 12
 };
 
+/* Project one car onto course distance and update lap direction warnings. */
 extern "C" void updateCarTrackProgress(RaceSimulation *race, int index)
 {
     CoursePosition query;
@@ -140,12 +144,14 @@ extern "C" void updateCarTrackProgress(RaceSimulation *race, int index)
     }
 }
 
+/* Update course progress for cars in current race order. */
 extern "C" void updateRaceTrackProgress(RaceSimulation *race)
 {
     for (int i = 0; i < race->vehicleCount; ++i)
         updateCarTrackProgress(race, race->order[i]);
 }
 
+/* Advance the race clock by one simulation frame. */
 unsigned int advanceRaceClock(RaceSimulation *race)
 {
     return race->clock += CLOCK_STEP;

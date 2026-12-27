@@ -1,6 +1,8 @@
+/* Lap time mm:ss:mmm formatting and no-op split/lap completion hooks. */
 #include "c_library.h"
 #include "race_simulation.h"
 
+/* Formats milliseconds as "mm:ss:mmm", or "--:--:---" when time equals NO_LAP_TIME. */
 extern "C" void formatLapTime(char *out, int time)
 {
     if (time == NO_LAP_TIME) {
@@ -58,6 +60,7 @@ extern "C" void recordSplitTime(RaceSimulation *, int, int, int, unsigned int, u
 {
 }
 
+/* No-op lap completion hook invoked on start/finish crossing in this demo build. */
 extern "C" void handleLapCompletion(RaceSimulation *, int, int, unsigned int, unsigned int,
                                     short, int)
 {

@@ -39,6 +39,7 @@ static void createMenuRisingImage15(MenuScriptObject *parent);
 static void createMenuRisingImage7(MenuScriptObject *parent);
 static void createMenuRisingImage5(MenuScriptObject *parent);
 
+/* MenuScriptCommand arrays are immutable tracks that screen helpers start and stop. */
 static const MenuScriptCommand kMenuFadeInScript[] = {
     { MENU_SCRIPT_SET_RECT, { { 0 } }, { 0.0f, 0.0f, MENU_WIDTH, MENU_HEIGHT } },
     { MENU_SCRIPT_SET_COLOR, { { 0 } }, { 0.0f, 0.0f, 0.0f, 1.0f } },
@@ -477,6 +478,7 @@ static void setMenuTransitionSignalPositive(MenuScriptObject *)
     g_menuTransitionSignal = 1;
 }
 
+/* Returns false once a one-shot animation completion signal has been consumed. */
 static int pollMenuTransitionPending()
 {
     if (g_menuTransitionSignal) {
@@ -1082,6 +1084,7 @@ enum {
     SHOULDER_BUTTONS = BUTTON_L1 | BUTTON_L2 | BUTTON_R1 | BUTTON_R2
 };
 
+/* Create the persistent layer tree; screen handlers only change its active tracks. */
 void TaikenSequence::initialize()
 {
     for (int i = 0; i < LAYER_COUNT; ++i)
@@ -1445,6 +1448,7 @@ void TaikenSequence::release()
     g_controllerManager.detach(&control);
 }
 
+/* Dispatch the current screen's phase machine and then mirror the selected options to the showroom. */
 void TaikenSequence::update()
 {
     if (g_menuMovie.player)

@@ -1,3 +1,4 @@
+/* GS texture sampling, wrap, mipmap LOD, and alpha-expansion parameter updates. */
 #include "pgl_context.h"
 
 void pglTexParameter(int param, int value)

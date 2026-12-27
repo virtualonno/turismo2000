@@ -1,3 +1,4 @@
+/* Scrolling menu side-ruler drawable with damped spring motion and repeating row texture. */
 #pragma implementation "side_ruler.h"
 
 #include "control.h"
@@ -39,6 +40,7 @@ void SideRuler::buildTexCoords(float uv[][2], float rows)
     uv[3][1] = getTextureBottom() * rows;
 }
 
+/* Updates Transitive<1> state and integrates damped spring motion toward the selected row. */
 void SideRuler::update()
 {
     Transitive<1>::update();
@@ -64,6 +66,7 @@ static inline float wrap(float value, float period)
     return ((int)(value * scale) & 0xffff) / scale;
 }
 
+/* Draws the vertically repeating ruler strip wrapped to the current spring position. */
 void SideRuler::draw()
 {
     Drawable::draw();

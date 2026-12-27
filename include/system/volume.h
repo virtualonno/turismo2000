@@ -16,7 +16,7 @@ void openVolume(const char *name);
 /* Without a destination, the file goes to new memory from malloc. A size of 0 stands
    for the file's own, rounded up to sectors; otherwise it is the size of that memory.
    Returns the file's address, or 0. */
-void *loadVolumeFile(const char *path, void *dst, int size);
+void *loadVolumeFile(const char *path, void *destination, int size);
 
 /* Returns the size and stores the first sector, or returns -1. */
 int findVolumeFile(const char *path, int *sector);

@@ -57,7 +57,7 @@ void pglSetLightVector(struct PglContext *ctx, struct PglLight *light, unsigned 
 #define LOAD_VECTOR() EE_VU0_LOAD_VF2_NI(v.vector)
 #define TRANSFORM() vu0TransformVf2ByCurMatrix()
 #define NORMALIZE() vu0NormalizeLightVector()
-#define STORE_VECTOR(dst) EE_VU0_STORE_VF2_MEM(dst)
+#define STORE_VECTOR(destination) EE_VU0_STORE_VF2_MEM(destination)
     v.vector = value;
     switch (property) {
     case PGL_AMBIENT:

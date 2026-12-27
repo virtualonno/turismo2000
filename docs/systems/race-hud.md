@@ -55,7 +55,7 @@ flowchart LR
    `drawTimeLimit()`, which switches colour to red below `10` seconds and draws `"GAME OVER"` whenever `seconds == 0`:
    - At `599` frames: `599 / 60 = 9` seconds (red text, no `"GAME OVER"`).
    - At `60` frames: `60 / 60 = 1` second.
-   - At `59` frames: `59 / 60 = 0` seconds — the HUD displays `0 sec.` and `"GAME OVER"`, while
+   - At `59` frames: `59 / 60 = 0` seconds — the HUD displays `0sec.` and `"GAME OVER"`, while
      `RaceContext::isTimeUp()` (`timeLimit && timeRemaining <= 0`) remains `0` for another 59 frames.
    - At `0` frames (with `timeLimit > 0`): both `drawTimeLimit()` and `isTimeUp()` agree.
 

@@ -1,6 +1,8 @@
+/* Q12 orientation-axis and signed-angle helpers for the vehicle simulation. */
 #include "fixed_point.h"
 
 /* Every product and sum of two products rounds towards zero once. */
+/* Build forward, right, and up body axes from heading, roll, and pitch angles. */
 extern "C" void buildOrientationAxesQ12(short *forward, short *right, short *up,
                                         int pitch, int roll, int heading)
 {
@@ -27,6 +29,7 @@ extern "C" void buildOrientationAxesQ12(short *forward, short *right, short *up,
     up[2] = mulShift<12>(cr, cp);
 }
 
+/* Normalize an angle to the signed half-turn interval. */
 extern "C" int wrapSignedAngle(int angle)
 {
     if (angle < -2048) {
@@ -41,6 +44,7 @@ extern "C" int wrapSignedAngle(int angle)
     return angle;
 }
 
+/* Return the shortest signed difference between two turn angles. */
 extern "C" int getAngleDifference(int a, int b)
 {
     int d = wrapSignedAngle(a) - wrapSignedAngle(b);

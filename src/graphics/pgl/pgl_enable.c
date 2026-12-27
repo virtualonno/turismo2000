@@ -1,7 +1,9 @@
+/* Updates PGL capability bits and the dependent GS and VU rendering state. */
 #include "pgl_context.h"
 
 #define PGL_MARK_LIGHTS(ctx, bits) do { (ctx)->lightState |= (bits); } while (0)
 
+/* Enables a PGL capability and marks or selects the dependent rendering state. */
 void pglEnable(unsigned int cap)
 {
     struct PglContext *ctx = &gPglContext;

@@ -1,3 +1,4 @@
+/* PS2 libpad PSPort hardware polling, controller type/pressure detection, and actuator alignment. */
 #include <eetypes.h>
 #include <libpad.h>
 #include "control.h"
@@ -22,6 +23,7 @@ static const PadType kPadTypes[] = {
 };
 static unsigned char g_padDmaBuffers[8][256] __attribute__((aligned(16)));
 
+/* Opens the libpad port with its 16-byte aligned DMA buffer and resets ID and actuator count. */
 int ControlManagerClass::PSPort::open()
 {
     int result = scePadPortOpen(port, slot, (u_long128 *)g_padDmaBuffers[(port << 2) | slot]);
@@ -30,6 +32,7 @@ int ControlManagerClass::PSPort::open()
     return result;
 }
 
+/* Reads pad report, classifies controller ID, enables pressure mode, aligns actuators, and drives motors. */
 void ControlManagerClass::PSPort::update()
 {
     if (scePadRead(port, slot, report) <= 0 || report[0]) {
@@ -74,6 +77,7 @@ void ControlManagerClass::PSPort::update()
     }
 }
 
+/* Copies port connection state, inverted digital buttons, and 16 analog channels into a Control. */
 void ControlManagerClass::PSPort::read(Control *control)
 {
     control->state = state;
@@ -94,6 +98,7 @@ void ControlManagerClass::PSPort::read(Control *control)
     }
 }
 
+/* Zeroes all MOTOR_COUNT pending motor vibration levels for this port. */
 void ControlManagerClass::PSPort::clearMotors()
 {
     unsigned char *motor = &motors[MOTOR_COUNT - 1];

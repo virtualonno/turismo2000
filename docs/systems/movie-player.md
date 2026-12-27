@@ -52,7 +52,7 @@ each menu frame calls `tmpMpeg::wake()` to step decoding incrementally.
    `READ_SECTORS * CdvdStream::SECTOR_SIZE = 32 * 2048 = 65536` bytes.
    - With `unread > 0` and `readBufBeginPut()` returning `65535` free bytes, `65535 >= 65536` is false and `sceCdStRead()`
      is skipped.
-   - At `65536` free bytes, `sceCdStRead(32, dst, 1, &error)` executes. If it returns `31` sectors, `nread` converts to
+   - At `65536` free bytes, `sceCdStRead(32, destination, 1, &error)` executes. If it returns `31` sectors, `nread` converts to
      `31 * 2048 = 63488` bytes, `readBufEndPut()` advances `put` and `count` by `63488`, and `unread` decreases by
      `63488`.
 2. **512-byte IOP audio transfer granularity (`audioDecSendToIOP()`, `src/movie/movie_audio_transfer.c`):**

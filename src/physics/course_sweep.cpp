@@ -1,9 +1,11 @@
+/* Corner-to-corner wall sweeps for vehicle collision detection. */
 #include "car_simulation.h"
 #include "race_course.h"
 
 /* Follows the four corners of the car from their last to their current places. Returns a bit
    for each one that hit a wall, and stores the direction of the wall that was hit most
    squarely. */
+/* Trace all four corner motions and select the earliest wall contact and direction. */
 extern "C" int probeCornerWallHits(RaceCourse *course, CarState *car, int *fraction, int *corner)
 {
     CourseWallQuery queries[4];

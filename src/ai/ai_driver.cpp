@@ -1,6 +1,8 @@
+/* Driver input shaping, clutch engagement, and steering/pedal control updates. */
 #include "car_simulation.h"
 #include "fixed_point.h"
 
+/* Set clutch engagement for the simulated transmission and start-state rules. */
 void updateClutchEngagement(CarState *car, DriverInput *, GearRequest *, int)
 {
     CarPhysics *physics = &car->physics;
@@ -18,6 +20,7 @@ void updateClutchEngagement(CarState *car, DriverInput *, GearRequest *, int)
     }
 }
 
+/* Set regulated-transmission clutch engagement from brake, speed, and race state. */
 extern "C" void updateSpeedBasedClutch(CarState *car)
 {
     if (car->countdownActive || car->startDelay || car->drivingMode == AI_MODE_STOPPED) {
@@ -75,6 +78,7 @@ void updateDriverInputIndicators(CarState *car, DriverInput *input)
     }
 }
 
+/* Convert driver input into bounded steering, pedal, clutch, and gear requests. */
 void processDriverInput(RaceVehicle *vehicle, CarState *car, DriverInput *input,
                         GearRequest *request)
 {
@@ -269,6 +273,7 @@ void processDriverInput(RaceVehicle *vehicle, CarState *car, DriverInput *input,
     }
 }
 
+/* Apply processed driver requests and copy braking to all wheels. */
 void applyDriverInput(RaceVehicle *vehicle, CarState *car, DriverInput *input)
 {
     processDriverInput(vehicle, car, input, &car->gearRequest);
@@ -277,6 +282,7 @@ void applyDriverInput(RaceVehicle *vehicle, CarState *car, DriverInput *input)
         car->wheels[i].brakeInput = car->brakeInput;
 }
 
+/* Read the active controller and dispatch player or AI control for the vehicle. */
 void updateVehicleControls(RaceVehicle *vehicle)
 {
     CarState *car = &vehicle->state;

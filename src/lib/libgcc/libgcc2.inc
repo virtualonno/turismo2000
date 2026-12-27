@@ -144,7 +144,7 @@ typedef union
 
 #endif /* udiv or mul */
 
-extern DItype __fixunssfdi (SFtype a);
+extern DItype __fixunssfdi (SFtype original_a);
 extern DItype __fixunsdfdi (DFtype a);
 #if LIBGCC2_LONG_DOUBLE_TYPE_SIZE == 96
 extern DItype __fixunsxfdi (XFtype a);
@@ -306,22 +306,22 @@ __muldi3 (DItype u, DItype v)
 #ifdef L_udiv_w_sdiv
 #if defined (sdiv_qrnnd)
 USItype
-__udiv_w_sdiv (USItype *rp, USItype a1, USItype a0, USItype d)
+__udiv_w_sdiv (USItype *rp, USItype dividend_high, USItype dividend_low, USItype d)
 {
   USItype q, r;
   USItype c0, c1, b1;
 
   if ((SItype) d >= 0)
     {
-      if (a1 < d - a1 - (a0 >> (SI_TYPE_SIZE - 1)))
+      if (dividend_high < d - dividend_high - (dividend_low >> (SI_TYPE_SIZE - 1)))
 	{
 	  /* dividend, divisor, and quotient are nonnegative */
-	  sdiv_qrnnd (q, r, a1, a0, d);
+	  sdiv_qrnnd (q, r, dividend_high, dividend_low, d);
 	}
       else
 	{
-	  /* Compute c1*2^32 + c0 = a1*2^32 + a0 - 2^31*d */
-	  sub_ddmmss (c1, c0, a1, a0, d >> 1, d << (SI_TYPE_SIZE - 1));
+	  /* Compute c1*2^32 + c0 = dividend_high*2^32 + dividend_low - 2^31*d */
+	  sub_ddmmss (c1, c0, dividend_high, dividend_low, d >> 1, d << (SI_TYPE_SIZE - 1));
 	  /* Divide (c1*2^32 + c0) by d */
 	  sdiv_qrnnd (q, r, c1, c0, d);
 	  /* Add 2^31 to quotient */
@@ -331,14 +331,14 @@ __udiv_w_sdiv (USItype *rp, USItype a1, USItype a0, USItype d)
   else
     {
       b1 = d >> 1;			/* d/2, between 2^30 and 2^31 - 1 */
-      c1 = a1 >> 1;			/* A/2 */
-      c0 = (a1 << (SI_TYPE_SIZE - 1)) + (a0 >> 1);
+      c1 = dividend_high >> 1;		/* A/2 */
+      c0 = (dividend_high << (SI_TYPE_SIZE - 1)) + (dividend_low >> 1);
 
-      if (a1 < b1)			/* A < 2^32*b1, so A/2 < 2^31*b1 */
+      if (dividend_high < b1)		/* A < 2^32*b1, so A/2 < 2^31*b1 */
 	{
 	  sdiv_qrnnd (q, r, c1, c0, b1); /* (A/2) / (d/2) */
 
-	  r = 2*r + (a0 & 1);		/* Remainder from A/(2*b1) */
+	  r = 2*r + (dividend_low & 1);	/* Remainder from A/(2*b1) */
 	  if ((d & 1) != 0)
 	    {
 	      if (r >= q)
@@ -365,7 +365,7 @@ __udiv_w_sdiv (USItype *rp, USItype a1, USItype a0, USItype d)
 	  q = ~q;			/* (A/2)/b1 */
 	  r = (b1 - 1) - r;
 
-	  r = 2*r + (a0 & 1);		/* A/(2*b1) */
+	  r = 2*r + (dividend_low & 1);	/* A/(2*b1) */
 
 	  if ((d & 1) != 0)
 	    {
@@ -384,16 +384,16 @@ __udiv_w_sdiv (USItype *rp, USItype a1, USItype a0, USItype d)
 	    }
 	}
       else				/* Implies c1 = b1 */
-	{				/* Hence a1 = d - 1 = 2*b1 - 1 */
-	  if (a0 >= -d)
+	{				/* Hence dividend_high = d - 1 = 2*b1 - 1 */
+	  if (dividend_low >= -d)
 	    {
 	      q = -1;
-	      r = a0 + d;
+	      r = dividend_low + d;
 	    }
 	  else
 	    {
 	      q = -2;
-	      r = a0 + 2*d;
+	      r = dividend_low + 2*d;
 	    }
 	}
     }
@@ -405,8 +405,8 @@ __udiv_w_sdiv (USItype *rp, USItype a1, USItype a0, USItype d)
 /* If sdiv_qrnnd doesn't exist, define dummy __udiv_w_sdiv.  */
 USItype
 __udiv_w_sdiv (USItype *rp __attribute__ ((__unused__)),
-	       USItype a1 __attribute__ ((__unused__)),
-	       USItype a0 __attribute__ ((__unused__)),
+	       USItype dividend_high __attribute__ ((__unused__)),
+	       USItype dividend_low __attribute__ ((__unused__)),
 	       USItype d __attribute__ ((__unused__)))
 {
   return 0;
@@ -1898,7 +1898,7 @@ __bb_exit_trace_func ()
     {
       long time_value;
       const struct bb_func *p;
-      int printed_something = 0;
+      int printed_header = 0;
       struct bb *ptr;
       long blk;
 
@@ -1918,10 +1918,10 @@ __bb_exit_trace_func ()
                 }
             }
   
-          if (!printed_something)
+          if (!printed_header)
             {
               fprintf (file, "Functions in `bb.in' not executed during basic block profiling on %s\n", ctime ((void *) &time_value));
-              printed_something = 1;
+              printed_header = 1;
             }
 
           fprintf (file, "\tFunction %s", p->funcname);
@@ -3021,7 +3021,7 @@ __default_terminate ()
   abort ();
 }
 
-void (*__terminate_func)() = __default_terminate;
+void (*__terminate_func)(void) = __default_terminate;
 
 void
 __terminate ()
@@ -3118,7 +3118,7 @@ __get_eh_context ()
 /* Get and set the language specific info pointer. */
 
 void **
-__get_eh_info ()
+__get_eh_info (void)
 {
   struct eh_context *eh = (*get_eh_context) ();
   return &eh->info;

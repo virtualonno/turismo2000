@@ -112,7 +112,7 @@ void pglFinish(void)
 
 void pglWaitVBlank(void)
 {
-    struct PglWaiter waiter, *prev, *p;
+    struct PglWaiter waiter, *previous, *p;
     struct PglDisplayState *queue = &gPglDisplay;
     int id = GetThreadId();
 
@@ -124,11 +124,11 @@ void pglWaitVBlank(void)
     CancelWakeupThread(id);
     SleepThread();
     pglDisableInterrupts();
-    prev = 0;
+    previous = 0;
     for (p = queue->waiters; p; p = p->next) {
         if (p->id == id) {
-            if (prev)
-                prev->next = p->next;
+            if (previous)
+                previous->next = p->next;
             else
                 queue->waiters = p->next;
             break;

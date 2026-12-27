@@ -11,10 +11,10 @@
  * ====================================================
  */
 
-/* Test floating-point values for NaN, infinity, and finiteness (double and float). */
+/* Test a double-precision floating-point value for NaN. */
 
 /*
- * isnan(x) returns 1 is x is nan, else 0;
+ * isnan(x) returns 1 if x is NaN, else 0;
  * no branching!
  */
 
@@ -22,12 +22,8 @@
 
 #ifndef _DOUBLE_IS_32BITS
 
-#ifdef __STDC__
-	int isnan(double x)
-#else
-	int isnan(x)
-	double x;
-#endif
+int
+isnan(double x)
 {
 	__int32_t hx,lx;
 	EXTRACT_WORDS(hx,lx,x);

@@ -1,5 +1,6 @@
 #include "car_setup.h"
 
+/* Converts the AI driver parameter row for gripGroup into Q12/Q16 fixed-point settings. */
 void loadAiDriverSettings(AiDriverSettings *settings, int gripGroup)
 {
     const AiDriverSpec *spec = &g_aiDriverSpecs[gripGroup];
@@ -21,6 +22,7 @@ void loadAiDriverSettings(AiDriverSettings *settings, int gripGroup)
     settings->tractionGain = (spec->tractionGain << 12) / 10;
 }
 
+/* Applies per-race AI braking and speed adjustments from RaceSettings. */
 void applyAiDriverSettings(AiDriverSettings *settings, int gripGroup, const RaceSettings *race)
 {
     int percent = 100;
@@ -42,6 +44,7 @@ void applyAiDriverSettings(AiDriverSettings *settings, int gripGroup, const Race
     }
 }
 
+/* AI driver parameters per CarGripGroup (rows 0-3) plus a dirt preset (row 4). */
 struct AiDriverSpec g_aiDriverSpecs[5] __attribute__((aligned(4))) = {
     { 100, 100, 100, 120, 100, 0, 90, 15, 50, 20, 10, 20, 75, 40, 100, 0 },
     { 100, 105, 100, 170,  50, 0, 90, 17, 45, 20, 10, 20, 75, 40, 100, 0 },

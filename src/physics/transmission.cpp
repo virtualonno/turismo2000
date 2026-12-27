@@ -13,12 +13,14 @@ static inline char decodeDifferentialType(int letter)
     return code;
 }
 
+/* Converts both axle differential code letters in CarSpec to DifferentialType indices. */
 void decodeDifferentialTypeCodes(CarSpec *spec)
 {
     for (int i = 0; i < sizeof(spec->differentials); ++i)
         spec->differentials[i] = decodeDifferentialType(spec->differentials[i]);
 }
 
+/* Converts both axle DifferentialType indices in CarSpec back to their code letters. */
 void encodeDifferentialTypeCodes(CarSpec *spec)
 {
     unsigned char *p = (unsigned char *)spec->differentials;
@@ -28,6 +30,7 @@ void encodeDifferentialTypeCodes(CarSpec *spec)
     }
 }
 
+/* Recomputes spec->gearRatios for gearTopSpeed when gearsAdjustable is enabled. */
 int tryRecalculateGearRatios(CarSpec *spec, int flags)
 {
     if (!spec->gearsAdjustable)
@@ -47,6 +50,7 @@ int tryRecalculateGearRatios(CarSpec *spec, int flags)
     return 1;
 }
 
+/* Builds CarTransmission drivetrain layout, locks, ratios, inertias, and downshift RPMs. */
 extern "C" void buildTransmissionData(CarSpec *spec, CarTransmission *transmission,
                                       EngineCurve *engine, int flags)
 {
@@ -211,4 +215,5 @@ extern "C" void buildTransmissionData(CarSpec *spec, CarTransmission *transmissi
     }
 }
 
+/* Single-character differential type codes indexed by DifferentialType. */
 char g_differentialTypeCodes[8] = { 'f', 'r', 'n', 'm', 'h', 'v', 'y', 't' };

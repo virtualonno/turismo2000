@@ -27,7 +27,7 @@ flowchart TD
   temporary 512 KiB stack buffer (`0x80000 + 64`), relocates it for `g_nextSampleAddress`, copies only the compact
   `headerSize` prefix into `g_soundBankMemory` (re-relocating in place), uploads `sampleSize` ADPCM bytes into SPU2 RAM
   via `uploadSoundSamples()`, and advances `g_nextSampleAddress` by `(sampleSize + 63) & ~63`.
-- **Race CD stream (`playRaceMusic()`, `src/sdk/libsdr/sound_command.c`):** sends `CD_STREAM_OPEN` (`0x1009`) with
+- **Race CD stream (`playRaceMusic()` in `src/app/sound_banks.cpp` -> `openCdStream()` / `playCdStream()` / `stopCdStream()` in `src/sdk/libsdr/sound_rpc.c`):** sends `CD_STREAM_OPEN` (`0x1009`) with
   `g_raceMusicFile[0].size - 38400` and `sector`, sets stream volume to `SOUND_VOLUME_MAX`, and sends `CD_STREAM_PLAY`
   (`0x1010`). `stopRaceMusic()` sends `CD_STREAM_STOP` (`0x1011`). Because streaming runs inside `CDSTREAM.IRX` on the
   IOP, EE code establishes only the requested byte length and RPC arguments, not the IOP decoder output.
@@ -51,4 +51,4 @@ flowchart TD
      `sceSifSetDma`, waits for completion (`sceSifDmaStat(id) >= 0`), issues `SPU2_SET_TRANSFER_ADDRESS`,
      `SPU2_SET_TRANSFER_MODE(0)`, `SPU2_WRITE(buffer, 65)`, `SPU2_WAIT_TRANSFER(1)`, and frees the 128-byte IOP buffer.
 
-Proof: `src/app/sound_banks.cpp`, `initializeSound()`, `playRaceMusic()`, `stopRaceMusic()`, `playMenuMusic()`, `stopMenuMusic()`, `playMenuSound()`; `src/sound/bank_upload.c`, `startVolumeFade()`, `stepVolumeFade()`, `uploadSoundSamples()`, `relocateInstrumentBank()`, `getNotePitch()`; `src/sound/sequencer.c`, `relocateEngineBank()`, `relocateSequenceBank()`, `openSequence()`, `stepSequenceTracks()`, `updateSequencer()`; `src/sound/sound_voice_params.cpp`, `loadSoundBankFile()`, `loadSoundBank()`; `src/sdk/libsdr/sound_command.c`, `openCdStream()`, `playCdStream()`, `stopCdStream()`; `src/sdk/libsdr/sound_rpc.c`; `include/sound/game_sound.h`, `include/sound/sound_driver.h`, `include/sound/cd_stream.h`, `include/sound/spu2_remote.h`.
+Proof: `src/app/sound_banks.cpp`, `initializeSound()`, `playRaceMusic()`, `stopRaceMusic()`, `playMenuMusic()`, `stopMenuMusic()`, `playMenuSound()`; `src/sound/bank_upload.c`, `startVolumeFade()`, `stepVolumeFade()`, `uploadSoundSamples()`, `relocateInstrumentBank()`, `getNotePitch()`; `src/sound/sequencer.c`, `relocateEngineBank()`, `relocateSequenceBank()`, `openSequence()`, `stepSequenceTracks()`, `updateSequencer()`; `src/sound/sound_voice_params.cpp`, `loadSoundBankFile()`, `loadSoundBank()`; `src/sdk/libsdr/sound_command.c`, `setCdStreamCallback()`; `src/sdk/libsdr/sound_rpc.c`, `openCdStream()`, `playCdStream()`, `stopCdStream()`; `include/sound/game_sound.h`, `include/sound/sound_driver.h`, `include/sound/cd_stream.h`, `include/sound/spu2_remote.h`.

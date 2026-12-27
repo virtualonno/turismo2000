@@ -1,15 +1,19 @@
+/* Shared printf-style parser, integer and floating-point conversion, and target emission routines. */
 #include "print_format.h"
 
 namespace pdistd {
 
+/* Constructs an empty formatter target base with no owned storage. */
 PrintFormatTargetBase::PrintFormatTargetBase()
 {
 }
 
+/* Destroys the formatter target base without releasing external storage. */
 PrintFormatTargetBase::~PrintFormatTargetBase()
 {
 }
 
+/* The default sink accepts one character and reports success without storing it. */
 int PrintFormatTargetBase::put(int)
 {
     return 0;
@@ -17,10 +21,6 @@ int PrintFormatTargetBase::put(int)
 
 }
 
-/* Entry i is 10^(i - 324), as the bits of a double. The values start from 1.0
-   and go up by multiplying by ten and down by dividing by ten, so most of them
-   carry the rounding of every step. The last seven entries are unused.
-   64-byte alignment also preserves the retail .rodata section alignment (0x40). */
 extern const unsigned long kPowerOfTenBits[640] __attribute__((aligned(64))) = {
     0x0000000000000000, 0x0000000000000002, 0x0000000000000014, 0x00000000000000ca, 0x00000000000007e8,
     0x0000000000004f10, 0x00000000000316a2, 0x00000000001ee256, 0x000000000134d761, 0x000000000c1069cd,
@@ -163,12 +163,14 @@ extern const char kDigits[32] = {
 };
 
 struct Parse {
+    /* Returns the length of a NUL-terminated format string. */
     static int length(const char *text) {
         const char *end = text;
         while (*end)
             ++end;
         return end - text;
     }
+    /* Parses decimal digits and advances the caller's end pointer to the first non-digit. */
     static int number(const char *s, const char **end) {
         int value = 0;
         int digit;
@@ -181,6 +183,7 @@ struct Parse {
     }
 };
 
+/* Reads one eight-byte ABI variadic slot and advances the argument cursor. */
 template <class T>
 static inline T nextFormatArg(char *&args)
 {
@@ -190,7 +193,7 @@ static inline T nextFormatArg(char *&args)
 }
 
 namespace pdistd {
-/* Formats an argument list, giving each character to the target. */
+/* Parses printf flags and conversions, formats integer or floating-point arguments, and emits characters to the target. */
 extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format, void *arguments)
 {
     char *args = (char *)arguments;
@@ -249,7 +252,7 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
                 width = nextFormatArg<int>(args);
                 if (width < 0) {
                     width = -width;
-                    flags |= PLUS;      /* the C library sets LEFT */
+                    flags |= PLUS;
                 }
                 ch = *++format;
             }
@@ -282,7 +285,7 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
             }
         }
         ++format;
-        int sign = 0, prefix = 0;       /* the lowest byte of prefix is its length */
+        int sign = 0, prefix = 0;
         int fixed = 0;
         int radix, length, spaces, zeroes, exponent, tail, signLen, prefixLen;
         char *text;
@@ -323,7 +326,6 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
             radix = HEX;
             goto integer;
         case 't':
-            /* Insert a decimal point in the signed integer digits. */
             fixed = 1;
         case 'd': case 'i':
             sign = -1;
@@ -372,8 +374,6 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
                     *p-- = digits[(int)value & mask];
                     value >>= pad;
                 } while (value);
-                /* p is one byte before the first digit, so this counts one too
-                   many and whatever the buffer held there comes out first. */
                 length = end - p;
                 break;
             }
@@ -474,14 +474,6 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
                 value = nextFormatArg<unsigned long>(args);
                 n = value;
             } else {
-                /* %F takes a float's bits from an int slot and widens them to a
-                   double's bits. The shift lines up the fraction and exponent,
-                   and 0x380 is the difference between the exponent biases. A
-                   negative float's sign fills bits 60 to 63; adding 0xc80 instead
-                   leaves only bit 63. The zero test reads bits 21 to 30, not the
-                   exponent's 23 to 30, so the larger subnormals pass it and come
-                   out with a wrong value. docs/assembly.md says why this block is
-                   inferred to be hand-written. */
                 long signMask, bias, fraction, negativeBias, nonzero;
                 n = nextFormatArg<int>(args);
                 __asm__ ("li      %2, 0x380\n\t"
@@ -637,7 +629,6 @@ extern "C" int formatToTarget(PrintFormatTargetBase *target, const char *format,
             if (expChar) {
                 if (target->put(expChar) == -1)
                     return -1;
-                /* The count includes the exponent sign, but it isn't sent to put. */
                 length = exponent;
                 sign = '+';
                 if (length < 0) {

@@ -1,3 +1,4 @@
+/* Builds the menu peak-light effect from a sampled screen patch and a glow disc. */
 #pragma implementation "peak_light.h"
 
 #include "peak_light.h"

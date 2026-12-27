@@ -1,3 +1,4 @@
+/* Per-light vector and scalar property dispatch for PGL_LIGHT0..PGL_LIGHT0+7. */
 #include "pgl_context.h"
 
 void pglLightfv(unsigned int light, unsigned int property, const float *params)

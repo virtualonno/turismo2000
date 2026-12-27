@@ -1,5 +1,7 @@
+/* Alpha test, blending, destination alpha test, and color/depth write-mask controls. */
 #include "pgl_context.h"
 
+/* Configures GS TEST.ATST and scales ref (1.0 -> 0x80) into TEST.AREF. */
 void pglAlphaFunc(unsigned int func, float ref)
 {
     struct PglContext *ctx = &gPglContext;
@@ -13,6 +15,7 @@ void pglAlphaFunc(unsigned int func, float ref)
     ctx->dirty |= PGL_DIRTY_TEST;
 }
 
+/* Sets GS ALPHA blend mode and scales the fixed blend factor (1.0 -> 0x80). */
 void pglBlendFunc(unsigned int mode, float ref)
 {
     struct PglContext *ctx = &gPglContext;
@@ -24,21 +27,23 @@ void pglBlendFunc(unsigned int mode, float ref)
     ctx->dirty |= PGL_DIRTY_ALPHA;
 }
 
+/* Configures GS destination alpha test (TEST.DATM) for the 0.5 threshold. */
 void pglDestinationAlphaFunc(unsigned int func, float ref)
 {
     struct PglContext *ctx = &gPglContext;
 
     if (ref != 0.5f)
-        printf("%s: Unsupported ref value.\n", "pglDestinationAlphaFunc");
+        PGL_ERROR("pglDestinationAlphaFunc", "Unsupported ref value");
     if (func == PGL_GEQUAL)
         ctx->test.datm = 1;
     else if (func == PGL_LESS)
         ctx->test.datm = 0;
     else
-        printf("%s: Unsupported function.\n", "pglDestinationAlphaFunc");
+        PGL_ERROR("pglDestinationAlphaFunc", "Unsupported function");
     ctx->dirty |= PGL_DIRTY_TEST;
 }
 
+/* Packs per-channel write enables into an ABGR mask and updates FRAME.FBMSK. */
 void pglColorMask(unsigned char r, unsigned char g, unsigned char b, unsigned char a)
 {
     unsigned int mask = 0;
@@ -53,6 +58,7 @@ void pglColorMask(unsigned char r, unsigned char g, unsigned char b, unsigned ch
     pglSetFrameMask(mask);
 }
 
+/* Writes the bitwise complement of mask into GS FRAME.FBMSK (1 inhibits writes). */
 void pglSetFrameMask(unsigned int mask)
 {
     struct PglContext *ctx = &gPglContext;
@@ -60,6 +66,7 @@ void pglSetFrameMask(unsigned int mask)
     ctx->dirty |= PGL_DIRTY_FRAME;
 }
 
+/* Enables or inhibits Z-buffer writes and syncs ZBUF.ZMSK while depth test is active. */
 void pglDepthMask(unsigned char enable)
 {
     struct PglContext *ctx = &gPglContext;

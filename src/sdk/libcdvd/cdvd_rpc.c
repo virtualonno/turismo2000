@@ -1,3 +1,4 @@
+/* Sony libcdvd RPC client: command serialization, callback delivery, sector reads, TOC access, and streaming. */
 #include "sif_internal.h"
 #include "ee_kernel_calls.h"
 #include <libcdvd.h>
@@ -135,6 +136,7 @@ static struct CdStreamRequest gCdStreamRequest __attribute__((aligned(64)));
 int sceCdStStat(void);
 int sceCdStream(int sector, int count, unsigned char *data, int command, sceCdRMode *mode);
 
+/* Install the user callback after the N-command channel is idle and return the previous callback. */
 int *sceCdCallback(void (*callback)(int))
 {
     void (*previous)(int);
@@ -146,6 +148,7 @@ int *sceCdCallback(void (*callback)(int))
     return (int *)previous;
 }
 
+/* Complete an asynchronous CDVD command and signal the command and user-callback waiters. */
 void cd_callback(void *arg)
 {
     gCdvdActiveCommand = *(int *)arg;
@@ -158,6 +161,7 @@ void cd_callback(void *arg)
     gCdvdActiveCommand = CDVD_FUNCTION_NONE;
 }
 
+/* Wait for callback work and dispatch the saved CDVD command to the user callback. */
 void _Cdvd_cbLoop(void *arg)
 {
     for (;;) {
@@ -173,6 +177,7 @@ void _Cdvd_cbLoop(void *arg)
     }
 }
 
+/* Create the callback thread or change its priority and return whether it was created. */
 int sceCdInitEeCB(int priority, void *stack, int stackSize)
 {
     int created = 1;
@@ -194,25 +199,27 @@ int sceCdInitEeCB(int priority, void *stack, int stackSize)
     return created;
 }
 
+/* Copy partial sector edges from the uncached callback buffer and complete the read callback. */
 void cd_read_intr(void *arg)
 {
     struct CdReadEdges *edges = (struct CdReadEdges *)UNCACHED_ALIAS(arg);
-    unsigned char *dst;
+    unsigned char *destination;
     int i;
 
     if (edges->first > 0) {
-        dst = edges->start;
+        destination = edges->start;
         for (i = 0; i < edges->first; i++)
-            dst[i] = edges->head[i];
+            destination[i] = edges->head[i];
     }
     if (edges->last > 0) {
-        dst = edges->end;
+        destination = edges->end;
         for (i = 0; i < edges->last; i++)
-            dst[i] = edges->tail[i];
+            destination[i] = edges->tail[i];
     }
     cd_callback((int *)&gCdvdActiveCommand);
 }
 
+/* Create the serialized N-command, S-command, and callback semaphores. */
 void cmd_sem_init(void)
 {
     struct SemaParam sema;
@@ -229,6 +236,7 @@ void cmd_sem_init(void)
     }
 }
 
+/* Delete the CDVD semaphores and wake the callback thread so it exits. */
 void cdvd_exit(void)
 {
     DeleteSema(gCdvdNCmdSema);
@@ -238,6 +246,7 @@ void cdvd_exit(void)
     iWakeupThread(gCdvdCallbackThreadId);
 }
 
+/* Convert a logical block number to BCD minute, second, and sector fields. */
 sceCdlLOCCD *sceCdIntToPos(int lbn, sceCdlLOCCD *pos)
 {
     lbn += 150;
@@ -249,15 +258,17 @@ sceCdlLOCCD *sceCdIntToPos(int lbn, sceCdlLOCCD *pos)
     return pos;
 }
 
+/* Convert BCD minute, second, and sector fields back to a logical block number. */
 int sceCdPosToInt(sceCdlLOCCD *pos)
 {
     return (btoi(pos->minute) * 60 + btoi(pos->second)) * 75 + btoi(pos->sector) - 150;
 }
 
+/* CDVD file-search RPC wrapper returning the requested file record. */
 int sceCdSearchFile(sceCdlFILE *file, const char *name)
 {
     int i, result, len;
-    char *src, *dst;
+    char *src, *destination;
 
     cmd_sem_init();
     result = PollSema(gCdvdNCmdSema);
@@ -304,9 +315,9 @@ int sceCdSearchFile(sceCdlFILE *file, const char *name)
         return 0;
     }
     src = (char *)&gCdvdSearchFileRequest.file;
-    dst = (char *)file;
+    destination = (char *)file;
     for (i = 0; i < sizeof(*file); i++)
-        *dst++ = *src++;
+        *destination++ = *src++;
     if (gCdvdDebugLevel > 0)
         printf("search name %s\n", file->name);
     if (gCdvdDebugLevel > 0)
@@ -318,6 +329,7 @@ int sceCdSearchFile(sceCdlFILE *file, const char *name)
     return result;
 }
 
+/* Reserve the N-command channel, verify it is idle, and bind the N-command RPC. */
 int ncmd_prechk(void)
 {
     int i, result;
@@ -354,6 +366,7 @@ int ncmd_prechk(void)
     return 1;
 }
 
+/* Query disk readiness through the serialized N-command RPC. */
 int sceCdNcmdDiskReady(void)
 {
     if (!ncmd_prechk())
@@ -367,6 +380,7 @@ int sceCdNcmdDiskReady(void)
     return *(int *)UNCACHED_ALIAS(gCdvdNCmdRpcReply);
 }
 
+/* Return the shared read position while an asynchronous read is active. */
 unsigned int sceCdGetReadPos(void)
 {
     if (gCdvdActiveCommand == CDVD_FUNCTION_READ)
@@ -374,6 +388,7 @@ unsigned int sceCdGetReadPos(void)
     return 0;
 }
 
+/* Start an asynchronous sector read with cache management and partial-sector edge handling. */
 int sceCdRead(unsigned int lbn, unsigned int sectors, void *buffer, sceCdRMode *mode)
 {
     int size;
@@ -424,6 +439,7 @@ int sceCdRead(unsigned int lbn, unsigned int sectors, void *buffer, sceCdRMode *
     return 1;
 }
 
+/* Start an asynchronous sector read whose destination is IOP memory. */
 int sceCdReadIOPm(unsigned int lbn, unsigned int sectors, void *buffer, sceCdRMode *mode)
 {
     if (sceCdNcmdDiskReady() == CDVD_DISK_NOT_READY)
@@ -455,6 +471,7 @@ int sceCdReadIOPm(unsigned int lbn, unsigned int sectors, void *buffer, sceCdRMo
     return 1;
 }
 
+/* Fetch the disc table of contents through RPC and copy its available size to the caller. */
 int sceCdGetToc(unsigned char *toc)
 {
     int result;
@@ -482,6 +499,7 @@ int sceCdGetToc(unsigned char *toc)
     return result;
 }
 
+/* Start an asynchronous seek to a logical block number. */
 int sceCdSeek(unsigned int lbn)
 {
     if (sceCdNcmdDiskReady() == CDVD_DISK_NOT_READY)
@@ -504,6 +522,7 @@ int sceCdSeek(unsigned int lbn)
     return 1;
 }
 
+/* Start an asynchronous drive standby command. */
 int sceCdStandby(void)
 {
     if (sceCdNcmdDiskReady() == CDVD_DISK_NOT_READY)
@@ -523,6 +542,7 @@ int sceCdStandby(void)
     return 1;
 }
 
+/* Start an asynchronous drive stop command. */
 int sceCdStop(void)
 {
     if (sceCdNcmdDiskReady() == CDVD_DISK_NOT_READY)
@@ -542,6 +562,7 @@ int sceCdStop(void)
     return 1;
 }
 
+/* Start an asynchronous drive pause command. */
 int sceCdPause(void)
 {
     if (sceCdNcmdDiskReady() == CDVD_DISK_NOT_READY)
@@ -561,6 +582,7 @@ int sceCdPause(void)
     return 1;
 }
 
+/* Wait for or query completion of the N-command RPC channel. */
 int sceCdSync(int mode)
 {
     if (mode == 0) {
@@ -575,6 +597,7 @@ int sceCdSync(int mode)
     return 0;
 }
 
+/* Wait for or query completion of the S-command RPC channel. */
 int sceCdSyncS(int mode)
 {
     if (mode == 0) {
@@ -587,6 +610,7 @@ int sceCdSyncS(int mode)
     return sceSifCheckStatRpc(&gCdSCmdRpcClient.rpcd);
 }
 
+/* Reserve the S-command channel, verify it is idle, and bind the S-command RPC. */
 int scmd_prechk(void)
 {
     int i, result;
@@ -623,6 +647,7 @@ int scmd_prechk(void)
     return 1;
 }
 
+/* Bind and initialize the CDVD RPC services, then create command semaphores. */
 int sceCdInit(int mode)
 {
     int i;
@@ -674,6 +699,7 @@ int sceCdInit(int mode)
     return 1;
 }
 
+/* Query drive readiness through the serialized S-command RPC. */
 int sceCdDiskReady(int mode)
 {
     int i, result;
@@ -721,6 +747,7 @@ int sceCdDiskReady(int mode)
     return *(int *)UNCACHED_ALIAS(gCdSCmdRpcReply);
 }
 
+/* Send the S-command break request and return its result. */
 int sceCdBreak(void)
 {
     if (!scmd_prechk())
@@ -733,6 +760,7 @@ int sceCdBreak(void)
     return *(int *)UNCACHED_ALIAS(gCdSCmdRpcReply);
 }
 
+/* Send the S-command disk-type request and return its result. */
 int sceCdGetDiskType(void)
 {
     if (!scmd_prechk())
@@ -746,6 +774,7 @@ int sceCdGetDiskType(void)
     return *(int *)UNCACHED_ALIAS(gCdSCmdRpcReply);
 }
 
+/* Send the S-command status request and return the drive status. */
 int sceCdStatus(void)
 {
     int status;
@@ -762,6 +791,7 @@ int sceCdStatus(void)
     return status;
 }
 
+/* Send the S-command error request and return the drive error code. */
 int sceCdGetError(void)
 {
     if (!scmd_prechk())
@@ -775,6 +805,7 @@ int sceCdGetError(void)
     return *(int *)UNCACHED_ALIAS(gCdSCmdRpcReply);
 }
 
+/* Read the drive clock record through the S-command RPC. */
 int sceCdReadClock(sceCdCLOCK *rtc)
 {
     int result;
@@ -796,6 +827,7 @@ int sceCdReadClock(sceCdCLOCK *rtc)
     return result;
 }
 
+/* Send a tray request and optionally return the tray-change flag. */
 int sceCdTrayReq(int param, unsigned int *trayCheck)
 {
     int result;
@@ -816,27 +848,32 @@ int sceCdTrayReq(int param, unsigned int *trayCheck)
     return result;
 }
 
+/* Initialize CD streaming with the default stream mode. */
 int sceCdStInit(unsigned int sectors, unsigned int banks, unsigned int iopBuffer)
 {
     return sceCdStream(sectors, banks, (unsigned char *)iopBuffer, CDVD_STREAM_INIT,
                        gCdvdDefaultStreamMode);
 }
 
+/* Start CD streaming at a sector with the requested read mode. */
 int sceCdStStart(unsigned int sector, sceCdRMode *mode)
 {
     return sceCdStream(sector, 0, 0, CDVD_STREAM_START, mode);
 }
 
+/* Seek the active CD stream to a sector. */
 int sceCdStSeek(unsigned int sector)
 {
     return sceCdStream(sector, 0, 0, CDVD_STREAM_SEEK, gCdvdDefaultStreamMode);
 }
 
+/* Stop the active CD stream. */
 int sceCdStStop(void)
 {
     return sceCdStream(0, 0, 0, CDVD_STREAM_STOP, gCdvdDefaultStreamMode);
 }
 
+/* Read streaming sectors in one or repeated blocks and return the block count and error. */
 int sceCdStRead(unsigned int size, unsigned int *buffer, unsigned int mode, unsigned int *error)
 {
     unsigned int count, result, err;
@@ -872,6 +909,7 @@ int sceCdStRead(unsigned int size, unsigned int *buffer, unsigned int mode, unsi
     return count;
 }
 
+/* Query the status of the active CD stream. */
 int sceCdStStat(void)
 {
     if (gCdvdDebugLevel > 0)
@@ -879,6 +917,7 @@ int sceCdStStat(void)
     return sceCdStream(0, 0, 0, CDVD_STREAM_STATUS, gCdvdDefaultStreamMode);
 }
 
+/* CDVD streaming RPC wrapper for start, read, stop, seek, init, and status commands. */
 int sceCdStream(int sector, int count, unsigned char *data, int command, sceCdRMode *mode)
 {
     int result;

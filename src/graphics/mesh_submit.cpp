@@ -1,3 +1,4 @@
+/* Mesh relocation and VU0-frustum-culled multi-pass strip submission. */
 #include "ee_fpu.h"
 #include "ee_vu0.h"
 #include "pglu.h"
@@ -46,6 +47,7 @@ extern "C" void relocateMeshPart(MeshPart *part, int offset)
     }
 }
 
+/* Relocates a mesh's parts, strip lists, and material highlight tables in place. */
 extern "C" void relocateMesh(Mesh *mesh)
 {
     int offset = (int)mesh - (int)mesh->base;
@@ -84,27 +86,28 @@ static float g_reflectionLightDiffuse[4] = { 0.45f, 0.35f, 0.3f, 1.0f };
 
 namespace {
 struct PartClip {
-    static int test(MeshCorner *p) {
-        return vu0ClipCornerSplit(p->xy, p->z) & CLIP_ALL;
+    static int test(MeshCorner *corner) {
+        return vu0ClipCornerSplit(corner->xy, corner->z) & CLIP_ALL;
     }
 };
 
 struct MeshClip {
-    static int test(MeshCorner *p) {
-        return vu0ClipCornerFused(p->xy, p->z) & CLIP_ALL;
+    static int test(MeshCorner *corner) {
+        return vu0ClipCornerFused(corner->xy, corner->z) & CLIP_ALL;
     }
 };
 
 }
 
+/* Culls and draws one mesh part across its solid, blended, reflection, and overlay strips. */
 extern "C" void drawMeshPart(Mesh *mesh, int index)
 {
     int common = CLIP_ALL;
     pgluLoadVuTransform();
     vu0Nop();
-    MeshCorner *p = mesh->parts[index].corners;
-    for (int i = 0; i < 8; ++i, ++p) {
-        int flags = PartClip::test(p);
+    MeshCorner *corner = mesh->parts[index].corners;
+    for (int i = 0; i < 8; ++i, ++corner) {
+        int flags = PartClip::test(corner);
         if (flags & g_meshRejectClipFlag)
             return;
         common &= flags;
@@ -141,6 +144,7 @@ extern "C" void drawMeshPart(Mesh *mesh, int index)
     pglDisable(PGL_BLEND);
 }
 
+/* Tests every part bounding box with VU0 and submits visible parts by render pass. */
 extern "C" void drawMesh(Mesh *mesh)
 {
     unsigned char *clip = (unsigned char *)__builtin_alloca(mesh->partCount);
@@ -149,17 +153,17 @@ extern "C" void drawMesh(Mesh *mesh)
     vu0Nop();
     for (i = 0; i < mesh->partCount; i++) {
         clip[i] = CLIP_ALL;
-        MeshCorner *p = mesh->parts[i].corners;
+        MeshCorner *corner = mesh->parts[i].corners;
         int j = 0;
         do {
-            int flags = MeshClip::test(p);
+            int flags = MeshClip::test(corner);
             int mask = g_meshRejectClipFlag & CLIP_FAR;
             if (mask & flags) {
                 SET_PART_CLIP(clip, i, CLIP_FAR);
                 break;
             }
             clip[i] &= flags;
-            ++p;
+            ++corner;
         } while (++j < 8);
     }
 
@@ -214,12 +218,12 @@ extern "C" float getMeshPartWidth(Mesh *mesh, int index)
 {
     pgluLoadVuTransform();
     vu0Nop();
-    MeshCorner *p = mesh->parts[index].corners;
+    MeshCorner *corner = mesh->parts[index].corners;
     float right = -100.0f, left = 100.0f;
-    for (int i = 7; i >= 0; --i, ++p) {
+    for (int i = 7; i >= 0; --i, ++corner) {
         /* Each 12-byte corner is only word-aligned. Pack XY below Z
            for the transform in vf24..vf27; only projected X is needed. */
-        float x = vu0ProjectCornerX(p->xy, p->z);
+        float x = vu0ProjectCornerX(corner->xy, corner->z);
         right = maxFloat(right, x);
         left = minFloat(left, x);
     }

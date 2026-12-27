@@ -1,3 +1,4 @@
+/* DWARF 2 constants for tags, forms, attributes, expressions, and CFI. */
 /* Declarations and definitions of codes relating to the DWARF2 symbolic
    debugging information format.
    Copyright (C) 1992, 1993, 1995, 1996, 1997 Free Software Foundation, Inc.
@@ -27,7 +28,7 @@ Boston, MA 02111-1307, USA.  */
    by UNIX International.  Copies of this specification are available from
    UNIX International, 20 Waterview Boulevard, Parsippany, NJ, 07054.  */
 
-/* Shared DWARF constants header; do not add prototypes. */
+/* DWARF 2 constants for tags, forms, attributes, expressions, and CFI. */
 
 /* Tag names and codes.  */
 

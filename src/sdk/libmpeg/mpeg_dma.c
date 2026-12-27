@@ -1,3 +1,5 @@
+/* libmpeg reference-image buffer setup, IPU DMA hooks, and picture/slice macroblock decode pipeline. */
+
 #include "mpeg_decode.h"
 
 #define UNCACHED(address)   ((unsigned char *)EE_UNCACHED(address))
@@ -33,6 +35,7 @@ void _initRefImages(MpegRefImage *forwardFrame, MpegRefImage *backwardFrame,
     bidirBottom->data = UNCACHED(bidirBottomAddr);
 }
 
+/* Default callback to halt IPU DMA for an sceMpeg instance. */
 void _defStopDMA(sceMpeg *mp)
 {
     MpegDecoder *decoder = mp->sys;
@@ -40,6 +43,7 @@ void _defStopDMA(sceMpeg *mp)
     sceIpuStopDMA(&decoder->dma);
 }
 
+/* Default callback to restart IPU DMA for an sceMpeg instance. */
 void _defRestartDMA(sceMpeg *mp)
 {
     MpegDecoder *decoder = mp->sys;
@@ -63,11 +67,11 @@ void _doMC(int index)
     if (SLOT.intra && SLOT.skip)
         _Error("intra && skip MB\n");
     if (SLOT.intra)
-        _copyRefImage(SLOT.dst, SLOT.samples);
+        _copyRefImage(SLOT.destination, SLOT.samples);
     else if (SLOT.skip)
-        _copyRefImage(SLOT.dst, gMpegPrediction);
+        _copyRefImage(SLOT.destination, gMpegPrediction);
     else
-        _copyAddRefImage(SLOT.dst, gMpegPrediction, SLOT.samples);
+        _copyAddRefImage(SLOT.destination, gMpegPrediction, SLOT.samples);
 }
 
 #undef SLOT
@@ -96,6 +100,7 @@ int _pictureData0(int frame)
     return result == MPEG_SLICE_DONE;
 }
 
+/* Decodes all macroblocks in one MPEG slice, pipelining IPU decode with _doMC on the prior slot. */
 int _slice0(int frame, int count)
 {
     int pmv[2][2][2], fieldSelect[2][2], dmvector[2];
@@ -152,4 +157,5 @@ int _slice0(int frame, int count)
     }
 }
 
+/* Double-buffered macroblock decode/motion-compensation queue. */
 MpegMacroblockQueue gMpegMacroblockQueue = { { { 0 } }, 0, 0 };

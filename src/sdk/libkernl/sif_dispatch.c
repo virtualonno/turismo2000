@@ -1,3 +1,4 @@
+/* SIF command dispatch, handler tables, and IOP command-buffer DMA. */
 #include <eekernel.h>
 #include <eeregs.h>
 #include "sif_internal.h"

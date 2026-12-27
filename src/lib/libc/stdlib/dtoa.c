@@ -1,3 +1,4 @@
+/* David Gay's correctly rounded IEEE double-to-decimal conversion and quotient helper. */
 /****************************************************************
  *
  * The author of this software is David M. Gay.
@@ -32,6 +33,7 @@
 #include <string.h>
 #include "mprec.h"
 
+/* Subtract a multiple of the big-integer divisor and return the single-digit quotient. */
 static int
 quorem (_Bigint *b, _Bigint *S)
 {
@@ -96,7 +98,7 @@ quorem (_Bigint *b, _Bigint *S)
 	  b->_wds = n;
 	}
     }
-  if (cmp (b, S) >= 0)
+  if (__mcmp (b, S) >= 0)
     {
       q++;
       borrow = 0;
@@ -174,6 +176,7 @@ quorem (_Bigint *b, _Bigint *S)
  */
 
 
+/* Convert a double to a correctly rounded decimal string using the reentrant allocator state. */
 char *
 _dtoa_r (struct _reent *ptr,
          double _d,
@@ -202,7 +205,7 @@ _dtoa_r (struct _reent *ptr,
     {
       ptr->_result->_k = ptr->_result_k;
       ptr->_result->_maxwds = 1 << ptr->_result_k;
-      Bfree (ptr, ptr->_result);
+      _Bfree (ptr, ptr->_result);
       ptr->_result = 0;
     }
 
@@ -250,7 +253,7 @@ _dtoa_r (struct _reent *ptr,
       return s;
     }
 
-  b = d2b (ptr, d.d, &be, &bbits);
+  b = _d2b (ptr, d.d, &be, &bbits);
 #ifdef Sudden_Underflow
   i = (int) (word0 (d) >> Exp_shift1 & (Exp_mask >> Exp_shift1));
 #else
@@ -261,7 +264,7 @@ _dtoa_r (struct _reent *ptr,
       word0 (d2) &= Frac_mask1;
       word0 (d2) |= Exp_11;
 #ifdef IBM
-      if (j = 11 - hi0bits (word0 (d2) & Frac_mask))
+      if (j = 11 - _hi0bits (word0 (d2) & Frac_mask))
 	d2.d /= 1 << j;
 #endif
 
@@ -380,7 +383,7 @@ _dtoa_r (struct _reent *ptr,
   for (ptr->_result_k = 0; sizeof (_Bigint) - sizeof (ULong) + j <= i;
        j <<= 1)
     ptr->_result_k++;
-  ptr->_result = Balloc (ptr, ptr->_result_k);
+  ptr->_result = _Balloc (ptr, ptr->_result_k);
   s = s0 = (char *) ptr->_result;
 
   if (ilim >= 0 && ilim <= Quick_max && try_quick)
@@ -579,7 +582,7 @@ _dtoa_r (struct _reent *ptr,
 	}
       b2 += i;
       s2 += i;
-      mhi = i2b (ptr, 1);
+      mhi = _i2b (ptr, 1);
     }
   if (m2 > 0 && s2 > 0)
     {
@@ -594,20 +597,20 @@ _dtoa_r (struct _reent *ptr,
 	{
 	  if (m5 > 0)
 	    {
-	      mhi = pow5mult (ptr, mhi, m5);
-	      b1 = mult (ptr, mhi, b);
-	      Bfree (ptr, b);
+	      mhi = _pow5mult (ptr, mhi, m5);
+	      b1 = _multiply (ptr, mhi, b);
+	      _Bfree (ptr, b);
 	      b = b1;
 	    }
 	  if (j = b5 - m5)
-	    b = pow5mult (ptr, b, j);
+	    b = _pow5mult (ptr, b, j);
 	}
       else
-	b = pow5mult (ptr, b, b5);
+	b = _pow5mult (ptr, b, b5);
     }
-  S = i2b (ptr, 1);
+  S = _i2b (ptr, 1);
   if (s5 > 0)
-    S = pow5mult (ptr, S, s5);
+    S = _pow5mult (ptr, S, s5);
 
   /* Check for special case that d is a normalized power of 2. */
 
@@ -637,10 +640,10 @@ _dtoa_r (struct _reent *ptr,
    */
 
 #ifdef Pack_32
-  if (i = ((s5 ? 32 - hi0bits (S->_x[S->_wds - 1]) : 1) + s2) & 0x1f)
+  if (i = ((s5 ? 32 - _hi0bits (S->_x[S->_wds - 1]) : 1) + s2) & 0x1f)
     i = 32 - i;
 #else
-  if (i = ((s5 ? 32 - hi0bits (S->_x[S->_wds - 1]) : 1) + s2) & 0xf)
+  if (i = ((s5 ? 32 - _hi0bits (S->_x[S->_wds - 1]) : 1) + s2) & 0xf)
     i = 16 - i;
 #endif
   if (i > 4)
@@ -658,23 +661,23 @@ _dtoa_r (struct _reent *ptr,
       s2 += i;
     }
   if (b2 > 0)
-    b = lshift (ptr, b, b2);
+    b = _lshift (ptr, b, b2);
   if (s2 > 0)
-    S = lshift (ptr, S, s2);
+    S = _lshift (ptr, S, s2);
   if (k_check)
     {
-      if (cmp (b, S) < 0)
+      if (__mcmp (b, S) < 0)
 	{
 	  k--;
-	  b = multadd (ptr, b, 10, 0);	/* we botched the k estimate */
+	  b = _multadd (ptr, b, 10, 0);	/* we botched the k estimate */
 	  if (leftright)
-	    mhi = multadd (ptr, mhi, 10, 0);
+	    mhi = _multadd (ptr, mhi, 10, 0);
 	  ilim = ilim1;
 	}
     }
   if (ilim <= 0 && mode > 2)
     {
-      if (ilim < 0 || cmp (b, S = multadd (ptr, S, 5, 0)) <= 0)
+      if (ilim < 0 || __mcmp (b, S = _multadd (ptr, S, 5, 0)) <= 0)
 	{
 	  /* no digits, fcvt style */
 	no_digits:
@@ -689,7 +692,7 @@ _dtoa_r (struct _reent *ptr,
   if (leftright)
     {
       if (m2 > 0)
-	mhi = lshift (ptr, mhi, m2);
+	mhi = _lshift (ptr, mhi, m2);
 
       /* Compute mlo -- check for special case
        * that d is a normalized power of 2.
@@ -698,9 +701,9 @@ _dtoa_r (struct _reent *ptr,
       mlo = mhi;
       if (spec_case)
 	{
-	  mhi = Balloc (ptr, mhi->_k);
+	  mhi = _Balloc (ptr, mhi->_k);
 	  Bcopy (mhi, mlo);
-	  mhi = lshift (ptr, mhi, Log2P);
+	  mhi = _lshift (ptr, mhi, Log2P);
 	}
 
       for (i = 1;; i++)
@@ -709,10 +712,10 @@ _dtoa_r (struct _reent *ptr,
 	  /* Do we yet have the shortest decimal string
 	   * that will round to d?
 	   */
-	  j = cmp (b, mlo);
-	  delta = diff (ptr, S, mhi);
-	  j1 = delta->_sign ? 1 : cmp (b, delta);
-	  Bfree (ptr, delta);
+	  j = __mcmp (b, mlo);
+	  delta = __mdiff (ptr, S, mhi);
+	  j1 = delta->_sign ? 1 : __mcmp (b, delta);
+	  _Bfree (ptr, delta);
 #ifndef ROUND_BIASED
 	  if (j1 == 0 && !mode && !(word1 (d) & 1))
 	    {
@@ -732,8 +735,8 @@ _dtoa_r (struct _reent *ptr,
 	    {
 	      if (j1 > 0)
 		{
-		  b = lshift (ptr, b, 1);
-		  j1 = cmp (b, S);
+		  b = _lshift (ptr, b, 1);
+		  j1 = __mcmp (b, S);
 		  if ((j1 > 0 || j1 == 0 && dig & 1)
 		      && dig++ == '9')
 		    goto round_9_up;
@@ -755,13 +758,13 @@ _dtoa_r (struct _reent *ptr,
 	  *s++ = dig;
 	  if (i == ilim)
 	    break;
-	  b = multadd (ptr, b, 10, 0);
+	  b = _multadd (ptr, b, 10, 0);
 	  if (mlo == mhi)
-	    mlo = mhi = multadd (ptr, mhi, 10, 0);
+	    mlo = mhi = _multadd (ptr, mhi, 10, 0);
 	  else
 	    {
-	      mlo = multadd (ptr, mlo, 10, 0);
-	      mhi = multadd (ptr, mhi, 10, 0);
+	      mlo = _multadd (ptr, mlo, 10, 0);
+	      mhi = _multadd (ptr, mhi, 10, 0);
 	    }
 	}
     }
@@ -771,13 +774,13 @@ _dtoa_r (struct _reent *ptr,
 	*s++ = dig = quorem (b, S) + '0';
 	if (i >= ilim)
 	  break;
-	b = multadd (ptr, b, 10, 0);
+	b = _multadd (ptr, b, 10, 0);
       }
 
   /* Round off last digit */
 
-  b = lshift (ptr, b, 1);
-  j = cmp (b, S);
+  b = _lshift (ptr, b, 1);
+  j = __mcmp (b, S);
   if (j > 0 || j == 0 && dig & 1)
     {
     roundoff:
@@ -796,15 +799,15 @@ _dtoa_r (struct _reent *ptr,
       s++;
     }
 ret:
-  Bfree (ptr, S);
+  _Bfree (ptr, S);
   if (mhi)
     {
       if (mlo && mlo != mhi)
-	Bfree (ptr, mlo);
-      Bfree (ptr, mhi);
+	_Bfree (ptr, mlo);
+      _Bfree (ptr, mhi);
     }
 ret1:
-  Bfree (ptr, b);
+  _Bfree (ptr, b);
   *s = 0;
   *decpt = k + 1;
   if (rve)

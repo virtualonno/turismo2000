@@ -2,6 +2,7 @@
 #include <libipu.h>
 #include "ee_hw_regs.h"
 
+/* Snapshot the active IPU DMA channels and stop their transfers. */
 void sceIpuStopDMA(sceIpuDmaEnv *env)
 {
     *D4_CHCR = EE_DMA_FROM_MEMORY;
@@ -47,6 +48,7 @@ void sceIpuRestartDMA(sceIpuDmaEnv *env)
     }
 }
 
+/* Query or wait for IPU completion according to mode. */
 int sceIpuSync(int mode, u_short timeout)
 {
     int busy = 0;

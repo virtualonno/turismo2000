@@ -1,3 +1,4 @@
+/* DMA CNT packet reservation in the active PGL display-list buffer. */
 #include "pgl_context.h"
 
 struct PglPacket *pglAppendPacket(int qwc)

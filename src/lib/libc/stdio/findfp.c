@@ -23,10 +23,10 @@
 #include <string.h>
 #include "local.h"
 
+/* Initialize one of the standard FILE slots (stdin, stdout, or stderr). */
+
 static void
-std (ptr, flags, file, data)
-     FILE *ptr;
-     struct _reent *data;
+std (FILE *ptr, int flags, int file, struct _reent *data)
 {
   ptr->_p = 0;
   ptr->_r = 0;
@@ -43,10 +43,10 @@ std (ptr, flags, file, data)
   ptr->_data = data;
 }
 
+/* Allocate and zero-initialize a glue block holding n additional FILE slots. */
+
 struct _glue *
-__sfmoreglue (d, n)
-     struct _reent *d;
-     register int n;
+__sfmoreglue (struct _reent *d, int n)
 {
   struct _glue *g;
   FILE *p;
@@ -67,8 +67,7 @@ __sfmoreglue (d, n)
  */
 
 FILE *
-__sfp (d)
-     struct _reent *d;
+__sfp (struct _reent *d)
 {
   FILE *fp;
   int n;
@@ -115,8 +114,7 @@ found:
  */
 
 void
-_cleanup_r (ptr)
-     struct _reent *ptr;
+_cleanup_r (struct _reent *ptr)
 {
   /* (void) _fwalk(fclose); */
   (void) _fwalk (ptr, fflush);	/* `cheating' */
@@ -124,7 +122,7 @@ _cleanup_r (ptr)
 
 #ifndef _REENT_ONLY
 void
-_cleanup ()
+_cleanup (void)
 {
   _cleanup_r (_REENT);
 }
@@ -135,8 +133,7 @@ _cleanup ()
  */
 
 void
-__sinit (s)
-     struct _reent *s;
+__sinit (struct _reent *s)
 {
   /* make sure we clean up on exit */
   s->__cleanup = _cleanup_r;	/* conservative */

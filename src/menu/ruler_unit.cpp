@@ -1,3 +1,4 @@
+/* Draws menu ruler rows against the scrolling ruler and menu scissor. */
 #pragma implementation "ruler_unit.h"
 
 #include "ruler_unit.h"

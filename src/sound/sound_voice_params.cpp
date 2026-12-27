@@ -1,3 +1,5 @@
+/* Sound effect voice wrappers, sample-bank loader, and SPU2 sample-memory allocator. */
+
 #include "c_library.h"
 #include "sound_driver.h"
 #include "volume.h"
@@ -7,6 +9,7 @@ static unsigned int g_nextSampleAddress = 0x5040;    /* the free part of sound m
 static unsigned int g_soundBankMemory = 0;
 static unsigned int g_soundBankMemorySize = 0;
 
+/* Plays a one-shot sound sample with panned volume, base pitch, and optional priority override. */
 void playSoundSample(SoundSample *sample, int pan, int volume, int priority)
 {
     SoundVoiceParams params;
@@ -28,12 +31,14 @@ void playSoundSample(SoundSample *sample, int pan, int volume, int priority)
     playSoundVoice(0, &params);
 }
 
+/* Binds a sample to a persistent effect voice and marks its handle inactive. */
 void initializeEffectVoice(SoundEffectVoice *voice, SoundSample *sample)
 {
     voice->sample = sample;
     voice->handle = -1;
 }
 
+/* Starts, updates, or stops a persistent effect voice from stereo volume and Q12 pitch scale. */
 void updateEffectVoice(SoundEffectVoice *voice, int left, int right, int priority, int pitchScale)
 {
     SoundVoiceParams params;
@@ -64,12 +69,14 @@ void updateEffectVoice(SoundEffectVoice *voice, int left, int right, int priorit
     }
 }
 
+/* Stops a persistent effect voice and detaches its driver voice handle. */
 void stopEffectVoice(SoundEffectVoice *voice)
 {
     stopSoundVoice(&voice->handle);
     detachVoiceHandle(&voice->handle);
 }
 
+/* Records the header buffer and starting SPU2 sample address for a sound bank. */
 void initializeSoundBank(SoundBankState *bank, unsigned int start, unsigned int size)
 {
     bank->header = (SoundBankHeader *)start;
@@ -115,6 +122,7 @@ unsigned int loadSoundBankFile(SoundBankState *bank, const char *path, int isEng
     return headerSize;
 }
 
+/* Loads a sound bank from the current arena slice and advances the bank-memory pointer. */
 void loadSoundBank(SoundBankState *bank, const char *path, int isEngineBank)
 {
     unsigned int start = g_soundBankMemory;
@@ -125,11 +133,13 @@ void loadSoundBank(SoundBankState *bank, const char *path, int isEngineBank)
     g_soundBankMemorySize = remaining - size;
 }
 
+/* Returns the indexed SoundSample entry from a loaded instrument bank. */
 SoundSample *getSoundSample(SoundBankState *bank, int index)
 {
     return &((SoundInstBank *)bank->header)->samples[index];
 }
 
+/* Plays the indexed sample from an instrument bank as a one-shot sound effect. */
 void playSoundEffect(SoundBankState *bank, int index, int pan, int volume, int priority)
 {
     playSoundSample(getSoundSample(bank, index), pan, volume, priority);
@@ -143,6 +153,7 @@ unsigned int setNextSampleAddress(unsigned int address)
     return previous;
 }
 
+/* Sets the main-memory region reserved for loaded sound bank headers. */
 void setSoundBankMemory(unsigned int start, unsigned int size)
 {
     g_soundBankMemory = start;

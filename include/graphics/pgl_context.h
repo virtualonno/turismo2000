@@ -425,21 +425,21 @@ void pglUploadVuProgram(int vu, int address, int size, const unsigned long *code
 void pglDecodeMicrocode(unsigned char *data, int count);
 unsigned int pglNextRandom(void);
 void pglSelectVuProgram(struct PglContext *ctx);
-void __pglComputeDisplayPtr(struct PglDisplayState *data);
+void __pglComputeDisplayPtr(struct PglDisplayState *state);
 
 int pglPackDirtyRegisters(struct PglContext *ctx, unsigned int *packet);
 void __pglUnpackFlush(struct PglContext *ctx, int address);
 void pglSetVertexMask(struct PglContext *ctx, unsigned int mask);
 void pglUpdateDepthRange(struct PglContext *ctx);
 void pglUpdateTextureAlpha(struct PglContext *ctx);
-int __pglSetWritePixelsPacket(struct PglPacket *packet, const union PglTransferBuffer *dst,
+int __pglSetWritePixelsPacket(struct PglPacket *cursor, const union PglTransferBuffer *buffer,
                               int x, int y, int width, int height);
 void pglFillBuffer(struct PglContext *ctx, unsigned long test, unsigned int color,
                    unsigned int depth, struct PglFrame *frame);
 void pglTargetAccum(struct PglContext *ctx);
 void pglScaleAccum(struct PglContext *ctx, int alpha, float value);
-void pglAccumulate(struct PglContext *ctx, struct PglFrame *dst, struct PglFrame *src, int alpha,
-                   float value);
+void pglAccumulate(struct PglContext *ctx, struct PglFrame *destination, struct PglFrame *src,
+                   int alpha, float value);
 void pglAlignOffset(struct PglContext *ctx);
 
 /* Lights and materials. */

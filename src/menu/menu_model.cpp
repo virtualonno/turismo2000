@@ -1,3 +1,4 @@
+/* Menu drawable driving g_menuShowroom color, blur (params[0..1]), and mirror reflection (params[2]). */
 #pragma implementation "menu_model.h"
 
 #include "menu_showroom.h"

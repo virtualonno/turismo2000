@@ -1,3 +1,5 @@
+/* Directory reader and path lookup for the packed disc volume archive. */
+
 #include "volume.h"
 #include "vtable.h"
 
@@ -6,6 +8,7 @@ EMIT_HEADER_STRINGS;
 static int g_volumeSector = 0;
 static unsigned char g_volumeDirectory[4096] __attribute__((aligned(16)));
 
+/* Locates the named volume on disc and loads its two-sector directory header. */
 extern "C" void openVolume(const char *name)
 {
     g_volumeSector = findDiscFile(name);

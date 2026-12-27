@@ -137,7 +137,7 @@ typedef struct {
 /* Samples to predict from one reference. Each plane has at most two vertical spans. Stride and
    shift count source bytes; the destination holds one halfword per sample. */
 typedef struct {
-    short *dst;
+    short *destination;
     int shift, first, second, stride;
     unsigned char *left, *right;
 } MpegMotion;
@@ -151,7 +151,7 @@ typedef struct {
     unsigned char *src[4], *nextSrc[4];
     MpegPredictor *luma[4], *chroma[4];
     MpegMotion y[4], uv[4];
-    unsigned char *dst;
+    unsigned char *destination;
     int count;                          /* of the references */
     int intra;
     int adjacent;                       /* to the one before, and coded; read nowhere */
@@ -329,16 +329,28 @@ int _motionComp0(int address, int increment, int mbType, int motionType, int pmv
 int _sliceA0(int count, int *address, int *increment, int pmv[2][2][2]);
 void _macroblockModes0(int *mbType, int *motionType, int *vectorCount, int *frameFormat,
                        int *dualPrime, int *verticalScale, int *dctType);
-void _getRef0(MpegRefImage *picture, int refField, int dstField, int offset, int height,
+void _getRef0(MpegRefImage *picture, int refField, int destinationField, int offset, int height,
               int x, int y, int dx, int dy, int field, int average);
 
 /* mm.s */
-MpegPredictor _rix_000, _rix_001, _rix_010, _rix_011,
-    _rix_100, _rix_101, _rix_110, _rix_111;
-MpegPredictor _ri0_000, _ri0_001, _ri0_010, _ri0_011,
-    _ri0_100, _ri0_101, _ri0_110, _ri0_111;
-void _copyRefImage(unsigned char *dst, short *samples);
-void _copyAddRefImage(unsigned char *dst, short *prediction, short *samples);
+void _rix_000(MpegMotion *motion);
+void _rix_001(MpegMotion *motion);
+void _rix_010(MpegMotion *motion);
+void _rix_011(MpegMotion *motion);
+void _rix_100(MpegMotion *motion);
+void _rix_101(MpegMotion *motion);
+void _rix_110(MpegMotion *motion);
+void _rix_111(MpegMotion *motion);
+void _ri0_000(MpegMotion *motion);
+void _ri0_001(MpegMotion *motion);
+void _ri0_010(MpegMotion *motion);
+void _ri0_011(MpegMotion *motion);
+void _ri0_100(MpegMotion *motion);
+void _ri0_101(MpegMotion *motion);
+void _ri0_110(MpegMotion *motion);
+void _ri0_111(MpegMotion *motion);
+void _copyRefImage(unsigned char *destination, short *samples);
+void _copyAddRefImage(unsigned char *destination, short *prediction, short *samples);
 
 /* mpeg_slice.c */
 void _ipuSetMPEG1(unsigned int enabled);
@@ -385,7 +397,7 @@ int _decPicture(int frame, int refCount);
 void _outputFrame(int frame, int enabled);
 int _updateRefImage(void);
 void _cpr8(MpegRefImage *picture);
-int _copyThroughSpr(unsigned char *dst, const unsigned char *src, int size);
+int _copyThroughSpr(unsigned char *destination, const unsigned char *src, int size);
 void _csc_storeRefImage(MpegRefImage *picture);
 void _sysbitInit(MpegBitStream *stream, const unsigned char *start, const unsigned char *base, int size);
 int _sysbitNext(MpegBitStream *stream, int count);

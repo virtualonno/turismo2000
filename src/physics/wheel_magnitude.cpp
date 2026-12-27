@@ -1,6 +1,6 @@
 #include "car_body_state.h"
 
-/* By 50 m/s. */
+/* Normalizes each wheel's horizontal ground speed by 50 m/s (clamped to Q12 unity 4096). */
 extern "C" void updateWheelGroundSpeeds(CarState *car)
 {
     CarWheelState *wheel = car->wheels;

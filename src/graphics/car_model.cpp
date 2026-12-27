@@ -1,3 +1,4 @@
+/* Relocates car archives and renders selected car meshes, materials, lights, and detail levels. */
 #include "pglu.h"
 #include "app_display.h"
 #include "c_library.h"
@@ -16,6 +17,7 @@ struct CarModelArchive {
 
 static CarModelArchive *g_carModels = 0;
 
+/* Relocates each available detail level's mesh and texture file from archive-relative addresses and maps its textures. */
 extern "C" void relocateCarModelFile(CarModelFile *file)
 {
     int offset = (int)file - (int)file->base;
@@ -36,6 +38,7 @@ static int g_carColorCounts[6] __attribute__((aligned(8))) = { 5, 8, 5, 5, 7, 12
 static int g_carDefaultColors[6] = { 0, 5, 1, 3, 6, 9 };
 static float g_blackEmission[4] = { 0.0f, 0.0f, 0.0f, 1.0f };
 
+/* Loads the car archive, computes its relocation delta, and relocates all six car files. */
 extern "C" void loadCarModels(const char *name)
 {
     g_carModels = (CarModelArchive *)loadVolumeFile(name, 0, 0);
@@ -46,6 +49,7 @@ extern "C" void loadCarModels(const char *name)
     }
 }
 
+/* Frees the loaded car archive and clears the global archive pointer. */
 extern "C" void freeCarModels()
 {
     free(g_carModels);

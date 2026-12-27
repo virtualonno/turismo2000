@@ -17,6 +17,8 @@
 #include "lib/libm/fdlibm.h"
 #endif
 
+/* one and C1..C6 are the single-precision cosine Taylor coefficients;
+   the hexadecimal comments document their exact float encodings. */
 static const float
 one =  1.0000000000e+00, /* 0x3f800000 */
 C1  =  4.1666667908e-02, /* 0x3d2aaaab */
@@ -26,6 +28,9 @@ C4  = -2.7557314297e-07, /* 0xb493f27c */
 C5  =  2.0875723372e-09, /* 0x310f74f6 */
 C6  = -1.1359647598e-11; /* 0xad47d74e */
 
+/* Evaluate cos(x+y) for a reduced argument |x| <= pi/4.  y is the
+   low-order range-reduction tail; retaining it in the final expression
+   avoids throwing away that compensation when x is small. */
 float __kernel_cosf(float x, float y)
 {
 	float a,hz,z,r,qx;
@@ -67,8 +72,11 @@ float __kernel_cosf(float x, float y)
  */
 
 /* In the float version, the input parameter x contains 8 bit
-   integers, not 24 bit integers.  113 bit precision is not supported.  */
+   integers, not 24 bit integers.  113 bit precision is not supported.
+   The kernel consumes the base-256 digits of |x|*2^e0, reduces them
+   against 2/pi, and writes the remainder as one to three terms in y. */
 
+/* Number of quotient terms needed at each supported output precision. */
 static const int init_jk[] = {4,7,9}; /* initial value for jk */
 
 static const float PIo2[] = {
@@ -85,14 +93,22 @@ static const float PIo2[] = {
   6.3331015649e-25, /* 0x17440000 */
 };
 
+/* Base-256 scaling constants used while distilling and rebuilding the
+   quotient digits. */
 static const float
 zero   = 0.0,
 onef    = 1.0,
 two8   =  2.5600000000e+02, /* 0x43800000 */
 twon8  =  3.9062500000e-03; /* 0x3b800000 */
 
+/* Reduce the base-256 input digits by pi/2.  e0 and nx describe the
+   input scale and digit count, prec selects the number of output words,
+   and two_over_pi supplies the reciprocal-pi table.  Return the quadrant
+   modulo eight and write the compensated remainder into y. */
 int __kernel_rem_pio2f(float *x, float *y, int e0, int nx, int prec, const __int32_t *two_over_pi)
 {
+	/* iq holds integer base-256 digits; q/f/fq hold the floating-point
+	   quotient, reciprocal-pi products, and pi/2 products respectively. */
 	__int32_t jz,jx,jv,jp,jk,carry,n,iq[20],i,j,k,m,q0,ih;
 	float z,fw,f[20],fq[20],q[20];
 
@@ -256,6 +272,7 @@ recompute:
  * ====================================================
  */
 
+/* half and S1..S6 form the odd sine minimax/Taylor polynomial. */
 static const float
 half =  5.0000000000e-01,/* 0x3f000000 */
 S1  = -1.6666667163e-01, /* 0xbe2aaaab */
@@ -265,6 +282,9 @@ S4  =  2.7557314297e-06, /* 0x3638ef1b */
 S5  = -2.5050759689e-08, /* 0xb2d72f34 */
 S6  =  1.5896910177e-10; /* 0x2f2ec9d3 */
 
+/* Evaluate sin(x+y) for a reduced argument |x| <= pi/4.  iy is zero
+   for an unpaired argument and nonzero when y is the range-reduction tail
+   that must be folded into the compensated expression. */
 float __kernel_sinf(float x, float y, int iy)
 {
 	float z,r,v;

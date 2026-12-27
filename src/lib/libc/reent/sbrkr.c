@@ -1,7 +1,7 @@
-#define MISSING_SYSCALL_NAMES 1
-/* Reentrant versions of sbrk system call.  This implementation just
-   calls the stat system call.  */
+/* Reentrant version of sbrk system call.  This implementation just
+   calls the sbrk system call.  */
 
+#include "reent_config.h"
 #include <reent.h>
 #include <unistd.h>
 #include <_syslist.h>
@@ -30,9 +30,7 @@ int errno;
 /* Reentrant sbrk(incr) using ptr->_errno. */
 
 void *
-_sbrk_r (ptr, incr)
-     struct _reent *ptr;
-     size_t incr;
+_sbrk_r (struct _reent *ptr, size_t incr)
 {
   char *ret;
   void *_sbrk(size_t);

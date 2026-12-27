@@ -1,3 +1,4 @@
+/* Applies a multi-sample feedback blur to the current menu surface. */
 #pragma implementation "blur_2d.h"
 
 #include "blur_2d.h"

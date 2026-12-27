@@ -28,9 +28,9 @@ extern "C" void computeCarWorldCorners(CarState *car)
 void copyCurrentCornersToPrevious(CarState *car)
 {
     int src = car->cornerBufferIndex;
-    int dst = 1 - src;
+    int destination = 1 - src;
     for (int i = 0; i < 4; i++) {
-        car->corners[dst][i][0] = car->corners[src][i][0];
-        car->corners[dst][i][1] = car->corners[src][i][1];
+        car->corners[destination][i][0] = car->corners[src][i][0];
+        car->corners[destination][i][1] = car->corners[src][i][1];
     }
 }

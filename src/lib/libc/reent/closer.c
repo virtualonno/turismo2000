@@ -1,6 +1,6 @@
-#define MISSING_SYSCALL_NAMES 1
 /* Reentrant version of close system call.  */
 
+#include "reent_config.h"
 #include <reent.h>
 #include <unistd.h>
 #include <_syslist.h>
@@ -22,9 +22,7 @@ extern int errno;
 /* Reentrant close(fd) using ptr->_errno. */
 
 int
-_close_r (ptr, fd)
-     struct _reent *ptr;
-     int fd;
+_close_r (struct _reent *ptr, int fd)
 {
   int ret;
 

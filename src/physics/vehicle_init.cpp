@@ -4,6 +4,7 @@
 #include "fixed_point.h"
 #include "race.h"
 
+/* Sets a car's wrong-way warning unless a prioritized warning is already latched. */
 extern "C" void setCarWrongWayWarning(CarState *car, int value, int priority)
 {
     if (priority || !car->wrongWayPriority) {
@@ -12,11 +13,13 @@ extern "C" void setCarWrongWayWarning(CarState *car, int value, int priority)
     }
 }
 
+/* Forwards a wrong-way warning update to the vehicle's CarState. */
 extern "C" void setVehicleWrongWayWarning(RaceVehicle *vehicle, int value, int priority)
 {
     setCarWrongWayWarning(&vehicle->state, value, priority);
 }
 
+/* Sets the car's control mode and resets AI driving mode to normal. */
 void setCarControlMode(CarState *car, int mode)
 {
     car->controlMode = mode;
@@ -36,6 +39,7 @@ extern "C" void setCarShiftMode(CarState *car, int shiftMode)
     }
 }
 
+/* Clears slip accumulators and resets grip scale to unity for all four wheels. */
 extern "C" void resetWheelSlipState(CarState *car)
 {
     CarWheelState *wheel = car->wheels;
@@ -50,6 +54,7 @@ extern "C" void resetWheelSlipState(CarState *car)
     }
 }
 
+/* Clears wheel rotation, suspension, force, steering, and dust/audio motion fields. */
 extern "C" void resetWheelMotionState(CarState *car)
 {
     CarWheelState *wheel = car->wheels;
@@ -153,6 +158,7 @@ extern "C" int placeVehicleOnCourseGround(RaceVehicle *vehicle, int section, int
     return 0;
 }
 
+/* Aligns chase-camera reference angles to the car and clears camera angular velocity. */
 extern "C" void resetCarCameraState(CarState *car)
 {
     car->cameraReferenceYaw = car->yaw;
@@ -164,6 +170,7 @@ extern "C" void resetCarCameraState(CarState *car)
     car->cameraPitch = 0;
 }
 
+/* Zeroes vehicle velocities, forces, pedal inputs, turbo/engine state, and lock flags. */
 extern "C" void resetCarDynamics(CarState *car)
 {
     CarPhysics *physics = &car->physics;
@@ -277,7 +284,7 @@ extern "C" void resetCarDynamics(CarState *car)
         car->overlapCorrection[i] = 0;
 }
 
-/* SPEED is in km/h. */
+/* Initializes forward velocity (speed in km/h), gear, engine/turbo RPM, clutch, and wheel speeds. */
 extern "C" void initializeCarSpeedAndDrivetrain(CarState *car, int speed)
 {
     CarPhysics *physics = &car->physics;
@@ -316,6 +323,7 @@ extern "C" void initializeCarSpeedAndDrivetrain(CarState *car, int speed)
         car->axleSpeeds[i] = fixedMulQ12(car->physics.transmission.inverseTireRadii[i], velocity);
 }
 
+/* Builds car physics and AI settings, places the vehicle on course, and sets starting lap/speed. */
 extern "C" int initializeRaceVehicle(RaceVehicle *vehicle, CarSpec *spec, int section, int x,
                                      int y, int z, int heading, int controlMode, int shiftMode,
                                      int disabled, int options, int index, int,

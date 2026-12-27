@@ -1,3 +1,4 @@
+/* Updates and draws the swatch and label drawables for a color-selection row. */
 #pragma implementation "select_color_unit.h"
 
 #include "select_color_unit.h"

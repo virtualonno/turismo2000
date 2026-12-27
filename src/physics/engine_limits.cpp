@@ -1,5 +1,7 @@
+/* Rev-limiter throttle torque scaling and twin-stage turbocharger boost simulation. */
 #include "car_simulation.h"
 
+/* Applies 500-RPM hysteresis rev limiting and scales net engine torque minus engine drag by throttle. */
 extern "C" int computeThrottleOutput(CarState *car, int throttle)
 {
     EngineCurve *engine = &car->physics.engine;
@@ -16,6 +18,7 @@ extern "C" int computeThrottleOutput(CarState *car, int throttle)
     return output - car->engineDrag;
 }
 
+/* Spools up to two turbo stages, updates blow-off release and boost gauge level, and returns net torque. */
 extern "C" int computeEngineOutput(RaceVehicle *vehicle, CarState *car, int input)
 {
     EngineCurve *engine = &car->physics.engine;

@@ -248,6 +248,7 @@ extern "C" void computeLongitudinalTireForces(CarState *car)
             drivingForce = 0;
             drivingTorque = 0;
         }
+        /* The slip mode chooses whether this tire force is driving or braking. */
         drive->drivingTorque = drivingTorque;
         drive->brakingTorque = brakingTorque;
         wheel->drivingForce = drivingForce;
@@ -346,6 +347,7 @@ extern "C" void integrateLongitudinalMotion(RaceVehicle *vehicle, CarState *car)
     car->driveForce += drive;
     car->driveForce += car->rollingResistance;
 
+    /* Only grounded, free-rolling wheels add their rotational mass here. */
     short extraMass = 0;
     for (int i = 0; i < 4; ++i) {
         if (!(car->wheels[i].flags & (WHEEL_AIRBORNE | WHEEL_COUPLED | WHEEL_DRIVEN)))
@@ -540,6 +542,7 @@ void updateRollingResistance(CarState *car)
         total += mulQ12Floor(car->wheels[i].load,
                              g_surfaceResistanceScale[car->wheels[i].surface]);
     }
+    /* Rolling resistance always opposes the signed longitudinal speed. */
     int speed = car->speed;
     if (speed > 0)
         car->rollingResistance =

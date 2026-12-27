@@ -1,3 +1,4 @@
+/* Opening splash image fade-in/out frame object and logo playback sequence. */
 #pragma implementation "opening_image.h"
 
 #include "app_display.h"
@@ -10,6 +11,7 @@
 
 EMIT_HEADER_STRINGS;
 
+/* Advances fade-in/fade-out intensity and hands control to the chained image on completion. */
 void OpeningImage::update()
 {
     if (pglGetField() == PGL_FIELD_ODD) {
@@ -29,6 +31,7 @@ void OpeningImage::update()
     }
 }
 
+/* Uploads the logo texture, clears the frame, and draws the centered faded splash image. */
 void OpeningImage::draw(BackgroundSurface *surface)
 {
     int address = g_appDisplay.allocateTextureMemory(image->blockCount << 6, 0);
@@ -54,6 +57,7 @@ void OpeningImage::draw(BackgroundSurface *surface)
     g_appDisplay.freeTextureMemory(address);
 }
 
+/* Loads opening/logo.img, chains two timed OpeningImage objects, and sleeps until completion. */
 void playOpeningImages()
 {
     TexFile *image = (TexFile *)loadVolumeFile("opening/logo.img", 0, 0);

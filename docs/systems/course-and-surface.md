@@ -37,10 +37,10 @@ fixed, mount, linear-path, and curved-path shots via `getCameraShotEnd()` and `g
 - **Nearest section and plane walk (`findNearestCourseSection()`, `resolveCourseSection()`):** scans all
   `sections[0..sectionCount-1]` for the minimum horizontal squared distance `(dx^2 + dz^2)`, then walks forward across
   `next` planes while `dot(p - planePoint, planeNormal) >= 0.0f` until the first plane ahead (`dot < 0.0f`), then walks
-  backward across `prev` planes while `dot <= 0.0f` until strictly past the starting plane (`dot > 0.0f`).
+  backward across `previous` planes while `dot <= 0.0f` until strictly past the starting plane (`dot > 0.0f`).
 - **Surface queries (`queryCourseSurface()`, `querySectionSurface()`):** converts Q16 `(x, y, z)` to metres, resolves
   the section, tests every triangle in `sections[index].surface` (issuing `eePrefetchLoad(surface->triangles[i + 1])`
-  on each iteration), and checks one `prev` and one `next` neighbour if no triangle hits. Triangles accept either
+  on each iteration), and checks one `previous` and one `next` neighbour if no triangle hits. Triangles accept either
   winding and solve the 3D plane equation for `query->height` (stored as Q16 metres), returning `COURSE_SURFACE_NONE`
   on miss.
 - **Lap distance interpolation (`interpolateCourseDistance()`):** projects the query onto the start and end planes of

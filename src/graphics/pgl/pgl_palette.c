@@ -1,3 +1,4 @@
+/* GS TEX0.TCC update selecting vertex alpha vs. texture alpha for indexed textures. */
 #include "pgl_context.h"
 
 void pglUpdateTextureAlpha(struct PglContext *ctx)

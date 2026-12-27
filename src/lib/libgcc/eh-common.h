@@ -18,48 +18,50 @@ along with this program; if not, write to the Free Software
 Foundation, 59 Temple Place - Suite 330, Boston, MA 02111-1307, USA.  */
 
 
-/* This file contains the structures required for the language
-   independant exception handling model. Both the static compiler and
-   the runtime library share this file. */
+/* This file contains the structures required for the language-independent
+   exception handling model. Both the static compiler and the runtime library
+   share this file. */
 
-/* The runtime flag flag_new_exceptions is used to determine whether the 
+/* The runtime flag flag_new_exceptions is used to determine whether the
    compiler supports the new runtime typechecking mechanism or not. Under
    the new model, runtime info is contained in the exception table, and
    the __throw() library routine determines which handler to call based
-   on the results of a call to a matching function provided by the expcetion
+   on the results of a call to a matching function provided by the exception
    thrower.  Otherwise the old scheme of calling any handler which matches
    an exception range is used, and the handler is responsible for all
-   checking of runtime conditions. If the handler wasn't suppose to
+   checking of runtime conditions. If the handler wasn't supposed to
    get the exception, it performs a re-throw. */
 
 
-/* The handler_label field MUST be the first field in this structure. The 
-   __throw()  library routine expects uses __eh_stub() from except.c, which
-   simply dereferences the context pointer to get the handler.
-   The routine get_dynamic_handler_chain() also has a dependancy on
-   the location of 'dynamic_handler_chain'. If its location is changed, 
-   that routine must be modified as well. */
+/* The handler_label field MUST be the first field in this structure. The
+   __throw() library routine uses __eh_stub() from except.c, which simply
+   dereferences the context pointer to get the handler.
+   The routine get_dynamic_handler_chain() also depends on the location of
+   'dynamic_handler_chain'. If its location is changed, that routine must be
+   modified as well. */
 
 struct eh_context
 {
   void *handler_label;
   void **dynamic_handler_chain;
-  /* This is language dependent part of the eh context. */
+  /* Language-dependent part of the EH context. */
   void *info;
-  /* This is used to remember where we threw for re-throws */
-  void *table_index;  /* address of exception table entry to rethrow from */
+  /* Address of the exception-table entry from which to rethrow. */
+  void *table_index;
 };
 
 #ifndef EH_TABLE_LOOKUP
 
-typedef struct old_exception_table 
+/* Old-model entries identify a protected code range and its handler. */
+typedef struct old_exception_table
 {
   void *start_region;
   void *end_region;
   void *exception_handler;
 } old_exception_table;
 
-typedef struct exception_table 
+/* New-model entries add the language-specific value used for matching. */
+typedef struct exception_table
 {
   void *start_region;
   void *end_region;
@@ -68,12 +70,11 @@ typedef struct exception_table
 } exception_table;
 
 
-/* The language identifying portion of an exception table */
-
-typedef struct exception_lang_info 
+/* The language and format version identifying an exception table. */
+typedef struct exception_lang_info
 {
   short language;
-  short version;  
+  short version;
 } exception_lang_info;
 
 /* This value in the first field of the exception descriptor 
@@ -85,23 +86,24 @@ typedef struct exception_lang_info
 /* Each function has an exception_descriptor which contains the
    language info, and a table of exception ranges and handlers */
 
-typedef struct exception_descriptor 
+typedef struct exception_descriptor
 {
-  void *runtime_id_field;    
+  void *runtime_id_field;
   exception_lang_info lang;
+  /* The descriptor is followed by one or more table entries; this is the first. */
   exception_table table[1];
 } exception_descriptor;
 
 
-/* A pointer to a matching function is initialized at runtime by the 
-   specific language if run-time exceptions are supported. 
-   The function takes 3 parameters
-    1 - runtime exception that has been thrown info. (__eh_info *)
-    2 - Match info pointer from the region being considered (void *)
-    3 - exception table region is in (exception descriptor *)
+/* A pointer to a matching function is initialized at runtime by the
+   specific language if run-time exceptions are supported. The function takes
+   three parameters:
+    1 - runtime exception information (__eh_info *)
+    2 - match information for the region being considered (void *)
+    3 - the containing exception descriptor (exception_descriptor *)
 */
 
-typedef void * (*__eh_matcher)          PROTO ((void *, void *, void *));
+typedef void * (*__eh_matcher)          (void *, void *, void *);
 
 /* This value is to be checked as a 'match all' case in the runtime field. */
 
@@ -118,7 +120,7 @@ typedef struct __eh_info
   short version;
 } __eh_info;
 
-/* Convienient language codes for ID the originating language. Similar
+/* Convenient language codes identifying the originating language, similar
    to the codes in dwarf2.h. */
 
 enum exception_source_language

@@ -1,3 +1,4 @@
+/* Trackside course camera that stages pendingMatrix/pendingShot until updateMatrix(). */
 #include "camera.h"
 #include "pglu.h"
 

@@ -1,9 +1,11 @@
+/* Wheel skid, dust, engine, and controller feedback for one vehicle step. */
 #include "car_simulation.h"
 #include "fixed_point.h"
 #include "race_course.h"
 #include "tire_feedback.h"
 
 /* The sound, smoke and vibration that the car makes in this step. */
+/* Update wheel sound and dust levels plus the car's engine and vibration outputs. */
 extern "C" void updateVehicleFeedback(RaceVehicle *vehicle)
 {
     CarState *car = &vehicle->state;
@@ -229,6 +231,7 @@ extern "C" void updateVehicleFeedback(RaceVehicle *vehicle)
     }
 }
 
+/* Emit smoke sprites for wheels whose dust output exceeds the visibility threshold. */
 void emitTireSmoke(RaceVehicle *vehicle)
 {
     for (int i = 0; i < 4; ++i) {
@@ -243,6 +246,7 @@ void emitTireSmoke(RaceVehicle *vehicle)
     }
 }
 
+/* Send the car's two motor strengths to its input device. */
 extern "C" void updateVehicleVibration(RaceVehicle *vehicle)
 {
     unsigned char strengths[2];

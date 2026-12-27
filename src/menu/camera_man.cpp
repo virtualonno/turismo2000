@@ -1,3 +1,4 @@
+/* Menu script node that resets showroom camera angles and drives camera Z from Drawable::x. */
 #pragma implementation "camera_man.h"
 
 #include "menu_showroom.h"

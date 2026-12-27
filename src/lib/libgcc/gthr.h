@@ -91,6 +91,7 @@ Boston, MA 02111-1307, USA.  */
 #elif defined(HAVE_GTHR_DEFAULT)
 #if SUPPORTS_WEAK
 #ifndef GTHREAD_USE_WEAK
+/* Tell the default thread backend to use weak references for its hooks. */
 #define GTHREAD_USE_WEAK 1
 #endif
 #endif

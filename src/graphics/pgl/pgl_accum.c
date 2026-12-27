@@ -1,6 +1,8 @@
+/* Implements PGL colour, depth, and accumulation-buffer clears, blends, and fog state. */
 #include "ee_vu0.h"
 #include "pgl_context.h"
 
+/* Clears the selected colour, depth, and accumulation buffers. */
 void pglClear(unsigned int mask)
 {
     struct PglContext *ctx = &gPglContext;
@@ -24,6 +26,7 @@ void pglClear(unsigned int mask)
     }
 }
 
+/* Redirects GS frame, scissor, and offset state to the accumulation buffer. */
 void pglTargetAccum(struct PglContext *ctx)
 {
     unsigned long frame, scissor, offset, clip;
@@ -57,7 +60,7 @@ void pglTargetAccum(struct PglContext *ctx)
     ctx->packetEnd = (struct PglPacket *)note;
     PGL_PUT(cursor, frame,
             (ctx->accum.format << 24) | (ctx->accum.stride << 16) | (ctx->accum.base >> 5));
-    /* Scale the exclusive upper bounds, then restore inclusive GS limits. */
+    /* Convert exclusive clip bounds to inclusive GS limits. */
     clip = PGL_REGISTER(ctx->scissor);
     x0 = (int)(clip & 2047) * ctx->accum.width / ctx->frame.width;
     x1 = ((int)((clip >> 16) & 2047) + 1) * ctx->accum.width / ctx->frame.width - 1;
@@ -67,6 +70,7 @@ void pglTargetAccum(struct PglContext *ctx)
     PGL_SET_WORDS(cursor, offset, ctx->accum.start.xy.x, ctx->accum.start.xy.y);
 }
 
+/* Blends a constant alpha over the accumulation buffer in horizontal strips. */
 void pglScaleAccum(struct PglContext *ctx, int alpha, float value)
 {
     float scaled = clampFloat(value * 128.0f, 255.0f, 0.0f);
@@ -90,7 +94,7 @@ void pglScaleAccum(struct PglContext *ctx, int alpha, float value)
         prim = PGL_PRIM_SPRITE | PGL_PRIM_BLEND | PGL_PRIM_CONTEXT_2;
     }
 
-    /* A flat rectangle over the whole buffer, in strips of 64 pixels. */
+    /* Draw the accumulation buffer in 64-pixel strips. */
     cursor = ctx->packet + 2;
     PGL_PUT(cursor, GS_REG_DTHE, 0);
     PGL_PUT(cursor, testReg, 0);
@@ -112,8 +116,9 @@ void pglScaleAccum(struct PglContext *ctx, int alpha, float value)
     pglCloseWrites(ctx, count);
 }
 
-void pglAccumulate(struct PglContext *ctx, struct PglFrame *dst, struct PglFrame *src, int alpha,
-                   float value)
+/* Blends one PGL frame into another with textured 64-pixel strip passes. */
+void pglAccumulate(struct PglContext *ctx, struct PglFrame *destination, struct PglFrame *src,
+                   int alpha, float value)
 {
     float scaled = clampFloat(value * 128.0f, 255.0f, 0.0f);
     long fixed;
@@ -125,8 +130,7 @@ void pglAccumulate(struct PglContext *ctx, struct PglFrame *dst, struct PglFrame
     fixed = eeFloatToInt(scaled);
 
     if (!ctx->path) {
-        /* TEST, ALPHA, TEX0, TEX1 and CLAMP have separate GS register
-           numbers and dirty bits for each drawing context. */
+        /* Mark context-specific registers dirty before the pass. */
         ctx->dirty |= PGL_DIRTY_DTHE |
                         ((PGL_DIRTY_ALPHA | PGL_DIRTY_TEST | PGL_DIRTY_CLAMP |
                           PGL_DIRTY_TEX1 | PGL_DIRTY_TEX0) & PGL_DIRTY_CONTEXT_1);
@@ -163,15 +167,15 @@ void pglAccumulate(struct PglContext *ctx, struct PglFrame *dst, struct PglFrame
     PGL_PUT_WORDS(cursor, GS_REG_RGBAQ, 0x80808080, PGL_Q_ONE);
 
     count = 9;
-    y0 = dst->start.xy.y;
-    y1 = dst->end.xy.y;
-    x = dst->start.xy.x;
+    y0 = destination->start.xy.y;
+    y1 = destination->end.xy.y;
+    x = destination->start.xy.x;
     do {
         unsigned int x1 = x + 1024;
-        unsigned int texU0 = ((x - dst->start.xy.x + 8) * src->width) / dst->width;
-        unsigned int texU1 = ((x1 - dst->start.xy.x + 8) * src->width) / dst->width;
-        unsigned int texV0 = ((y0 - dst->start.xy.y + 8) * src->height) / dst->height;
-        unsigned int texV1 = ((y1 - dst->start.xy.y + 8) * src->height) / dst->height;
+        unsigned int texU0 = ((x - destination->start.xy.x + 8) * src->width) / destination->width;
+        unsigned int texU1 = ((x1 - destination->start.xy.x + 8) * src->width) / destination->width;
+        unsigned int texV0 = ((y0 - destination->start.xy.y + 8) * src->height) / destination->height;
+        unsigned int texV1 = ((y1 - destination->start.xy.y + 8) * src->height) / destination->height;
 
         PGL_PUT(cursor, GS_REG_UV, (unsigned int)((texV0 << 16) | texU0));
         PGL_PUT(cursor, GS_REG_XYZ3, (unsigned int)((y0 << 16) | x));
@@ -179,11 +183,12 @@ void pglAccumulate(struct PglContext *ctx, struct PglFrame *dst, struct PglFrame
         PGL_PUT(cursor, GS_REG_XYZ2, (unsigned int)((y1 << 16) | x1));
         count += 4;
         x = x1;
-    } while (x < dst->end.xy.x);
+    } while (x < destination->end.xy.x);
 
     pglCloseWrites(ctx, count);
 }
 
+/* Emits an integer-pixel XY offset for an accumulation pass. */
 void pglAlignOffset(struct PglContext *ctx)
 {
     unsigned long reg, xyoffset;
@@ -196,7 +201,7 @@ void pglAlignOffset(struct PglContext *ctx)
         ctx->dirty |= PGL_DIRTY_XYOFFSET & PGL_DIRTY_CONTEXT_2;
         reg = GS_REG_XYOFFSET + 1;
     }
-    /* Align the 12.4 Y offset to a whole pixel for the accumulation pass. */
+    /* Remove the fractional Y offset for accumulation. */
     xyoffset = PGL_REGISTER(ctx->offset);
     xyoffset &= ~(15UL << 32);
     packet = ctx->packet;
@@ -206,6 +211,7 @@ void pglAlignOffset(struct PglContext *ctx)
     PGL_SET(packet + 2, reg, xyoffset);
 }
 
+/* Dispatches the requested accumulation operation and blend factor. */
 void pglAccum(int op, float value)
 {
     struct PglContext *ctx = &gPglContext;
@@ -221,7 +227,7 @@ void pglAccum(int op, float value)
         break;
     case PGL_ACCUM_LOAD:
         pglTargetAccum(ctx);
-        pglAccumulate(ctx, &ctx->accum, &ctx->frame, PGL_BLEND_SOURCE_FIXED, value);
+        pglAccumulate(ctx, &ctx->accum, &ctx->frame, PGL_BLEND_SRC_FIXED, value);
         break;
     case PGL_ACCUM_ADD:
         pglTargetAccum(ctx);
@@ -236,7 +242,7 @@ void pglAccum(int op, float value)
         break;
     case PGL_ACCUM_RETURN:
         pglAlignOffset(ctx);
-        pglAccumulate(ctx, &ctx->frame, &ctx->accum, PGL_BLEND_SOURCE_FIXED, value);
+        pglAccumulate(ctx, &ctx->frame, &ctx->accum, PGL_BLEND_SRC_FIXED, value);
         break;
     case PGL_ACCUM_BLEND:
         pglTargetAccum(ctx);
@@ -248,6 +254,7 @@ void pglAccum(int op, float value)
     }
 }
 
+/* Clamps and stores the RGB fog colour, returning the previous packed value. */
 unsigned int pglFogColor3f(float r, float g, float b)
 {
     struct PglContext *ctx = &gPglContext;
@@ -263,6 +270,7 @@ unsigned int pglFogColor3f(float r, float g, float b)
     return previous;
 }
 
+/* Stores a packed RGB fog colour and returns the previous packed value. */
 unsigned int pglFogColorPacked(unsigned int color)
 {
     struct PglContext *ctx = &gPglContext;
@@ -275,8 +283,7 @@ unsigned int pglFogColorPacked(unsigned int color)
     return previous;
 }
 
-/* Fog begins at the distance start. Something infinitely far away keeps the part visibility of
-   its own colour. */
+/* Stores fog visibility and start-distance parameters in VU0 state. */
 void pglFogRange(float start, float visibility)
 {
     float level, inverse;
@@ -286,11 +293,12 @@ void pglFogRange(float start, float visibility)
     level = clampFloat(visibility * 255.0f, 255.0f, 0.0f);
     inverse = 255.0f - level;
 
-    /* Only the W of the three vectors is for the fog. */
+    /* Store fog parameters in the W lanes of the VU0 vectors. */
     EE_VU0_STORE_FOG_RANGE(PGL_VU0_OFFSET, PGL_VU0_SCALE, PGL_VU0_LIMITS,
                            level + 0.1f, inverse, start, value);
 }
 
+/* Returns the current fog RGB channels packed into a colour word. */
 unsigned int pglGetFogColor(void)
 {
     struct PglContext *ctx = &gPglContext;

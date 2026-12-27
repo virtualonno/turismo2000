@@ -6,6 +6,7 @@ static inline int scaleSquare(int factor, int x)
     return (factor * ((x * x) >> 12)) >> 12;
 }
 
+/* Evaluates one turbo stage's Q12 boost contribution at rpm. */
 extern "C" int computeTurboStageBoost(EngineCurve *engine, short rpm, int stage)
 {
     int boost = 0;
@@ -31,6 +32,7 @@ extern "C" int computeTurboStageBoost(EngineCurve *engine, short rpm, int stage)
     return boost;
 }
 
+/* Sums active turbo stage boosts for both turbine speeds onto unity (4096). */
 extern "C" int sumTurboBoost(EngineCurve *engine, short firstRpm, short secondRpm)
 {
     short speeds[2];
@@ -44,6 +46,7 @@ extern "C" int sumTurboBoost(EngineCurve *engine, short firstRpm, short secondRp
     return boost + 4096;
 }
 
+/* Evaluates combined turbo boost clamped to engine->boostLimit + 4096. */
 extern "C" int evaluateTurboBoostClamped(EngineCurve *engine, short firstRpm, short secondRpm)
 {
     int boost = sumTurboBoost(engine, firstRpm, secondRpm);
@@ -55,6 +58,7 @@ extern "C" int evaluateTurboBoostClamped(EngineCurve *engine, short firstRpm, sh
     return boost;
 }
 
+/* Populates Q12 turbo stage curves and falloff factors from CarSpec boost fields. */
 void initTurboCurve(CarSpec *spec, EngineCurve *engine, int flags)
 {
     if (spec->boostLimit == 0) {
@@ -113,6 +117,7 @@ void initTurboCurve(CarSpec *spec, EngineCurve *engine, int flags)
     }
 }
 
+/* Builds the Q12 RPM-vs-torque curve, engine-brake slope, and boost-clamped torques from CarSpec. */
 extern "C" void buildEngineCurve(CarSpec *spec, EngineCurve *engine, int flags)
 {
     int i;
@@ -174,6 +179,7 @@ extern "C" void buildEngineCurve(CarSpec *spec, EngineCurve *engine, int flags)
     }
 }
 
+/* Samples EngineCurve every 100 RPM to populate dyno power/torque tables and peak figures. */
 extern "C" void computeDynoCurve(EngineCurve *engine, EnginePerformance *performance)
 {
     int powerMax = 0, powerRpm = 0, torqueMax = 0, torqueRpm = 0;
@@ -221,6 +227,7 @@ extern "C" void computeDynoCurve(EngineCurve *engine, EnginePerformance *perform
     }
 }
 
+/* Builds a temporary EngineCurve, computes its dyno curve, and returns peak power in PS. */
 extern "C" int computePeakPower(CarSpec *spec, EnginePerformance *performance)
 {
     EngineCurve engine;

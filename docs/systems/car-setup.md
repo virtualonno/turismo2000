@@ -28,9 +28,9 @@ flowchart TD
   S -->|"MenuShowroom::initialize() -> buildCarPhysicsForModel(0)"| BP["buildCarPhysicsFromSpec()"]
   VI --> BP
   BP --> E["buildEngineCurve() [src/physics/engine_performance.cpp]"]
-  BP --> T["buildTransmissionData() -> calculateTireDimensions() + resolveDrivetrainSettings() + buildGearRatios()"]
+  BP --> T["buildTransmissionData() -> calculateTireDimensions() + resolveDrivetrainSettings() + calculateGearRatios()"]
   BP --> SUS["initializeAxleSuspension() -> pitchGains (axleDistances), rollGains (halfTracks)"]
-  BP --> TR["buildTireSlipGripCurve() / buildTireLoadCamberCurve() -> CurveShort / CurvePair"]
+  BP --> TR["buildTireSlipGripCurves() / buildTireLoadCamberCurves() -> CurveShort / CurvePair"]
   BP --> ENV["loadEnvironmentSettings() [src/physics/feedback_curve.cpp]"]
 ```
 
@@ -53,4 +53,4 @@ flowchart TD
 using the same clamping and truncating division; `src/physics/curve_table.cpp` (`interpolateIntCurve()`) provides the
 32-bit variant used for rolling resistance and aerodynamic curves.
 
-Proof: `src/physics/model_setup.cpp`, `buildCarPhysicsForModel()`; `src/physics/car_setup.cpp`, `buildCarPhysicsFromSpec()`; `src/physics/engine_performance.cpp`, `buildEngineCurve()`; `src/physics/transmission.cpp`, `buildTransmissionData()`; `src/physics/gear_ratios.cpp`; `src/physics/tire_dimensions.cpp`, `calculateTireDimensions()`, `resolveDrivetrainSettings()`; `src/physics/vehicle_init.cpp`, `initializeRaceVehicle()`; `src/physics/curve_short.cpp`, `interpolateCurve()`; `src/physics/curve_pair.cpp`, `interpolateCurvePair()`; `src/physics/curve_table.cpp`, `interpolateIntCurve()`; `src/physics/feedback_curve.cpp`, `loadEnvironmentSettings()`; `include/physics/car_spec.h`, `include/physics/car_setup.h`, `include/physics/car_physics.h`, `include/physics/fixed_point.h`, `include/physics/environment.h`; `src/race/race_step.cpp`, `include/race/car_specs_data.inc`.
+Proof: `src/physics/model_setup.cpp`, `buildCarPhysicsForModel()`; `src/physics/car_setup.cpp`, `buildCarPhysicsFromSpec()`, `buildTireSlipGripCurves()`, `buildTireLoadCamberCurves()`; `src/physics/engine_performance.cpp`, `buildEngineCurve()`; `src/physics/transmission.cpp`, `buildTransmissionData()`; `src/physics/gear_ratios.cpp`, `calculateGearRatios()`; `src/physics/tire_dimensions.cpp`, `calculateTireDimensions()`, `resolveDrivetrainSettings()`; `src/physics/vehicle_init.cpp`, `initializeRaceVehicle()`; `src/physics/curve_short.cpp`, `interpolateCurve()`; `src/physics/curve_pair.cpp`, `interpolateCurvePair()`; `src/physics/curve_table.cpp`, `interpolateIntCurve()`; `src/physics/feedback_curve.cpp`, `loadEnvironmentSettings()`; `include/physics/car_spec.h`, `include/physics/car_setup.h`, `include/physics/car_physics.h`, `include/physics/fixed_point.h`, `include/physics/environment.h`; `src/race/race_step.cpp`, `include/race/car_specs_data.inc`.

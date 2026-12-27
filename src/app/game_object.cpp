@@ -1,3 +1,4 @@
+/* Runs the frame-thread lifecycle and supplies the base GameObject update and clear behavior. */
 #pragma implementation "game_object.h"
 
 #include "game_object.h"
@@ -59,6 +60,7 @@ void runFrameThread()
     }
 }
 
+/* Builds the frame-thread parameters, creates and starts the thread, lowers the caller priority, and returns its thread ID. */
 int startFrameThread()
 {
     ThreadParam thread;
@@ -77,6 +79,7 @@ int startFrameThread()
     return g_frameThreadId;
 }
 
+/* Requests a running frame thread to stop and sleeps until the frame thread completes the handoff. */
 void stopFrameThread()
 {
     if (g_frameThreadId != -1) {
@@ -85,6 +88,7 @@ void stopFrameThread()
     }
 }
 
+/* Cancels the frame thread wakeup, records the caller as the pause waiter, and sleeps until the frame thread wakes it. */
 void pauseFrameThread()
 {
     if (g_frameThreadId != -1) {
@@ -94,17 +98,20 @@ void pauseFrameThread()
     }
 }
 
+/* Wakes the frame thread when it exists. */
 void resumeFrameThread()
 {
     if (g_frameThreadId != -1)
         WakeupThread(g_frameThreadId);
 }
 
+/* Selects the next GameObject for the frame thread to update and draw. */
 void setFrameObject(GameObject *object)
 {
     g_nextFrameObject = object;
 }
 
+/* Returns the GameObject currently owned by the frame thread. */
 GameObject *getFrameObject()
 {
     return g_frameObject;

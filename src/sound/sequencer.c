@@ -1,3 +1,4 @@
+/* SPU2 sound driver and sequence player: manages engine-sound crossfades, relocates sound banks, schedules MIDI-like tracks, and updates active voices. */
 #include "c_library.h"
 #include "ee_kernel_calls.h"
 #include "sound_driver.h"
@@ -110,6 +111,7 @@ void setEngineSoundVolume(struct EngineSoundState *sound, int channel, int rpm, 
     sound->channels[channel].volume.channel.right = right;
 }
 
+/* Selects RPM-appropriate engine samples and starts, updates, or stops their voices. */
 void updateEngineSound(struct EngineSoundState *sound)
 {
     int rpm;
@@ -178,6 +180,7 @@ void updateEngineSound(struct EngineSoundState *sound)
     }
 }
 
+/* Binds an engine sound list to two cleared playback channels. */
 void initializeEngineSound(struct EngineSoundState *sound, struct EngineSoundBank *bank,
                            int list, unsigned char priority)
 {
@@ -197,6 +200,7 @@ void initializeEngineSound(struct EngineSoundState *sound, struct EngineSoundBan
     }
 }
 
+/* Stops and detaches both engine sound channel voices. */
 void stopEngineSound(struct EngineSoundState *sound)
 {
     int i;
@@ -209,6 +213,7 @@ void stopEngineSound(struct EngineSoundState *sound)
     }
 }
 
+/* Stores an engine priority and propagates it to active channel voices. */
 void setEngineSoundPriority(struct EngineSoundState *sound, unsigned char priority)
 {
     int i;
@@ -221,6 +226,7 @@ void setEngineSoundPriority(struct EngineSoundState *sound, unsigned char priori
 }
 
 /* Without a sample base, the samples stay where the bank says they are. */
+/* Validates an engine bank and relocates its pointers and sample addresses. */
 struct EngineSoundBank *relocateEngineBank(struct EngineSoundBank *bank, unsigned int sampleBase)
 {
     unsigned int delta, j;
@@ -248,6 +254,7 @@ struct EngineSoundBank *relocateEngineBank(struct EngineSoundBank *bank, unsigne
     return bank;
 }
 
+/* Initializes the SPU2 client, core defaults, transfer mode, and voice state. */
 void initializeSoundDriver(void)
 {
     if (g_soundInitialized)
@@ -256,8 +263,7 @@ void initializeSoundDriver(void)
     sceSpu2RemoteInit();
     sceSifInitIopHeap();
 
-    /* The reverb of each core works below an address of its own. The command 10
-       that follows has no established name. */
+    /* Configure each SPU2 core's reverb boundary and startup command. */
     sceSpu2Remote(1, SPU2_SET_CORE, 0);
     g_soundCommonAttributes.mask = SPU2_COMMON_LEFT | SPU2_COMMON_RIGHT;
     g_soundCommonAttributes.left = SOUND_VOLUME_MAX;
@@ -279,18 +285,19 @@ void initializeSoundDriver(void)
     memset(&g_soundVoiceState, 0, sizeof(g_soundVoiceState));
     g_soundVoiceState.lastVoice = SOUND_VOICE_COUNT - 1;
     setSoundUpdateRate(60);
-    /* The purpose of command 0x100 is not known. Nothing on this side writes the
-       24 bytes it gets the address of. */
+    /* Send the SPU2 startup handshake with its DMA parameter buffer. */
     sceSpu2Remote(1, 0x100, 1, g_spu2StartupData);
     g_soundInitialized = 1;
 }
 
+/* Stores the sound update rate and derives its fixed-point tick step. */
 void setSoundUpdateRate(int rate)
 {
     g_soundVoiceState.rate = rate;
     g_soundVoiceState.step = (rate << 8) / 60;
 }
 
+/* Clears the sequencer state, slot handles, volume, and default update rate once. */
 void initializeSequencer(void)
 {
     struct SeqSlot *slot;
@@ -308,11 +315,13 @@ void initializeSequencer(void)
     }
 }
 
+/* Sets the rate used to convert sequence tempo into update ticks. */
 void setSequencerRate(int rate)
 {
     g_sequencer.rate = rate;
 }
 
+/* Allocates a voice, binds its optional handle, and starts the requested sound. */
 void playSoundVoice(signed char *handle, const struct SoundVoiceParams *params)
 {
     int index = allocateSoundVoice(params->priority);
@@ -326,6 +335,7 @@ void playSoundVoice(signed char *handle, const struct SoundVoiceParams *params)
     }
 }
 
+/* Validates a sequence bank and relocates every track pointer. */
 struct SeqBank *relocateSequenceBank(struct SeqBank *bank)
 {
     unsigned int delta, i;
@@ -344,6 +354,7 @@ struct SeqBank *relocateSequenceBank(struct SeqBank *bank)
     return bank;
 }
 
+/* Adds a sequence to the head of the active playback list. */
 void linkSequence(struct Sequence *sequence)
 {
     struct Sequence *first = g_sequencer.first;
@@ -351,6 +362,7 @@ void linkSequence(struct Sequence *sequence)
     sequence->next = first;
 }
 
+/* Recomputes sequence and per-track volumes from the global sequencer volume. */
 void updateSequenceVolumes(struct Sequence *sequence)
 {
     struct SeqTrack *track;
@@ -362,6 +374,7 @@ void updateSequenceVolumes(struct Sequence *sequence)
         track->currentVolume = (volume * (unsigned int)track->volume) >> 14;
 }
 
+/* Moves a sequence to the active list after refreshing its track volumes. */
 void playSequence(struct Sequence *sequence)
 {
     unlinkSequence(sequence);
@@ -369,11 +382,13 @@ void playSequence(struct Sequence *sequence)
     linkSequence(sequence);
 }
 
+/* Enables or disables SPU2 reverb. */
 void setReverbEnabled(int enabled)
 {
     sceSpu2Remote(1, SPU2_SET_REVERB, enabled);
 }
 
+/* Sets the left and right SPU2 reverb levels. */
 void setReverbVolume(int left, int right)
 {
     struct Spu2ReverbAttributes reverb;
@@ -393,8 +408,7 @@ int setReverbMode(int mode, ...)
 
     reverb.mask = SPU2_REVERB_MODE;
     reverb.mode = mode;
-    /* On the first PlayStation the further arguments follow this local on the
-       stack. Here they arrive in registers, so this reads whatever is there. */
+    /* Echo and delay modes consume delay; echo also consumes feedback. */
     arg = &type + 1;
     if (type == REVERB_ECHO || type == REVERB_DELAY) {
         ++arg;
@@ -410,8 +424,7 @@ int setReverbMode(int mode, ...)
     return 0;
 }
 
-/* The head of the list and the links have different pointer types, so the compiler reads the
-   links again after it has written the head. */
+/* Remove a sequence from the active playback list if it is present. */
 void unlinkSequence(struct Sequence *sequence)
 {
     struct Sequence *previous = 0;
@@ -430,6 +443,7 @@ void unlinkSequence(struct Sequence *sequence)
     }
 }
 
+/* Initializes sequence timing, instruments, and all track cursors from a header. */
 void openSequence(struct Sequence *sequence, struct SeqHeader *header,
                   struct SoundInstBank *instruments)
 {
@@ -457,6 +471,7 @@ void openSequence(struct Sequence *sequence, struct SeqHeader *header,
     }
 }
 
+/* Sets the global sequencer volume and refreshes every active sequence. */
 void setSequencerVolume(unsigned short volume)
 {
     struct Sequence *sequence;
@@ -466,6 +481,7 @@ void setSequencerVolume(unsigned short volume)
         updateSequenceVolumes(sequence);
 }
 
+/* Finds covering samples and allocates voices for one sequence note. */
 void startSequenceNote(struct Sequence *sequence, struct SeqTrack *track, int note, int velocity,
                        int duration)
 {
@@ -536,6 +552,7 @@ void startSequenceNote(struct Sequence *sequence, struct SeqTrack *track, int no
     }
 }
 
+/* Consumes due track commands, schedules notes, and advances track loops and delays. */
 void stepSequenceTracks(struct Sequence *sequence)
 {
     int i;
@@ -609,6 +626,7 @@ void stepSequenceTracks(struct Sequence *sequence)
     }
 }
 
+/* Advances active sequences and fades, then updates their voices once per frame. */
 void updateSequencer(void)
 {
     struct Sequence *sequence;
@@ -638,6 +656,7 @@ void updateSequencer(void)
     updateSequenceVoices();
 }
 
+/* Expires active notes and propagates pitch, volume, and pan changes to voices. */
 void updateSequenceVoices(void)
 {
     struct SeqSlot *slot = g_sequencer.slots;

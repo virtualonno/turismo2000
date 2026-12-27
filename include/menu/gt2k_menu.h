@@ -44,7 +44,7 @@ public:
     void moveToBackLayer() { layer = 0; }
     void reset()
     {
-        prev = 0;
+        previous = 0;
         next = 0;
         first = 0;
         last = 0;
@@ -87,7 +87,7 @@ public:
     virtual void afterDraw();       /* after the children */
     virtual void onRemove();
 
-    Object *prev, *next;
+    Object *previous, *next;
     Object *first, *last;           /* children */
     Object *parent;
     int layer;                      /* 0 behind the car, 1 before it */

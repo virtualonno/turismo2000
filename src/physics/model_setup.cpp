@@ -1,6 +1,6 @@
 #include "car_setup.h"
 
-/* The usual version of the car. */
+/* Builds player CarPhysics from the stock (even-indexed) CarSpec row for a model. */
 extern "C" void buildCarPhysicsForModel(CarPhysics *physics, int model)
 {
     buildCarPhysicsFromSpec(physics, &g_raceCarSpecs[model * 2], CONTROL_PLAYER, 0, 0,

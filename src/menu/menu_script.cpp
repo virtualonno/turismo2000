@@ -1,3 +1,4 @@
+/* Menu script interpreter: dispatches 24 opcodes that advance, animate, colour, and finish menu drawables. */
 #include "ee_fpu.h"
 #include "menu_transitive.h"
 
@@ -31,18 +32,21 @@ static int (ScriptTrack::*kMenuScriptHandlers[24])(const MenuScriptCommand *, Dr
     &ScriptTrack::call,
 };
 
+/* Advance to the next menu-script command. */
 int ScriptTrack::next(const MenuScriptCommand *command, Drawable *)
 {
     ++index;
     return command->yield;
 }
 
+/* Move the script cursor by the command's signed jump distance. */
 int ScriptTrack::jump(const MenuScriptCommand *command, Drawable *)
 {
     index += command->args.numbers[0];
     return command->yield;
 }
 
+/* Loop by the command's relative distance until its repeat count is exhausted. */
 int ScriptTrack::repeat(const MenuScriptCommand *command, Drawable *)
 {
     if (repeats == UNSET)
@@ -56,12 +60,14 @@ int ScriptTrack::repeat(const MenuScriptCommand *command, Drawable *)
     return command->yield;
 }
 
+/* Reset the script cursor to its first command. */
 int ScriptTrack::restart(const MenuScriptCommand *command, Drawable *)
 {
     index = 0;
     return command->yield;
 }
 
+/* Hold the current command for its duration in 60 Hz frames. */
 int ScriptTrack::wait(const MenuScriptCommand *command, Drawable *)
 {
     if (frames == UNSET)
@@ -73,12 +79,14 @@ int ScriptTrack::wait(const MenuScriptCommand *command, Drawable *)
     return command->yield;
 }
 
+/* Mark the target drawable as finished. */
 int ScriptTrack::finish(const MenuScriptCommand *command, Drawable *target)
 {
     target->finish();
     return command->yield;
 }
 
+/* Set the target drawable's position and dimensions. */
 int ScriptTrack::setRect(const MenuScriptCommand *command, Drawable *target)
 {
     target->setX(command->values[0]);
@@ -89,6 +97,7 @@ int ScriptTrack::setRect(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Move the target by a constant per-second offset for the command duration. */
 int ScriptTrack::moveBy(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET)
@@ -103,6 +112,7 @@ int ScriptTrack::moveBy(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Move the target toward a position at the requested speed. */
 int ScriptTrack::moveTo(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET) {
@@ -132,6 +142,7 @@ int ScriptTrack::moveTo(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Change the target dimensions by constant per-second rates for the command duration. */
 int ScriptTrack::scaleBy(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET)
@@ -146,6 +157,7 @@ int ScriptTrack::scaleBy(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Change the target dimensions toward a requested size at the requested speed. */
 int ScriptTrack::scaleTo(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET) {
@@ -175,12 +187,14 @@ int ScriptTrack::scaleTo(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Advance past the command without changing the target. */
 int ScriptTrack::skip(const MenuScriptCommand *command, Drawable *)
 {
     ++index;
     return command->yield;
 }
 
+/* Set the same RGBA colour on all four target vertices. */
 int ScriptTrack::setColor(const MenuScriptCommand *command, Drawable *target)
 {
     for (int i = 0; i < 4; ++i) {
@@ -193,6 +207,7 @@ int ScriptTrack::setColor(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Set one target vertex's RGBA colour. */
 int ScriptTrack::setVertexColor(const MenuScriptCommand *command, Drawable *target)
 {
     int corner = command->args.numbers[0];
@@ -204,6 +219,7 @@ int ScriptTrack::setVertexColor(const MenuScriptCommand *command, Drawable *targ
     return command->yield;
 }
 
+/* Apply per-frame RGBA changes to all four target vertices. */
 int ScriptTrack::stepColor(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET)
@@ -222,6 +238,7 @@ int ScriptTrack::stepColor(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Apply per-frame RGBA changes to the two selected target vertices. */
 int ScriptTrack::stepVertexColors(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET)
@@ -283,6 +300,7 @@ int ScriptTrack::fadeToColor(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Set the target's horizontal and vertical shrink factors. */
 int ScriptTrack::setShrink(const MenuScriptCommand *command, Drawable *target)
 {
     target->setShrinkX(command->values[0]);
@@ -291,6 +309,7 @@ int ScriptTrack::setShrink(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Apply per-frame changes to the target's shrink factors. */
 int ScriptTrack::stepShrink(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET)
@@ -305,6 +324,7 @@ int ScriptTrack::stepShrink(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Set the target's horizontal and vertical step values. */
 int ScriptTrack::setStep(const MenuScriptCommand *command, Drawable *target)
 {
     target->setStepX(command->values[0]);
@@ -313,6 +333,7 @@ int ScriptTrack::setStep(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Apply per-frame changes to the target's step values. */
 int ScriptTrack::stepStep(const MenuScriptCommand *command, Drawable *target)
 {
     if (frames == UNSET)
@@ -327,6 +348,7 @@ int ScriptTrack::stepStep(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Set the target's four effect parameters. */
 int ScriptTrack::setParams(const MenuScriptCommand *command, Drawable *target)
 {
     target->setEffectX(command->values[0]);
@@ -356,6 +378,7 @@ int ScriptTrack::stepParams(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Invoke the command callback on the target and advance the script. */
 int ScriptTrack::call(const MenuScriptCommand *command, Drawable *target)
 {
     command->args.callback(target);
@@ -363,6 +386,7 @@ int ScriptTrack::call(const MenuScriptCommand *command, Drawable *target)
     return command->yield;
 }
 
+/* Execute commands until the current command yields to the next frame. */
 void ScriptTrack::run(Drawable *target)
 {
     if (!commands)

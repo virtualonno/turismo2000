@@ -1,14 +1,17 @@
+/* MPEG sequence-header parsing, decoder error reporting, and reference-image initialization. */
 #include "c_library.h"
 #include "mpeg_decode.h"
 
 static unsigned long gMpegReferenceDmaTagBuffer[64] __attribute__((aligned(64)));
 static unsigned long gMpegInputDmaTags[304] __attribute__((aligned(64)));
 
+/* Prints an MPEG decoder error message to the fallback console. */
 void _ErrMessage(const char *message)
 {
     printf("[MPEG ERROR]%s\n", message);
 }
 
+/* Formats a numeric MPEG decoder error and dispatches it through the common error path. */
 void _Error1(const char *format, unsigned int code)
 {
     char message[256];
@@ -17,6 +20,7 @@ void _Error1(const char *format, unsigned int code)
     _Error(message);
 }
 
+/* Dispatches an MPEG decoder error callback or prints the message to the fallback console. */
 void _Error(const char *message)
 {
     sceMpeg *mp = gMpegActiveDecoder;
@@ -56,6 +60,7 @@ void _sendDataToIPU(unsigned char *data, int size)
     DPUT_D4_CHCR(EE_DMA_START | EE_DMA_CHAIN | EE_DMA_FROM_MEMORY);
 }
 
+/* Initializes a reference-image geometry record and clears its readiness flag. */
 int _RefImageInit(MpegRefImage *picture, int width, int height)
 {
     picture->width = width;
@@ -66,6 +71,7 @@ int _RefImageInit(MpegRefImage *picture, int width, int height)
     return 1;
 }
 
+/* Parses the MPEG sequence header and configures the quantization matrices. */
 void _sequenceHeader(void)
 {
     unsigned int header = _nextBit(32);
@@ -97,6 +103,7 @@ void _sequenceHeader(void)
     _extensionAndUserData();
 }
 
+/* Loads a default quantization matrix through the IPU while pausing decoder DMA. */
 void _setDefaultQM(unsigned int command, const unsigned char *matrix)
 {
     sceMpegCbData event;
@@ -115,6 +122,7 @@ void _setDefaultQM(unsigned int command, const unsigned char *matrix)
     _dispatchMpegCallback(gMpegActiveDecoder, &event);
 }
 
+/* Parses MPEG-2 sequence extensions and expands the coded dimensions and rates. */
 void _sequenceExtension(void)
 {
     unsigned int header;
@@ -144,6 +152,7 @@ void _sequenceExtension(void)
     gMpegVbvBufferSize += bufferExt << 10;
 }
 
+/* Parses the sequence display color description and display dimensions. */
 void _sequenceDisplayExtension(void)
 {
     gMpegVideoFormat = _nextBit(3);
@@ -158,26 +167,31 @@ void _sequenceDisplayExtension(void)
     gMpegDisplayHeight = _nextBit(14);
 }
 
+/* Reports that scalable sequence extensions are unsupported. */
 void _sequenceScalableExtension(void)
 {
     _Error("_sequenceScalableExtension() is not implemented");
 }
 
+/* Reports an extension identifier that the decoder does not recognize. */
 void _unrecognizedExtension(void)
 {
     _Error("Unknown Extension");
 }
 
+/* Reports that spatially scalable picture extensions are unsupported. */
 void _pictureSpatialScalableExtension(void)
 {
     _Error("_pictureSpatialScalableExtension is not supported");
 }
 
+/* Reports that temporally scalable picture extensions are unsupported. */
 void _pictureTemporalScalableExtension(void)
 {
     _Error("_pictureTemporalScalableExtension is not supported");
 }
 
+/* Derives decoder geometry, allocates frame buffers, and assigns reference-picture roles. */
 void _initSeq(sceMpeg *mp)
 {
     MpegDecoder *state = mp->sys;

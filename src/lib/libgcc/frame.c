@@ -1,4 +1,4 @@
-/* Subroutines needed for unwinding stack frames for exception handling.  */
+/* DWARF2 frame-registration, FDE indexing, and CFA interpretation for libgcc exception unwinding. */
 /* Copyright (C) 1997, 1998 Free Software Foundation, Inc.
    Contributed by Jason Merrill <jason@cygnus.com>.
 
@@ -47,6 +47,10 @@ extern void abort (void);
 #ifdef DWARF2_UNWIND_INFO
 #include "dwarf2.h"
 #include <stddef.h>
+#ifdef inhibit_libc
+extern void *malloc (size_t);
+extern void free (void *);
+#endif
 #include "frame.h"
 #include "gthr.h"
 

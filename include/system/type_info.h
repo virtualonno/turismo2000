@@ -5,6 +5,6 @@
 
 namespace std { class type_info; }
 
-extern "C" void __rtti_si(void *record, const char *name, const std::type_info *baseRecord);
+extern "C" void __rtti_si(void *addr, const char *name, const std::type_info *ti);
 
 #endif

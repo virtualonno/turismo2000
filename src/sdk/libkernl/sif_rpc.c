@@ -209,6 +209,7 @@ void _request_bind(void *data, void *state)
     reply->client = request->client;
     reply->command = RPC_COMMAND_BIND;
     server = _search_svdata(request->body.service, (struct SifRpcState *)state);
+    /* A failed bind is represented by an all-null server descriptor. */
     if (!server) {
         reply->body.bind.server = 0;
         reply->body.bind.buffer = 0;
@@ -394,48 +395,50 @@ void sceSifRegisterRpc(sceSifServeData *server, unsigned int command, sceSifRpcF
     EI();
 }
 
+/* Removes server from queue and returns the head or preceding node examined. */
 sceSifServeData *sceSifRemoveRpc(sceSifServeData *server, sceSifQueueData *queue)
 {
-    sceSifServeData *prev;
+    sceSifServeData *previous;
 
     DI();
-    prev = queue->link;
-    if (prev == server)
-        queue->link = prev->link;
+    previous = queue->link;
+    if (previous == server)
+        queue->link = previous->link;
     else {
-        while (prev) {
-            if (prev->link == server) {
-                prev->link = server->link;
+        while (previous) {
+            if (previous->link == server) {
+                previous->link = server->link;
                 break;
             }
-            prev = prev->link;
+            previous = previous->link;
         }
     }
     EI();
-    return prev;
+    return previous;
 }
 
+/* Removes queue from the global list and returns the head or preceding node examined. */
 sceSifQueueData *sceSifRemoveRpcQueue(sceSifQueueData *queue)
 {
     struct SifRpcState *state;
-    sceSifQueueData *prev;
+    sceSifQueueData *previous;
 
     DI();
     state = &gSifRpcState;
-    prev = state->queues;
-    if (prev == queue)
-        state->queues = prev->next;
+    previous = state->queues;
+    if (previous == queue)
+        state->queues = previous->next;
     else {
-        while (prev) {
-            if (prev->next == queue) {
-                prev->next = queue->next;
+        while (previous) {
+            if (previous->next == queue) {
+                previous->next = queue->next;
                 break;
             }
-            prev = prev->next;
+            previous = previous->next;
         }
     }
     EI();
-    return prev;
+    return previous;
 }
 
 sceSifServeData *sceSifGetNextRequest(sceSifQueueData *queue)
@@ -464,6 +467,7 @@ void sceSifExecRequest(sceSifServeData *server)
     unsigned char *result;
 
     result = (unsigned char *)server->func(server->fno, server->buff, server->size);
+    /* A null handler result suppresses the reply payload even if rsize is set. */
     if (result)
         size = server->rsize;
     if (server->size > 0)

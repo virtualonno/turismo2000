@@ -269,7 +269,8 @@ void pglTexRectf(float x0, float y0, float x1, float y1,
 void pglDrawDisc(unsigned int center, unsigned int edge, const float *texcoords,
                  float x, float y, float z, float radius)
 {
-    float (*vertices)[3] = (float (*)[3])pglAllocatePacket(26);
+    typedef float PglVertex[3];
+    PglVertex *vertices = (PglVertex *)pglAllocatePacket(26);
     unsigned int *colors = (unsigned int *)pglAllocatePacket(9);
     unsigned short prim = gPglContext.prim;
     float dx, dy, nextX, nextY;

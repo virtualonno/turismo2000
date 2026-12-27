@@ -1,3 +1,5 @@
+/* libmpeg macroblock decoding, slice header parsing, and motion-compensation reference setup. */
+
 #include "ee_cpu.h"
 #include "mpeg_decode.h"
 
@@ -95,7 +97,8 @@ int _decMB0(int *mbType, int *motionType, int *dctType, int pmv[2][2][2],
     return 1;
 }
 
-/* Fetches the references of a macroblock into the scratchpad and notes where it goes. */
+/* Fetches a macroblock's 2x2 reference tiles into scratchpad via uncached D9 REF/REFE chain DMA
+   and records the destination macroblock address. */
 int _motionComp0(int address, int increment, int mbType, int motionType,
                  int pmv[2][2][2], int fieldSelect[2][2], int *dmvector)
 {
@@ -121,8 +124,6 @@ int _motionComp0(int address, int increment, int mbType, int motionType,
         _getAllRefs(x, y, mbType, motionType, pmv, fieldSelect, dmvector);
         while ((*D9_CHCR >> 8) & 1)
             ;
-        /* A reference is two macroblocks above each other and the two to their right. The
-           tags are written uncached; the last one is REFE instead of REF. */
         tag = (ee_u64 *)EE_UNCACHED(gMpegReferenceDmaTags);
         count = MPEG_CURRENT_BLOCK.count;
         for (i = 0; i < count; i++) {
@@ -149,13 +150,13 @@ int _motionComp0(int address, int increment, int mbType, int motionType,
     MPEG_CURRENT_BLOCK.intra = intra;
     if (gMpegPictureStructure == MPEG_FRAME_PICTURE) {
         MpegRefImage *picture = gMpegCurrentPicture;
-        MPEG_CURRENT_BLOCK.dst =
+        MPEG_CURRENT_BLOCK.destination =
             picture->data + (col * picture->mbHeight + row) * MPEG_MACROBLOCK_SIZE;
     } else {
         MpegRefImage *picture = gMpegPictureStructure == MPEG_BOTTOM_FIELD
                                     ? gMpegCurrentBottomField
                                     : gMpegCurrentTopField;
-        MPEG_CURRENT_BLOCK.dst =
+        MPEG_CURRENT_BLOCK.destination =
             picture->data + (col * picture->mbHeight + row) * MPEG_MACROBLOCK_SIZE;
     }
     return 1;
@@ -234,10 +235,10 @@ void _macroblockModes0(int *mbType, int *motionType, int *vectorCount,
 /* Adds one reference to the current macroblock: which macroblocks of the picture it reads, and
    for luma and chroma the first samples, how many rows the upper and the lower macroblock
    give, and the routine for the half samples. */
-void _getRef0(MpegRefImage *picture, int refField, int dstField, int offset, int height,
+void _getRef0(MpegRefImage *picture, int refField, int destinationField, int offset, int height,
               int x, int y, int dx, int dy, int field, int average)
 {
-    short *dst = gMpegPrediction;
+    short *destination = gMpegPrediction;
     int px, py, halfX, halfY, lumaIndex, chromaIndex;
     int mx, my, cx, cy, mb;
     int uvOffset, uvHeight, uvDx, uvDy;
@@ -258,7 +259,7 @@ void _getRef0(MpegRefImage *picture, int refField, int dstField, int offset, int
     halfX = dx & 1;
     halfY = dy & 1;
     lum->shift = px - (mx << 4);
-    lum->dst = dst + ((dstField + offset) << 4);
+    lum->destination = destination + ((destinationField + offset) << 4);
     if (halfY) {
         if (py + (height << field) >= 16) {
             lum->first = (16 >> field) - (py >> field) - 1;
@@ -297,7 +298,7 @@ void _getRef0(MpegRefImage *picture, int refField, int dstField, int offset, int
     halfX = uvDx & 1;
     halfY = uvDy & 1;
     chr->shift = px - (cx << 3);
-    chr->dst = dst + MPEG_LUMA_SIZE + ((dstField + uvOffset) << 3);
+    chr->destination = destination + MPEG_LUMA_SIZE + ((destinationField + uvOffset) << 3);
     if (halfY) {
         if (py + (uvHeight << field) >= 8) {
             chr->first = (8 >> field) - (py >> field) - 1;
@@ -328,6 +329,7 @@ void _getRef0(MpegRefImage *picture, int refField, int dstField, int offset, int
     MPEG_CURRENT_BLOCK.count++;
 }
 
+/* Half-pel luma and chroma motion-compensation predictor tables indexed by (average, halfX, halfY). */
 MpegPredictor *gMpegLumaPredictors[8] = {
     _rix_000, _rix_001, _rix_010, _rix_011, _rix_100, _rix_101, _rix_110, _rix_111
 };

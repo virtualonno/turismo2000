@@ -26,8 +26,8 @@
 	dmg@research.att.com or research!dmg
  */
 
-/* This header file is a modification of mprec.h that only contains floating
-   point union code. */
+/* Newlib's IEEE floating-point word layout and conversion constants. */
+/* This header is the floating-point union subset of mprec.h. */
 
 #include <ieeefp.h>
 #include <math.h>
@@ -53,7 +53,7 @@
 #define Sign_Extend(a,b) /*no-op*/
 #endif
 
-#if defined(IEEE_8087) + defined(IEEE_MC68k) + defined(VAX) + defined(IBM) != 1
+#if (defined(IEEE_8087) + defined(IEEE_MC68k) + defined(VAX) + defined(IBM)) != 1
 Exactly one of IEEE_8087, IEEE_MC68k, VAX, or IBM should be defined.
 #endif
 
@@ -81,7 +81,7 @@ union double_union
 /* Quick_max = floor((P-1)*log(FLT_RADIX)/log(10) - 1) */
 /* Int_max = floor(P*log(FLT_RADIX)/log(10) - 1) */
 
-#if defined(IEEE_8087) + defined(IEEE_MC68k)
+#if defined(IEEE_8087) || defined(IEEE_MC68k)
 #if defined (_DOUBLE_IS_32BITS) 
 #define Exp_shift   23
 #define Exp_shift1  23
@@ -101,12 +101,10 @@ union double_union
 #define Frac_mask1  ((__uint32_t)0x007fffffL)
 #define Ten_pmax    10
 #define Sign_bit    ((__uint32_t)0x80000000L)
-#define Ten_pmax    10
 #define Bletch	    2
 #define Bndry_mask  ((__uint32_t)0x007fffffL)
 #define Bndry_mask1 ((__uint32_t)0x007fffffL)
 #define LSB 1
-#define Sign_bit    ((__uint32_t)0x80000000L)
 #define Log2P 	    1
 #define Tiny0 	    0
 #define Tiny1 	    1

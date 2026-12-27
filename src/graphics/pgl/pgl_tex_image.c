@@ -1,5 +1,7 @@
+/* GS texture buffer, mipmap level, dimension exponent, and combine-function setup. */
 #include "pgl_context.h"
 
+/* Configures base texture (TEX0) or mipmap levels 1..6 (MIPTBP1/MIPTBP2) in GS memory. */
 void pglTexImage(int level, unsigned int base, int format, int width)
 {
     struct PglContext *ctx = &gPglContext;
@@ -48,6 +50,7 @@ void pglTexImage(int level, unsigned int base, int format, int width)
     }
 }
 
+/* Sets TEX0.TW and TEX0.TH to the ceiling power-of-two exponents (1..10) for width and height. */
 void pglTexSize(int width, int height)
 {
     struct PglContext *ctx = &gPglContext;
@@ -62,6 +65,7 @@ void pglTexSize(int width, int height)
     ctx->dirty |= PGL_DIRTY_TEX0;
 }
 
+/* Sets the GS texture combine function (TEX0.TFX) and marks TEX0 dirty. */
 void pglTexFunction(int function)
 {
     struct PglContext *ctx = &gPglContext;

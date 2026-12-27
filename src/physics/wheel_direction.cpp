@@ -1,5 +1,7 @@
+/* Ackermann wheel steering angles, motion-delta scaling, and vehicle force step dispatch. */
 #include "car_simulation.h"
 
+/* Computes per-wheel steer angles with inner/outer scaling and toe, then caches trig cosines/sines. */
 extern "C" void updateWheelSteerDirections(CarState *car)
 {
     CarPhysics *physics = &car->physics;
@@ -24,6 +26,7 @@ extern "C" void updateWheelSteerDirections(CarState *car)
     }
 }
 
+/* Multiplies car linear and yaw velocities by vehicle->timeStep into car->motionDelta. */
 extern "C" void computeMotionDelta(RaceVehicle *vehicle, CarState *car)
 {
     int *delta = car->motionDelta;
@@ -34,6 +37,7 @@ extern "C" void computeMotionDelta(RaceVehicle *vehicle, CarState *car)
     delta[3] = mulShiftWide<23>(car->yawVelocity, vehicle->timeStep);
 }
 
+/* Computes a Q12-weighted linear and yaw motion delta over vehicle->timeStep. */
 extern "C" void computeScaledMotionDelta(RaceVehicle *vehicle, CarState *car, int *delta,
                                          int weight)
 {
@@ -44,6 +48,7 @@ extern "C" void computeScaledMotionDelta(RaceVehicle *vehicle, CarState *car, in
     delta[3] = mulShiftWide<23>(vehicle->timeStep, mulShiftWide<12>(weight, car->yawVelocity));
 }
 
+/* Updates steering directions, longitudinal slip, driving aids, drivetrain/tire forces, and motion delta. */
 extern "C" void updateVehicleForces(RaceVehicle *vehicle)
 {
     CarState *state = &vehicle->state;

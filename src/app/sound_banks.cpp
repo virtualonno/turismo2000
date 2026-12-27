@@ -1,3 +1,4 @@
+/* Owns relocated menu, system, effect, engine, and streamed race-sound state. */
 #include "c_library.h"
 #include "cd_stream.h"
 #include "entry_sound.h"
@@ -9,6 +10,7 @@ static int g_menuMusicPlaying = 0;
 static sceCdlFILE g_raceMusicFile[1];
 static Sequence g_menuSequence;
 
+/* Returns the relocated menu sequence bank. */
 extern "C" SeqBank *getMenuSequenceBank(void)
 {
     return g_menuSequenceBank;
@@ -46,12 +48,15 @@ struct SoundBankState g_menuInstrumentBank __attribute__((section(".data"))) = {
 }
 #undef ENGINE_SOUND_PATHS
 
+/* Returns the indexed sequence header from the menu sequence bank. */
 extern "C" SeqHeader *getMenuSequence(int index)
 {
     SeqBank *bank = getMenuSequenceBank();
     return &bank->sequences[index];
 }
 
+/* Initializes driver and sequencer rates, reverb, sound-bank memory, effect and engine banks, menu sequences, race CD streaming, and output volumes. */
+/* Initializes driver and sequencer timing, reverb, bank memory, instrument banks, menu sequences, engine banks, race streaming, and output volumes. */
 extern "C" void initializeSound()
 {
     initializeSoundDriver();
@@ -84,6 +89,7 @@ extern "C" void initializeSound()
 }
 
 /* There is one file, so index is always 0. */
+/* Opens the indexed race PCM stream near its end offset, sets full output volume, and starts playback. */
 extern "C" void playRaceMusic(int index)
 {
     openCdStream(g_raceMusicFile[index].size - 38400, g_raceMusicFile[index].lsn);
@@ -91,11 +97,13 @@ extern "C" void playRaceMusic(int index)
     playCdStream(0);
 }
 
+/* Stops the race CD stream. */
 extern "C" void stopRaceMusic(void)
 {
     stopCdStream(0);
 }
 
+/* Stops prior menu music, opens the indexed sequence with the menu instrument bank, starts it, and marks it active. */
 extern "C" void playMenuMusic(int index)
 {
     stopMenuMusic();
@@ -106,6 +114,7 @@ extern "C" void playMenuMusic(int index)
     g_menuMusicPlaying = 1;
 }
 
+/* Stops the active menu sequence and clears its playing flag. */
 extern "C" void stopMenuMusic(void)
 {
     if (g_menuMusicPlaying) {
@@ -114,6 +123,7 @@ extern "C" void stopMenuMusic(void)
     }
 }
 
+/* Selects a table-mapped effect and bank, then plays one centered sample or separate left and right samples. */
 extern "C" void playMenuSound(int index)
 {
     static const MenuSoundEffect kMenuSoundEffects[13] = {

@@ -1,3 +1,4 @@
+/* 3D menu showroom renderer: car body/wheels, lighting, supersampling, and blurred floor reflection. */
 #include "background_surface.h"
 #include "c_library.h"
 #include "car_simulation.h"

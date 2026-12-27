@@ -1,5 +1,7 @@
+/* Builds PGL frame headers, VIF state, and DMA-buffer state for the two rendering paths. */
 #include "pgl_context.h"
 
+/* Selects flat or smooth primitive shading in the current context. */
 void pglShadeModel(int mode)
 {
     struct PglContext *ctx = &gPglContext;
@@ -16,6 +18,7 @@ void pglShadeModel(int mode)
     }
 }
 
+/* Stores the software shading mode and marks lighting state for refresh. */
 void pglShadingMode(unsigned char mode)
 {
     struct PglContext *ctx = &gPglContext;
@@ -24,6 +27,7 @@ void pglShadingMode(unsigned char mode)
     ctx->lightState |= PGL_LIGHT_CHANGES;
 }
 
+/* Binds an aligned DMA buffer and initializes packet and scratch bounds. */
 void pglDMABuffer(struct PglPacket *buffer, unsigned int size)
 {
     struct PglContext *ctx = &gPglContext;
@@ -37,6 +41,7 @@ void pglDMABuffer(struct PglPacket *buffer, unsigned int size)
     ctx->packetEnd = (struct PglPacket *)((char *)buffer + size);
 }
 
+/* Starts a frame, initializes its path headers and VIF state, and resets per-frame counters. */
 struct PglFrameHeader *pglNewFrame(void)
 {
     struct PglContext *ctx = &gPglContext;
@@ -57,7 +62,7 @@ struct PglFrameHeader *pglNewFrame(void)
         return 0;
     }
 
-    /* The first quadword is the header of the frame, whose two lists of notes are empty. */
+    /* Initialize the frame header's write-note lists. */
     packet = ctx->packet;
     vif = (unsigned int *)packet;
     vif[2] = 0;
@@ -82,7 +87,7 @@ struct PglFrameHeader *pglNewFrame(void)
         ctx->tail[0] = 0;
         ctx->chainStart = packet;
 
-        /* The state of the interface that the strips expect. */
+        /* Initialize VIF state consumed by strip submission. */
         vif = (unsigned int *)packet;
         vif[0] = PGL_DMA_CNT | 1;
         vif[1] = 0;

@@ -1,6 +1,8 @@
+/* Inter-car proximity sector marking, AI closing throttle cuts, and slipstream accumulation. */
 #include "car_simulation.h"
 #include "enemy_lines.h"
 
+/* Clears a car's slipstream, AI throttle cut, and all eight proximity zone flags. */
 extern "C" void resetCarProximityState(CarState *car)
 {
     car->slipstream = 0;
@@ -9,6 +11,7 @@ extern "C" void resetCarProximityState(CarState *car)
         car->proximity[i] = 0;
 }
 
+/* Marks primary (2) and adjacent (1) proximity zones around a car from local (x, y) offsets. */
 extern "C" void markCarProximityZones(CarState *car, int x, int y, int front, int rear, int width)
 {
     if (x > front) {
@@ -50,6 +53,7 @@ extern "C" void markCarProximityZones(CarState *car, int x, int y, int front, in
     }
 }
 
+/* Updates mutual proximity zones, AI closing-speed throttle cuts, and wake slipstream for a car pair. */
 extern "C" int updateCarPairProximity(CarState *car1, CarState *car2)
 {
     CarPhysics *physics1 = &car1->physics;

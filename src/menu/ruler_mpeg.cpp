@@ -1,3 +1,4 @@
+/* RulerMpeg renders the menu movie as two lit/dim halves that follow the SideRuler row position. */
 #pragma implementation "ruler_mpeg.h"
 
 #include "menu_movie.h"

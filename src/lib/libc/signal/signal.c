@@ -28,6 +28,9 @@ int _dummy_simulated_signal;
 #include <reent.h>
 #include <_syslist.h>
 
+/* Lazily allocate the reentrant signal table and initialize every slot to
+   the default action.  A null table therefore means that no signal state has
+   been allocated for this reentrancy context yet. */
 int
 _init_signal_r (struct _reent *ptr)
 {
@@ -46,6 +49,9 @@ _init_signal_r (struct _reent *ptr)
   return 0;
 }
 
+/* Install one handler in the reentrant table, returning the handler that
+   was replaced.  Invalid signal numbers are reported through the context's
+   errno without allocating a table. */
 _sig_func_ptr
 _signal_r (struct _reent *ptr, int sig, _sig_func_ptr func)
 {
@@ -66,6 +72,9 @@ _signal_r (struct _reent *ptr, int sig, _sig_func_ptr func)
   return old_func;
 }
 
+/* Raise a signal in a reentrant context.  The default action is delegated
+   to _kill_r for the current process, ignored signals do nothing, and a user
+   handler is reset to SIG_DFL before it is called. */
 int 
 _raise_r (ptr, sig)
      struct _reent *ptr;
@@ -106,6 +115,9 @@ _raise_r (ptr, sig)
   return result;
 }
 
+/* Dispatch a signal from the low-level trampoline.  Return codes identify
+   the default, error, and ignored actions; a user handler is one-shot and is
+   reset to SIG_DFL before invocation. */
 int
 __sigtramp_r (ptr, sig)
      struct _reent *ptr;
@@ -142,6 +154,7 @@ __sigtramp_r (ptr, sig)
 
 #ifndef _REENT_ONLY
 
+/* Non-reentrant raise wrapper using the process-wide reentrancy context. */
 int 
 raise (sig)
      int sig;
@@ -149,18 +162,21 @@ raise (sig)
   return _raise_r (_REENT, sig);
 }
 
+/* Non-reentrant signal wrapper using the process-wide reentrancy context. */
 _sig_func_ptr
 signal (int sig, _sig_func_ptr func)
 {
   return _signal_r (_REENT, sig, func);
 }
 
+/* Initialize the process-wide signal table. */
 int 
 _init_signal ()
 {
   return _init_signal_r (_REENT);
 }
 
+/* Dispatch a signal through the process-wide trampoline context. */
 int
 __sigtramp (int sig)
 {

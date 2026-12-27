@@ -56,10 +56,22 @@ extern const char *gPadRequestStateNames[3];
 
 /* Sends the buffer and gets it back with the result. */
 #define CALL_PAD_SERVICE() \
-    sceSifCallRpc(&gPadRpcClients[0], 1, 0, gPadRpcBuffer, sizeof(gPadRpcBuffer), \
-                  gPadRpcBuffer, sizeof(gPadRpcBuffer), 0, 0)
+    sceSifCallRpc(&gPadRpcClients[0], 1, 0, &gPadRpcBuffer, sizeof(gPadRpcBuffer), \
+                  &gPadRpcBuffer, sizeof(gPadRpcBuffer), 0, 0)
 
 int scePadInit2(int mode);
 int scePadSetReqState(int port, int slot, int state);
+
+typedef struct PadRpcBuffer {
+    int command;
+    int port;
+    int slot;
+    int word3;
+    int word4;
+    int word5;
+    int word6;
+    int word7;
+    int reserved[24];
+} PadRpcBuffer;
 
 #endif

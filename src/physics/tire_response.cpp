@@ -1,3 +1,4 @@
+/* Per-step tire grip, slip angle calculation, and pre-control vehicle step preparation. */
 #include "car_simulation.h"
 
 /* The greatest force of each tire by its load, camber and ground. */
@@ -46,6 +47,7 @@ extern "C" short computeWheelSlipAngle(short *strength, int x, int y)
     return (short)ATAN2_Q12(-y, x);
 }
 
+/* Updates slip angle and speed-based slip strength for all four wheels. */
 extern "C" void updateWheelSlipAnglesAndWeights(CarState *car)
 {
     CarWheelState *wheels = car->wheels;
@@ -54,6 +56,7 @@ extern "C" void updateWheelSlipAnglesAndWeights(CarState *car)
                                                     wheels[i].velocityY);
 }
 
+/* Decrements step timers and updates time step, aero, engine torque/drag, tire grip, and slip angles. */
 extern "C" void prepareVehicleStep(RaceVehicle *vehicle)
 {
     CarPhysics *physics = &vehicle->state.physics;

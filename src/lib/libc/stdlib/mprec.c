@@ -1,3 +1,4 @@
+/* Newlib decimal-conversion big-integer and binary-float helpers. */
 /****************************************************************
  *
  * The author of this software is David M. Gay.
@@ -89,6 +90,7 @@
 /* reent.c knows this value */
 #define _Kmax 15
 
+/* Allocates or reuses a sized _Bigint from the reentrancy freelist. */
 _Bigint *
 _Balloc (struct _reent *ptr, int k)
 {
@@ -127,6 +129,7 @@ _Balloc (struct _reent *ptr, int k)
   return rv;
 }
 
+/* Returns a _Bigint to the reentrancy freelist. */
 void
 _Bfree (struct _reent *ptr, _Bigint *v)
 {
@@ -137,6 +140,7 @@ _Bfree (struct _reent *ptr, _Bigint *v)
     }
 }
 
+/* Multiplies a base-16 _Bigint by a small factor and adds a carry. */
 _Bigint *
 _multadd (struct _reent *ptr, _Bigint *b, int m, int a)
 {
@@ -169,9 +173,9 @@ _multadd (struct _reent *ptr, _Bigint *b, int m, int a)
     {
       if (wds >= b->_maxwds)
 	{
-	  b1 = Balloc (ptr, b->_k + 1);
+	  b1 = _Balloc (ptr, b->_k + 1);
 	  Bcopy (b1, b);
-	  Bfree (ptr, b);
+	  _Bfree (ptr, b);
 	  b = b1;
 	}
       b->_x[wds++] = a;
@@ -180,6 +184,7 @@ _multadd (struct _reent *ptr, _Bigint *b, int m, int a)
   return b;
 }
 
+/* Builds a _Bigint from the leading decimal digits of a string. */
 _Bigint *
 _s2b (struct _reent *ptr, const char *s, int nd0, int nd, ULong y9)
 {
@@ -190,11 +195,11 @@ _s2b (struct _reent *ptr, const char *s, int nd0, int nd, ULong y9)
   x = (nd + 8) / 9;
   for (k = 0, y = 1; x > y; y <<= 1, k++);
 #ifdef Pack_32
-  b = Balloc (ptr, k);
+  b = _Balloc (ptr, k);
   b->_x[0] = y9;
   b->_wds = 1;
 #else
-  b = Balloc (ptr, k + 1);
+  b = _Balloc (ptr, k + 1);
   b->_x[0] = y9 & 0xffff;
   b->_wds = (b->_x[1] = y9 >> 16) ? 2 : 1;
 #endif
@@ -204,17 +209,18 @@ _s2b (struct _reent *ptr, const char *s, int nd0, int nd, ULong y9)
     {
       s += 9;
       do
-	b = multadd (ptr, b, 10, *s++ - '0');
+	b = _multadd (ptr, b, 10, *s++ - '0');
       while (++i < nd0);
       s++;
     }
   else
     s += 10;
   for (; i < nd; i++)
-    b = multadd (ptr, b, 10, *s++ - '0');
+    b = _multadd (ptr, b, 10, *s++ - '0');
   return b;
 }
 
+/* Counts leading zero bits in a 32-bit word. */
 int
 _hi0bits (ULong x)
 {
@@ -249,6 +255,7 @@ _hi0bits (ULong x)
   return k;
 }
 
+/* Removes and counts trailing zero bits in a 32-bit word. */
 int
 _lo0bits (ULong *y)
 {
@@ -299,17 +306,19 @@ _lo0bits (ULong *y)
   return k;
 }
 
+/* Creates a one-word _Bigint from a signed integer value. */
 _Bigint *
 _i2b (struct _reent *ptr, int i)
 {
   _Bigint *b;
 
-  b = Balloc (ptr, 1);
+  b = _Balloc (ptr, 1);
   b->_x[0] = i;
   b->_wds = 1;
   return b;
 }
 
+/* Multiplies two base-16 _Bigint values and trims leading zero words. */
 _Bigint *
 _multiply (struct _reent *ptr, _Bigint *a, _Bigint *b)
 {
@@ -333,7 +342,7 @@ _multiply (struct _reent *ptr, _Bigint *a, _Bigint *b)
   wc = wa + wb;
   if (wc > a->_maxwds)
     k++;
-  c = Balloc (ptr, k);
+  c = _Balloc (ptr, k);
   for (x = c->_x, xa = x + wc; x < xa; x++)
     *x = 0;
   xa = a->_x;
@@ -402,6 +411,7 @@ _multiply (struct _reent *ptr, _Bigint *a, _Bigint *b)
   return c;
 }
 
+/* Multiplies a _Bigint by 5 raised to an integer power using cached squares. */
 _Bigint *
 _pow5mult (struct _reent *ptr, _Bigint *b, int k)
 {
@@ -410,29 +420,29 @@ _pow5mult (struct _reent *ptr, _Bigint *b, int k)
   static _CONST int p05[3] = {5, 25, 125};
 
   if (i = k & 3)
-    b = multadd (ptr, b, p05[i - 1], 0);
+    b = _multadd (ptr, b, p05[i - 1], 0);
 
   if (!(k >>= 2))
     return b;
   if (!(p5 = ptr->_p5s))
     {
       /* first time */
-      p5 = ptr->_p5s = i2b (ptr, 625);
+      p5 = ptr->_p5s = _i2b (ptr, 625);
       p5->_next = 0;
     }
   for (;;)
     {
       if (k & 1)
 	{
-	  b1 = mult (ptr, b, p5);
-	  Bfree (ptr, b);
+	  b1 = _multiply (ptr, b, p5);
+	  _Bfree (ptr, b);
 	  b = b1;
 	}
       if (!(k >>= 1))
 	break;
       if (!(p51 = p5->_next))
 	{
-	  p51 = p5->_next = mult (ptr, p5, p5);
+	  p51 = p5->_next = _multiply (ptr, p5, p5);
 	  p51->_next = 0;
 	}
       p5 = p51;
@@ -440,6 +450,7 @@ _pow5mult (struct _reent *ptr, _Bigint *b, int k)
   return b;
 }
 
+/* Returns a _Bigint shifted left by the requested number of bits. */
 _Bigint *
 _lshift (struct _reent *ptr, _Bigint *b, int k)
 {
@@ -456,7 +467,7 @@ _lshift (struct _reent *ptr, _Bigint *b, int k)
   n1 = n + b->_wds + 1;
   for (i = b->_maxwds; n1 > i; i <<= 1)
     k1++;
-  b1 = Balloc (ptr, k1);
+  b1 = _Balloc (ptr, k1);
   x1 = b1->_x;
   for (i = 0; i < n; i++)
     *x1++ = 0;
@@ -496,10 +507,11 @@ _lshift (struct _reent *ptr, _Bigint *b, int k)
       *x1++ = *x++;
     while (x < xe);
   b1->_wds = n1 - 1;
-  Bfree (ptr, b);
+  _Bfree (ptr, b);
   return b1;
 }
 
+/* Compares two nonnegative _Bigint magnitudes. */
 int
 __mcmp (_Bigint *a, _Bigint *b)
 {
@@ -530,6 +542,7 @@ __mcmp (_Bigint *a, _Bigint *b)
   return 0;
 }
 
+/* Subtracts two _Bigint magnitudes and records the sign of the result. */
 _Bigint *
 __mdiff (struct _reent *ptr, _Bigint *a, _Bigint *b)
 {
@@ -541,10 +554,10 @@ __mdiff (struct _reent *ptr, _Bigint *a, _Bigint *b)
   Long z;
 #endif
 
-  i = cmp (a, b);
+  i = __mcmp (a, b);
   if (!i)
     {
-      c = Balloc (ptr, 0);
+      c = _Balloc (ptr, 0);
       c->_wds = 1;
       c->_x[0] = 0;
       return c;
@@ -558,7 +571,7 @@ __mdiff (struct _reent *ptr, _Bigint *a, _Bigint *b)
     }
   else
     i = 0;
-  c = Balloc (ptr, a->_k);
+  c = _Balloc (ptr, a->_k);
   c->_sign = i;
   wa = a->_wds;
   xa = a->_x;
@@ -613,6 +626,7 @@ __mdiff (struct _reent *ptr, _Bigint *a, _Bigint *b)
   return c;
 }
 
+/* Computes the unit in the last place for a double value. */
 double
 _ulp (double _x)
 {
@@ -659,6 +673,7 @@ _ulp (double _x)
   return a.d;
 }
 
+/* Converts a _Bigint magnitude to a normalized double and exponent. */
 double
 _b2d (_Bigint *a, int *e)
 {
@@ -679,7 +694,7 @@ _b2d (_Bigint *a, int *e)
   if (!y)
     Bug ("zero y in b2d");
 #endif
-  k = hi0bits (y);
+  k = _hi0bits (y);
   *e = 32 - k;
 #ifdef Pack_32
   if (k < Ebits)
@@ -735,6 +750,7 @@ ret_d:
   return d.d;
 }
 
+/* Decomposes a double into a _Bigint significand, exponent, and bit count. */
 _Bigint *
 _d2b (struct _reent *ptr, double _d, int *e, int *bits)
 
@@ -755,9 +771,9 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
 #endif
 
 #ifdef Pack_32
-  b = Balloc (ptr, 1);
+  b = _Balloc (ptr, 1);
 #else
-  b = Balloc (ptr, 2);
+  b = _Balloc (ptr, 2);
 #endif
   x = b->_x;
 
@@ -776,7 +792,7 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
 #ifndef _DOUBLE_IS_32BITS
   if (y = d1)
     {
-      if (k = lo0bits (&y))
+      if (k = _lo0bits (&y))
 	{
 	  x[0] = y | z << 32 - k;
 	  z >>= k;
@@ -792,7 +808,7 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
       if (!z)
 	Bug ("Zero passed to d2b");
 #endif
-      k = lo0bits (&z);
+      k = _lo0bits (&z);
       x[0] = z;
       i = b->_wds = 1;
 #ifndef _DOUBLE_IS_32BITS
@@ -802,7 +818,7 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
 #else
   if (y = d1)
     {
-      if (k = lo0bits (&y))
+      if (k = _lo0bits (&y))
 	if (k >= 16)
 	  {
 	    x[0] = y | z << 32 - k & 0xffff;
@@ -833,7 +849,7 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
       if (!z)
 	Bug ("Zero passed to d2b");
 #endif
-      k = lo0bits (&z);
+      k = _lo0bits (&z);
       if (k >= 16)
 	{
 	  x[0] = z;
@@ -857,7 +873,7 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
 #endif
 #ifdef IBM
       *e = (de - Bias - (P - 1) << 2) + k;
-      *bits = 4 * P + 8 - k - hi0bits (word0 (d) & Frac_mask);
+      *bits = 4 * P + 8 - k - _hi0bits (word0 (d) & Frac_mask);
 #else
       *e = de - Bias - (P - 1) + k;
       *bits = P - k;
@@ -868,9 +884,9 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
     {
       *e = de - Bias - (P - 1) + 1 + k;
 #ifdef Pack_32
-      *bits = 32 * i - hi0bits (x[i - 1]);
+      *bits = 32 * i - _hi0bits (x[i - 1]);
 #else
-      *bits = (i + 2) * 16 - hi0bits (x[i]);
+      *bits = (i + 2) * 16 - _hi0bits (x[i]);
 #endif
     }
 #endif
@@ -879,6 +895,7 @@ _d2b (struct _reent *ptr, double _d, int *e, int *bits)
 #undef d0
 #undef d1
 
+/* Approximates the ratio of two _Bigint magnitudes as a double. */
 double
 _ratio (_Bigint *a, _Bigint *b)
 
@@ -886,8 +903,8 @@ _ratio (_Bigint *a, _Bigint *b)
   union double_union da, db;
   int k, ka, kb;
 
-  da.d = b2d (a, &ka);
-  db.d = b2d (b, &kb);
+  da.d = _b2d (a, &ka);
+  db.d = _b2d (b, &kb);
 #ifdef Pack_32
   k = ka - kb + 32 * (a->_wds - b->_wds);
 #else
@@ -944,6 +961,7 @@ _CONST double tinytens[] =
 #endif
 
 
+/* Returns a decimal power of ten for the requested digit count. */
 double
 _mprec_log10 (int dig)
 {

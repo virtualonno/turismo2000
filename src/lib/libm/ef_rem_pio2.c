@@ -17,8 +17,11 @@
 
 /* __ieee754_rem_pio2f(x,y)
  *
- * return the remainder of x rem pi/2 in y[0]+y[1]
- * use __kernel_rem_pio2f()
+ * Reduce x modulo pi/2 and return the signed nearest integer n such that
+ * x - n*pi/2 is represented by y[0]+y[1].  The two output words preserve
+ * the extra low-order bits needed by the sine and cosine kernels.
+ * Small and medium magnitudes use split pi/2 constants; large finite
+ * arguments are decomposed into base-256 digits for __kernel_rem_pio2f().
  */
 
 /*
@@ -84,8 +87,14 @@ pio2_3t =  6.1232342629e-17; /* 0x248d3132 */
 
 __int32_t __ieee754_rem_pio2f(float x, float *y)
 {
+	/* z/t/r hold the successive compensated remainders; fn is the
+	   rounded multiple of pi/2 used by the medium-size path. */
 	float z,w,t,r,fn;
+	/* Large arguments are passed to the kernel as up to three base-256
+	   digits in tx, with e0 and nx describing their scale and count. */
 	float tx[3];
+	/* hx/ix are the input bits and their magnitude; n is the returned
+	   quadrant count and i/j are precision-loop indices. */
 	__int32_t i,j,n,ix,hx;
 	int e0,nx;
 

@@ -1,5 +1,7 @@
+/* Host-to-GS pixel transfer packet construction for pglWritePixels. */
 #include "pgl_context.h"
 
+/* Emits GS BITBLTBUF/TRXPOS/TRXREG/TRXDIR and IMAGE GIF tags; returns transfer qwc. */
 int __pglSetWritePixelsPacket(struct PglPacket *cursor, const union PglTransferBuffer *buffer,
                               int x, int y, int width, int height)
 {
@@ -26,7 +28,7 @@ int __pglSetWritePixelsPacket(struct PglPacket *cursor, const union PglTransferB
         qwc = (qwc + 31) >> 5;
         break;
     default:
-        printf("%s: Invalid enumerate.\n", "__pglSetWritePixelsPacket");
+        PGL_ERROR("__pglSetWritePixelsPacket", "Invalid enumerate");
         break;
     }
 
@@ -39,22 +41,23 @@ int __pglSetWritePixelsPacket(struct PglPacket *cursor, const union PglTransferB
     return qwc;
 }
 
+/* Appends a VIF DIRECTHL pixel-transfer header and DMA REF tag for host pixels. */
 void pglWritePixels(unsigned int base, int format, int stride, int x, int y, int width, int height,
                     const unsigned char *pixels)
 {
-    union PglTransferBuffer dst;
+    union PglTransferBuffer destination;
     struct PglContext *ctx = &gPglContext;
     struct PglPacket *packet;
     int qwc;
 
-    dst.frame.base = base >> 6;
-    dst.frame.stride = stride >> 6;
-    dst.frame.format = format;
+    destination.frame.base = base >> 6;
+    destination.frame.stride = stride >> 6;
+    destination.frame.format = format;
     packet = ctx->packet;
     packet->data = PGL_DMA_CNT | 6;
     packet->reg = (unsigned long)(PGL_VIF_DIRECTHL | 6) << 32;
     ctx->packet = packet + 7;
     ((struct PglDmaTag *)packet)->vif0 = PGL_VIF_FLUSH;
-    qwc = __pglSetWritePixelsPacket(packet + 1, &dst, x, y, width, height);
+    qwc = __pglSetWritePixelsPacket(packet + 1, &destination, x, y, width, height);
     PGL_APPEND_IMAGE(ctx, qwc, pixels);
 }

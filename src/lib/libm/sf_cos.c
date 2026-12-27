@@ -13,20 +13,16 @@
  * ====================================================
  */
 
+/*
+ * cosf(x) returns the single-precision cosine of x using pi/4 range reduction.
+ */
+
 #include "fdlibm.h"
 
-#ifdef __STDC__
-static const float one=1.0;
-#else
-static float one=1.0;
-#endif
+static const float one = 1.0;
 
-#ifdef __STDC__
-	float cosf(float x)
-#else
-	float cosf(x)
-	float x;
-#endif
+float
+cosf(float x)
 {
 	float y[2],z=0.0;
 	__int32_t n,ix;
@@ -55,12 +51,8 @@ static float one=1.0;
 
 #ifdef _DOUBLE_IS_32BITS
 
-#ifdef __STDC__
-	double cos(double x)
-#else
-	double cos(x)
-	double x;
-#endif
+double
+cos(double x)
 {
 	return (double) cosf((float) x);
 }

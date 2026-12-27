@@ -39,8 +39,9 @@ flowchart TD
 
 ## 24-opcode `ScriptTrack` interpreter
 
-Each `MenuScriptCommand` (`include/menu/menu_script.h`) occupies 48 bytes: `opcode`, `yield` flag, five `float values[5]`,
-and an `args` union holding integer parameters or a `MenuScriptCallback` pointer. `ScriptTrack::run()`
+Each `MenuScriptCommand` (`include/menu/menu_script.h`) occupies 48 bytes: `opcode`, an `args` union holding three
+integers (`numbers[3]`) or a `void (*callback)(MenuScriptObject *object)` pointer, seven `float values[7]`, and the
+`yield` flag. `ScriptTrack::run()`
 (`src/menu/menu_script.cpp`) returns immediately if `commands == 0`; otherwise it dispatches through
 `kMenuScriptHandlers[command->opcode]` in a tight loop until a handler returns `command->yield == 1`:
 

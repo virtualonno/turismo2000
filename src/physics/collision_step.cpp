@@ -24,6 +24,7 @@ void updateWallSlideSpeed(CarState *car)
     }
 }
 
+/* Advances position/yaw by delta, tests wall contact, and rewinds to the impact fraction on hit. */
 extern "C" int advanceAndTestWallContact(RaceVehicle *vehicle, int *delta, int *remaining,
                                          int mode)
 {
@@ -105,6 +106,7 @@ extern "C" void resolveWallImpact(RaceVehicle *vehicle, int *delta, int time, in
     }
 }
 
+/* Runs per-step wall contact, car-to-car collision resolution, proximity updates, and penalties. */
 extern "C" void updateCarCollisions(RaceSimulation *race)
 {
     int i, j;

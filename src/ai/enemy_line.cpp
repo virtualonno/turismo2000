@@ -1,3 +1,4 @@
+/* Course AI line (.ene) relocation, section tracing, surface sampling, and fallback lookup. */
 #include "c_library.h"
 #include "enemy_lines.h"
 #include "race_course.h"
@@ -6,6 +7,7 @@
 /* Heights for looking down on the course, 12 and 16 fraction bits. */
 enum { ABOVE_CAR = 100 << 12, ABOVE_COURSE = 100 << 16 };
 
+/* Resolves the course section containing a Q12 (x, y) course-line point. */
 int resolveCourseLinePointSection(RaceCourse *course, int x, int y, int section)
 {
     CoursePosition query;
@@ -34,12 +36,12 @@ signed char g_courseLineFallbackOrder[7][5] __attribute__((aligned(8))) = {
 extern "C" int traceCourseLineSegmentSection(RaceCourse *course, EnemyLinePoint *points,
                                              int index, int section, int line)
 {
-    int prev = index - 1;
-    int x = points[prev].x;
-    int y = points[prev].y;
+    int previous = index - 1;
+    int x = points[previous].x;
+    int y = points[previous].y;
     int endX = points[index].x;
     int endY = points[index].y;
-    if (!points[prev].curve) {
+    if (!points[previous].curve) {
         int steps = approximateDistance2D(x - endX, y - endY) / (20 << 12);
         if (!steps)
             steps = 1;
@@ -50,8 +52,8 @@ extern "C" int traceCourseLineSegmentSection(RaceCourse *course, EnemyLinePoint 
             section = resolveCourseLinePointSection(course, px, py, section);
         }
     } else {
-        int angle = points[prev].heading & 4095;
-        int radius = points[prev].radius;
+        int angle = points[previous].heading & 4095;
+        int radius = points[previous].radius;
         int cosine = g_cosineTable[angle];
         int sine = -g_sineTable[angle];
         int cx = x - fixedMulQ12(cosine, radius);
@@ -62,14 +64,14 @@ extern "C" int traceCourseLineSegmentSection(RaceCourse *course, EnemyLinePoint 
         if (radius > 0) {
             if (b < a)
                 b += 4096;
-            points[prev].curve = SEGMENT_LEFT_CURVE;
+            points[previous].curve = SEGMENT_LEFT_CURVE;
             steps = (b - a) / DEGREES(15);
             if (!steps)
                 steps = 1;
         } else {
             if (a < b)
                 a += 4096;
-            points[prev].curve = SEGMENT_RIGHT_CURVE;
+            points[previous].curve = SEGMENT_RIGHT_CURVE;
             steps = (a - b) / DEGREES(15);
             if (!steps)
                 steps = 1;
@@ -77,7 +79,7 @@ extern "C" int traceCourseLineSegmentSection(RaceCourse *course, EnemyLinePoint 
         }
         /* Where this line curves, the passing lines have changed sides. */
         if (line == LINE_EMERGENCY)
-            points[prev].curve = 1;
+            points[previous].curve = 1;
         for (int i = 1; i <= steps; i++) {
             int t = (i << 12) / steps;
             int theta = (a + fixedMulQ12(t, b - a)) & 4095;
@@ -89,6 +91,7 @@ extern "C" int traceCourseLineSegmentSection(RaceCourse *course, EnemyLinePoint 
     return section;
 }
 
+/* Queries course surface height at Q12 (x, y, z) and updates section on hit. */
 int queryCourseSurfaceHeight(RaceCourse *course, int x, int y, int z, int *section)
 {
     CourseHeightQuery query;
@@ -185,6 +188,7 @@ int findSurfaceFromCourseLineSections(RaceSimulation *race, int *section, int x,
     return 0;
 }
 
+/* Relocates loaded .ene course lines, traces control-point sections, and samples surface slopes. */
 extern "C" int initializeEnemyLines(RaceSimulation *race, EnemyLines *lines)
 {
     CoursePosition query;
@@ -313,6 +317,7 @@ extern "C" int initializeEnemyLines(RaceSimulation *race, EnemyLines *lines)
     return 1;
 }
 
+/* Places a car on the best available course line at the given meter offset and computes heading. */
 extern "C" int computeCourseLinePlacement(RaceSimulation *race, int *section, int *x, int *y,
                                           int *height, int *heading, int offset)
 {
@@ -361,6 +366,7 @@ int getInitialCarReverseIndex(RaceSimulation *race, int index)
     return 8 - index;
 }
 
+/* Selects the first populated course line matching the fallback order, or LINE_NONE. */
 int selectAvailableCourseLine(const RaceSimulation *race, unsigned int line)
 {
     if (line >= LINE_KINDS)

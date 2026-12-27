@@ -51,7 +51,7 @@ is `0.498f`:
    `0` and `addCount` stays `0`.
 2. **At threshold after reset:** calling `UTexPool::add()` with `opacity = 0.498f` pops index `0` from `freeHead`
    (updating `freeHead = 1`, `activeHead = 0`, `entries[0].next = -1`), increments `addCount` to `1`, selects
-   `variant = 1 & 7 = 1`, scales `opacity` by `g_texPoolOpacityScales[1]`, sets `angle = 1`, and stores `color = 0x7083b3`.
+   `variant = 1 & 7 = 1`, scales `opacity` by `kOpacityScales[1]`, sets `angle = 1`, and stores `color = 0x7083b3`.
 3. **Full pool:** once all 256 entries are active (`freeHead == -1`), any call to `UTexPool::add()` returns immediately
    even for `opacity = 1.0f`. During `UTexPool::update()`, each active entry grows scale by `+0.05`, rises by
    `+0.018` in Y, decays opacity by `-0.01`, and returns to `freeHead` once `opacity <= 0.04f`.

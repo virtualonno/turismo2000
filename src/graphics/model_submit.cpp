@@ -1,7 +1,9 @@
+/* Renders the course sky, distant background, and primary mesh through PGL. */
 #include "ee_scalar.h"
 #include "pglu.h"
 #include "mesh.h"
 
+/* Renders the sky, a 1/100-scale background pass, and the primary course mesh. */
 extern "C" void drawCourseScene(CourseScene *scene)
 {
     float matrix[16] __attribute__((aligned(16)));
@@ -26,6 +28,7 @@ extern "C" void drawCourseScene(CourseScene *scene)
     drawCourseMesh(scene);
 }
 
+/* Enables the detail/reflection mesh pass while drawing the optional course mesh. */
 extern "C" void drawCourseMesh(CourseScene *scene)
 {
     enableMeshSecondPass(1);
@@ -34,6 +37,7 @@ extern "C" void drawCourseMesh(CourseScene *scene)
     enableMeshSecondPass(0);
 }
 
+/* Draws the optional sky mesh under a temporary +15-degree Y rotation. */
 extern "C" void drawCourseSky(CourseScene *scene)
 {
     if (scene->sky) {
@@ -44,25 +48,28 @@ extern "C" void drawCourseSky(CourseScene *scene)
     }
 }
 
+/* Draws the optional course background mesh. */
 extern "C" void drawCourseBackground(CourseScene *scene)
 {
     if (scene->background)
         drawMesh(scene->background);
 }
 
+/* Draws the optional course environment mesh. */
 extern "C" void drawCourseEnvironment(CourseScene *scene)
 {
     if (scene->environment)
         drawMesh(scene->environment);
 }
 
+/* Draws the optional extra course mesh. */
 extern "C" void drawCourseExtraMesh(CourseScene *scene)
 {
     if (scene->extra)
         drawMesh(scene->extra);
 }
 
-/* The parts of a scene file, each of which may be missing. */
+/* Relocation helpers for optional meshes and texture files in a scene archive. */
 #define RELOCATE_MESH(mesh, distance) do { \
     if (mesh) { \
         RELOCATE(mesh, distance); \
@@ -77,6 +84,7 @@ extern "C" void drawCourseExtraMesh(CourseScene *scene)
     } \
 } while (0)
 
+/* Rebases the scene, its optional mesh/texture files, and its reflection image. */
 extern "C" void relocateCourseScene(CourseScene *scene)
 {
     int delta = (char *)scene - scene->base;

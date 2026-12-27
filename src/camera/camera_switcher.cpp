@@ -1,6 +1,8 @@
+/* Race camera switcher managing player, replay, and demo viewpoints and projection settings. */
 #include "control.h"
 #include "race.h"
 
+/* Initializes default 640x448 perspective frustum bounds and clears active camera state. */
 CameraSwitcher::CameraSwitcher()
 {
     activeCamera = 0;
@@ -88,11 +90,13 @@ void CameraSwitcher::update(RaceContext *race, RaceInput *input)
         camera->continuous = 0;
 }
 
+/* Applies the switcher's stored frustum bounds to the active camera. */
 void CameraSwitcher::applyProjection()
 {
     activeCamera->setProjection(left, right, bottom, top, nearPlane, farPlane, distance);
 }
 
+/* Delegates view matrix setup to the active camera. */
 void CameraSwitcher::applyView()
 {
     activeCamera->applyView();
@@ -103,6 +107,7 @@ int CameraSwitcher::getViewKind()
     return activeCamera->getViewKind();
 }
 
+/* Returns VIEW_OUTSIDE for non-focus cars, or the active camera's view kind for focusCar. */
 int CameraSwitcher::getCarViewKind(RaceEntryCar *car)
 {
     if (car != focusCar)

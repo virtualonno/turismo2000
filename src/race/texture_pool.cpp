@@ -1,3 +1,4 @@
+/* Maintains, animates, and renders the fixed-size tire-smoke sprite pool. */
 #include "texture_pool.h"
 #include "app_display.h"
 #include "pglu.h"
@@ -67,7 +68,7 @@ void UTexPool::update()
         0.00661152f, 1.0f, 0.726524f, 0.404117f, 0.99552f, 0.177035f, 0.699705f, 0.0528541f
     };
 
-    int prev = -1;
+    int previous = -1;
     int next;
     for (int i = activeHead; i >= 0; i = next) {
         Entry *entry = &entries[i];
@@ -83,14 +84,14 @@ void UTexPool::update()
         if (entry->angle < 0.0f)
             entry->angle += 360.0f;
         if (entry->opacity <= 0.04f) {
-            if (prev >= 0)
-                entries[prev].next = entry->next;
+            if (previous >= 0)
+                entries[previous].next = entry->next;
             else
                 activeHead = entry->next;
             entry->next = freeHead;
             freeHead = i;
         } else {
-            prev = i;
+            previous = i;
         }
     }
 }

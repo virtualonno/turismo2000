@@ -1,9 +1,10 @@
 #include "car_simulation.h"
 
-enum { LOCKED_COUPLING = 0x7fffffff };      /* instead of a limit of the torque */
+/* Distributes engine, differential, and braking torque through the drivetrain. */
 
-/* Continuously variable gearbox: steps ratio toward target engine speed;
-   ratios[2] is the lowest share of gear 1 that it can reach. */
+enum { LOCKED_COUPLING = 0x7fffffff };      /* fully locked torque coupling */
+
+/* Computes variable-ratio engine output while tracking target engine speed. */
 int computeVariableRatioEngineOutput(RaceVehicle *vehicle, CarState *car)
 {
     const CarTransmission *transmission = &car->physics.transmission;
@@ -42,8 +43,7 @@ int computeVariableRatioEngineOutput(RaceVehicle *vehicle, CarState *car)
     return mulShiftWide<12>(ratio, output);
 }
 
-/* Speed-regulated single-gear drive: opens throttle to track target engine speed
-   for the current vehicle speed. */
+/* Computes regulated single-gear drive torque from vehicle speed and engine speed. */
 int computeSpeedRegulatedDriveTorque(RaceVehicle *vehicle, CarState *car)
 {
     const CarTransmission *transmission = &car->physics.transmission;
@@ -109,7 +109,7 @@ int computeSpeedRegulatedDriveTorque(RaceVehicle *vehicle, CarState *car)
     return torque - loss;
 }
 
-/* What the ground and the brake do to each wheel. */
+/* Converts wheel driving and braking torque into wheel reaction forces. */
 extern "C" void computeWheelReactionForces(CarState *car)
 {
     for (int i = 0; i < 4; ++i) {
@@ -126,8 +126,7 @@ extern "C" void computeWheelReactionForces(CarState *car)
     }
 }
 
-/* The two differentials that turn the car: torque goes to the outer wheel until its speed is
-   far enough from the inner one's. */
+/* Applies steering-biased limited-slip torque across the selected axle. */
 extern "C" void applySteeringBiasedLsdTorque(CarState *car)
 {
     for (int axle = 0; axle < 2; ++axle) {
@@ -172,8 +171,7 @@ extern "C" void applySteeringBiasedLsdTorque(CarState *car)
     }
 }
 
-/* For DRIVE_REAR_CONTROLLED: the share of the torque that may go to the front, by the
-   difference in speed. In a bend it is smaller. */
+/* Computes controlled coupling transfer from axle speed difference and lateral load. */
 int computeAxleTorqueTransferLimit(CarState *car, int drive, int front, int rear)
 {
     int load = car->lateralLoad;
@@ -207,8 +205,7 @@ int computeAxleTorqueTransferLimit(CarState *car, int drive, int front, int rear
 
 enum CouplingState { COUPLING_NONE, COUPLING_SLIPPING, COUPLING_CENTER, COUPLING_LOCKED };
 
-/* Distributes powertrain torque across both axles via the centre differential
-   or coupling, then integrates axle speeds. */
+/* Distributes powertrain torque across axles and integrates axle speeds. */
 extern "C" void updateAxleDriveTorques(RaceVehicle *vehicle, CarState *car)
 {
     CarTransmission *transmission = &car->physics.transmission;
@@ -487,7 +484,7 @@ extern "C" void updateAxleDriveTorques(RaceVehicle *vehicle, CarState *car)
     }
 }
 
-/* Brings the torque and the speed of each axle to its two wheels. */
+/* Applies each axle differential and updates its two wheel speeds. */
 extern "C" void updateWheelDifferentials(RaceVehicle *vehicle, CarState *car)
 {
     CarTransmission *transmission = &car->physics.transmission;

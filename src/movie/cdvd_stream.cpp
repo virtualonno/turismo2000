@@ -1,5 +1,6 @@
 #include <eekernel.h>
 #include <sifdev.h>
+/* Opens CDVD files and manages the sector ring used by MPEG streaming. */
 #include "c_library.h"
 #include "cdvd_stream.h"
 
@@ -7,14 +8,17 @@ extern "C" {
 int __cdsinit(unsigned char *);
 }
 
+/* Leaves the stream unopened until open allocates its IOP ring. */
 CdvdStream::CdvdStream()
 {
 }
 
+/* The caller closes the IOP ring before destroying the stream object. */
 CdvdStream::~CdvdStream()
 {
 }
 
+/* Allocates and initializes the aligned IOP CD streaming ring. */
 int CdvdStream::open()
 {
     iopBuffer = (unsigned char *)sceSifAllocIopHeap(RING_SECTORS * SECTOR_SIZE + 64);
@@ -32,7 +36,7 @@ int CdvdStream::open()
     return 0;
 }
 
-/* The next three carry the names that their messages give. */
+/* Stops sector streaming, retrying until the CDVD command is accepted. */
 extern "C" int __cdstop()
 {
     int count = 0;
@@ -47,6 +51,7 @@ extern "C" int __cdstop()
     return 0;
 }
 
+/* Starts sector streaming at the selected LSN, retrying until accepted. */
 extern "C" int __cdstart(unsigned int sector, sceCdRMode *mode)
 {
     int count = 0;
@@ -61,6 +66,7 @@ extern "C" int __cdstart(unsigned int sector, sceCdRMode *mode)
     return 0;
 }
 
+/* Waits for the disc and initializes the CDVD stream ring. */
 extern "C" int __cdsinit(unsigned char *buffer)
 {
     int count = 0;
@@ -80,6 +86,7 @@ extern "C" int __cdsinit(unsigned char *buffer)
     return 0;
 }
 
+/* Frees the IOP ring and stops any active sector stream. */
 int CdvdStream::close()
 {
     if (sceSifFreeIopHeap(iopBuffer)) {
@@ -89,6 +96,7 @@ int CdvdStream::close()
     return __cdstop();
 }
 
+/* Resolves a CDVD path and records its LSN and byte size. */
 int CdvdStream::search(const char *name, int *fileSize)
 {
     if (!sceCdSearchFile(&file, name)) {
@@ -101,6 +109,7 @@ int CdvdStream::search(const char *name, int *fileSize)
     return 0;
 }
 
+/* Starts the recorded file with 2048-byte sector reads. */
 int CdvdStream::start()
 {
     sceCdRMode mode;
