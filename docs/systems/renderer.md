@@ -1,4 +1,4 @@
-# The renderer
+# 3D renderer
 
 `PAPX_902.03` renders through Polyphony's OpenGL-style packet library, PGL (`pglInit()` prints verbatim
 `PDI-GL Ver.1.01d,00111,16,2,2,Feb 14 2000,08:40:04,`), layered with PGLU helpers (`src/graphics/pgl/pgl_*.c`,
