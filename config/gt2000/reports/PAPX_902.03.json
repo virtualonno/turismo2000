@@ -35,11 +35,11 @@
         "matched_code_percent": 100.0,
         "matched_data": 128,
         "matched_data_percent": 100.0,
-        "matched_functions": 1,
+        "matched_functions": 9,
         "matched_functions_percent": 100.0,
         "total_code": 3264,
         "total_data": 128,
-        "total_functions": 1,
+        "total_functions": 9,
         "total_units": 2
       },
       "name": "CDSTREAM.IRX"
@@ -57,11 +57,11 @@
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 2080,
+        "matched_functions": 2088,
         "matched_functions_percent": 100.0,
         "total_code": 410740,
         "total_data": 0,
-        "total_functions": 2080,
+        "total_functions": 2088,
         "total_units": 240
       },
       "name": "Game"
@@ -100,11 +100,11 @@
     "matched_code_percent": 100.0,
     "matched_data": 314148,
     "matched_data_percent": 100.0,
-    "matched_functions": 2270,
+    "matched_functions": 2278,
     "matched_functions_percent": 100.0,
     "total_code": 421692,
     "total_data": 314148,
-    "total_functions": 2270,
+    "total_functions": 2278,
     "total_units": 254
   },
   "units": [
@@ -24878,26 +24878,71 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "_start",
-          "size": 2784
+          "name": "start",
+          "size": 260
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamMainThread",
+          "size": 188
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamRpcThread",
+          "size": 156
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamRpcDispatch",
+          "size": 1060
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamCallbackThread",
+          "size": 328
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamNotifyCallback",
+          "size": 72
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamReadThread",
+          "size": 524
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamSdTransCallback",
+          "size": 52
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "cdStreamCdCallback",
+          "size": 144
+        },
+        {
+          "fuzzy_match_percent": 100.0,
+          "name": "alignment fill (CDSTREAM:00000CB4)",
+          "size": 12
         }
       ],
       "measures": {
-        "complete_code": 2784,
+        "complete_code": 2796,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 2784,
+        "matched_code": 2796,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
-        "matched_functions": 1,
+        "matched_functions": 9,
         "matched_functions_percent": 100.0,
-        "total_code": 2784,
+        "total_code": 2796,
         "total_data": 0,
-        "total_functions": 1,
+        "total_functions": 9,
         "total_units": 1
       },
       "metadata": {
@@ -24916,24 +24961,24 @@
       "functions": [
         {
           "fuzzy_match_percent": 100.0,
-          "name": "unclassified (CDSTREAM:00000AE0)",
-          "size": 480
+          "name": "data_in_code (CDSTREAM:00000AE0)",
+          "size": 468
         }
       ],
       "measures": {
-        "complete_code": 480,
+        "complete_code": 468,
         "complete_code_percent": 100.0,
         "complete_data": 0,
         "complete_data_percent": 100.0,
         "complete_units": 1,
         "fuzzy_match_percent": 100.0,
-        "matched_code": 480,
+        "matched_code": 468,
         "matched_code_percent": 100.0,
         "matched_data": 0,
         "matched_data_percent": 100.0,
         "matched_functions": 0,
         "matched_functions_percent": 100.0,
-        "total_code": 480,
+        "total_code": 468,
         "total_data": 0,
         "total_functions": 0,
         "total_units": 1
@@ -24946,9 +24991,9 @@
           "CDSTREAM.IRX",
           "game"
         ],
-        "source_path": "Hole CDSTREAM:00000AE0 (0 routines) to CDSTREAM:00000CC0"
+        "source_path": "Hole CDSTREAM:00000AE0 (0 routines) to CDSTREAM:00000CB4"
       },
-      "name": "CDSTREAM.IRX/Hole CDSTREAM:00000AE0 (0 routines) to CDSTREAM:00000CC0"
+      "name": "CDSTREAM.IRX/Hole CDSTREAM:00000AE0 (0 routines) to CDSTREAM:00000CB4"
     }
   ],
   "version": 2

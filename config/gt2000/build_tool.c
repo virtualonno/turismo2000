@@ -2381,6 +2381,7 @@ static void irx_archive_collect_members(const uint8_t *abuf, size_t alen,
     if (sp->has_retonly_symbol && sp->retonly_symbol[0]) {
         sm_upsert(&defs, sp->retonly_symbol)->is_def = 1;
     }
+    sm_upsert(&defs, "_gp")->is_def = 1;
     for (size_t oi = 0; oi < *obj_n; oi++) {
         const IrxObj *o = &(*objs)[oi];
         for (size_t si = 1; si < o->sym_count; si++) {
@@ -2902,15 +2903,32 @@ static int cmd_link_irx(int argc, char **argv) {
 
     IrxGSym *gp_sym = gm_find(&globals, "_gp");
     uint32_t gp_vaddr;
+    int gp_bucket;
     if (gp_sym) {
         gp_vaddr = gp_sym->vaddr;
+        gp_bucket = gp_sym->bucket;
     } else if (sp.sony_gp_convention) {
-        uint32_t anchor = (sdata_buf.len > 0u) ? sdata_vaddr : (sbss_size > 0u ? sbss_vaddr : bss_vaddr);
+        uint32_t anchor;
+        if (sdata_buf.len > 0u) {
+            anchor = sdata_vaddr;
+            gp_bucket = IRX_B_SDATA;
+        } else if (sbss_size > 0u) {
+            anchor = sbss_vaddr;
+            gp_bucket = IRX_B_SBSS;
+        } else {
+            anchor = bss_vaddr;
+            gp_bucket = IRX_B_BSS;
+        }
         gp_vaddr = anchor + 0x7ff0u;
     } else if (data_size > 0u || rodata_buf.len > 0u || bss_size > 0u) {
         gp_vaddr = data_vaddr + 0x7ff0u;
+        gp_bucket = IRX_B_DATA;
     } else {
         gp_vaddr = text_vaddr + text_size;
+        gp_bucket = IRX_B_TEXT;
+    }
+    if (!gp_sym) {
+        gm_insert(&globals, "_gp", gp_bucket, gp_vaddr, 0u, 0u, 1u);
     }
 
     /* 5. Resolve and patch all input object relocations. */
