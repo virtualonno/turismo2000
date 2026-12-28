@@ -50,7 +50,7 @@ headers. All 259 units link in the section order summarized in [program-map.md](
 | Runtime C (`src/lib/libc/`, `libm/`, `libgcc/`) | 59 | `ee-gcc 2.9-ee-990721` (`cc1`) | `-O2 -G0` | `src/lib/libgcc/frame.c` adds `-fexceptions`; `src/lib/libc/stdlib/callocr.c` and `src/lib/libc/stdlib/dtoa.c` add `-g`; `src/lib/libm/ef_atan2.c` and `src/lib/libm/sf_atan.c` add `-fno-builtin`. |
 | Runtime C++ (`src/lib/libgcc/*.cc`) | 6 | `ee-gcc 2.9-ee-990721` (`cc1plus`) | `-O2 -G0` | `exception.cc`, `new.cc`, `opnew.cc`, `opdel.cc`, `tinfo.cc`, `tinfo2.cc`. `tinfo.cc` and `exception.cc` add `-fkeep-inline-functions`. |
 | Executable assembly (`*.S`, `src/lib/*/*.s`) | 14 | `ee-cpp` + `ee-as 2.9-ee-991111-01` | `-mabi=eabi` | 3 game units (`src/app/crt0.S`, `src/sound/sound_voice.S`, `src/graphics/pgl/pglu_vu0.S`) and 11 library units (`libc/machine`, `libkernl`, `libmpeg`). |
-| Data assembly (`*.s`) | 1 | `ee-as 2.9-ee-991111-01` | `-mabi=eabi` | `src/graphics/pgl/vu0_microcode.s` (`.rdata`). |
+| VU microcode assembly (`*.vsm`) | 1 unit (+1 include) | VU0/VU1 microcode assembler (`EE_VU_AS`) | `vu0` / `vu1` | `src/graphics/pgl/vu0_microcode.vsm` (`.rdata`, 488 B) and `src/graphics/pgl/vu1_microcode.vsm` (9,176 B, LCG-scrambled into generated `vu1_microcode_data.inc`). |
 
 ### Short loops and the pinned assembler
 

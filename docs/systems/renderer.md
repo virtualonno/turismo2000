@@ -27,8 +27,9 @@ channel 1) and GIF (`0x1000a000`, DMA channel 2).
 ## Boot microcode decode and upload
 
 `pglInit()` resets the GS (`pglResetGraph()`), initializes VIF0 (`0x10008000`), VIF1 (`0x10009000`), and GIF
-(`0x1000a000`) via `pglInitDma()`, decodes the encrypted VU1 table `gVu1Microcode` (`src/graphics/pgl/pglu_textures.c` via
-`include/graphics/vu1_microcode_data.inc`, 9,176 bytes) in place with `pglDecodeMicrocode()`, installs `pglVBlankHandler()` on both VBlank and VIF1 interrupts, and
+(`0x1000a000`) via `pglInitDma()`, decodes the encrypted VU1 table `gVu1Microcode` (`src/graphics/pgl/pglu_textures.c`,
+assembled from `src/graphics/pgl/vu1_microcode.vsm` into generated `vu1_microcode_data.inc`, 9,176 bytes) in place with
+`pglDecodeMicrocode()`, installs `pglVBlankHandler()` on both VBlank and VIF1 interrupts, and
 uploads both microcode programs via `pglUploadVuProgram()`:
 
 ```mermaid
@@ -48,7 +49,7 @@ splitting into chunks of at most 256 slots (`PGL_VIF_MPG` encodes 256 as `(256 &
   up by one slot to align to 16-byte DMA quadwords, not an extra authored instruction). The chain emits four 256-slot
   `MPG` tags (`QWC = 128` each, count field `0`, addresses `0, 256, 512, 768`), one 124-slot `MPG` tag (`QWC = 62`,
   address `1024`), and one `PGL_DMA_END` tag.
-- **VU0 (`size = 488` bytes = 61 instructions in `src/graphics/pgl/vu0_microcode.s`):** `((488 + 15) >> 4) * 2 = 62` transfer
+- **VU0 (`size = 488` bytes = 61 instruction pairs in `src/graphics/pgl/vu0_microcode.vsm`):** `((488 + 15) >> 4) * 2 = 62` transfer
   slots (`QWC = 31`), emitted as one `MPG` tag at address `0` plus `PGL_DMA_END`.
 
 ## Dual paths and interrupt rendezvous
@@ -101,4 +102,4 @@ and `pglShadingMode()` stores arbitrary bytes (`__pglShading()` handles `0` and 
 `"Sorry, Not yet implemented."` for `1`). For scene and car mesh submission layered above PGL, see
 [meshes and reflections](meshes-and-reflections.md).
 
-Proof: `src/graphics/pgl/pgl_dma.c`, `pglInitDma()`, `pglExecute()`, `pglUploadVuProgram()`, `pglSelectVuProgram()`, `__pglDMASync()`; `src/graphics/pgl/pgl_path.c`, `pglPath()`, `pglAppendInterruptTag()`; `src/graphics/pgl/pglu_textures.c`, `pglInit()`, `pglVBlankHandler()`, `pglDmaHandler()`, `pgluDrawTstripList()`, `pgluUpdateMatrix()`; `src/graphics/pgl/pgl_color.c`, `src/graphics/pgl/pgl_transform.c`, `src/graphics/pgl/pgl_primitives.c`, `src/graphics/pgl/pgl_lighting.c`; `src/graphics/pgl/pglu_vu0.S`; `src/graphics/buffer_pool.cpp`, `TransientTextureBuffers::upload()`; `include/graphics/pgl.h`, `include/graphics/pgl_context.h`, `include/graphics/pgl_display_state.h`, `include/graphics/vu1_microcode_data.inc`; `src/graphics/pgl/vu0_microcode.s`.
+Proof: `src/graphics/pgl/pgl_dma.c`, `pglInitDma()`, `pglExecute()`, `pglUploadVuProgram()`, `pglSelectVuProgram()`, `__pglDMASync()`; `src/graphics/pgl/pgl_path.c`, `pglPath()`, `pglAppendInterruptTag()`; `src/graphics/pgl/pglu_textures.c`, `pglInit()`, `pglVBlankHandler()`, `pglDmaHandler()`, `pgluDrawTstripList()`, `pgluUpdateMatrix()`; `src/graphics/pgl/pgl_color.c`, `src/graphics/pgl/pgl_transform.c`, `src/graphics/pgl/pgl_primitives.c`, `src/graphics/pgl/pgl_lighting.c`; `src/graphics/pgl/pglu_vu0.S`; `src/graphics/buffer_pool.cpp`, `TransientTextureBuffers::upload()`; `include/graphics/pgl.h`, `include/graphics/pgl_context.h`, `include/graphics/pgl_display_state.h`, `src/graphics/pgl/vu0_microcode.vsm`, `src/graphics/pgl/vu1_microcode.vsm`.

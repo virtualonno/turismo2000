@@ -1,0 +1,1373 @@
+; Gran Turismo 2000 (PAPX_902.03) — PDI-GL VU1 microcode (9,176 bytes, 1,147 pairs).
+;
+; Stored XOR-scrambled in .data as gVu1Microcode (0x0029C680..0x0029EA58, LCG
+; seed 0x32277070, multiplier 0x5d588b65, addend 1), decoded in place at startup
+; by pglDecodeMicrocode(), and uploaded to VU1 micro-memory at address 0 by
+; pglInit() via pglUploadVuProgram().
+;
+; VU1 double-buffered data memory layout (BASE=0, OFFSET=428 qwords per half):
+;     0.. 63  PGL_VU_VERTICES   vertex positions (x, y, z, 1)
+;    64..127  PGL_VU_TEXCOORDS  UV coords (w = strip run lengths) or reflection normals
+;   128..191  PGL_VU_COLORS     RGBA vertex colors or lighting/specular normals
+;   192       PGL_VU_STRIP_TAG  GIF tag (NLOOP = vertex count)
+;   193..200  PGL_VU_TRANSFORM  4x4 MVP (193..196), scale (197), offset (198), limits (199), clip scale (200)
+;   201..209  PGL_VU_LIGHTING   directional light matrix + colors or reflection basis
+;   210..224  PGL_VU_REGISTERS  optional dirty GS register packet kicked ahead of strip
+;   225..427  GS output buffer  transformed STQ / RGBAQ / XYZF2 strip packet
+;   856..1023 Shared scratch    clipper state (856..862), clip output double buffer (864..913),
+;                               polygon head/tail (917..918), 5-qword polygon nodes (919+)
+
+; ---------------------------------------------------------------------------
+; +0x0000 (pair 0): Load 4x4 projection*modelview + viewport/clip constants
+;   Reads PGL_VU_TRANSFORM (193..200) relative to XTOP base vi02 into
+;   vf28..vf31 (matrix), vf25 (scale), vf26 (offset), vf24 (limits), vf22 (clip scale).
+; ---------------------------------------------------------------------------
+load_transform:
+    nop                                | lq.xyzw vf28, 193(vi02)
+    nop                                | lq.xyzw vf29, 194(vi02)
+    nop                                | lq.xyzw vf30, 195(vi02)
+    nop                                | lq.xyzw vf31, 196(vi02)
+    nop                                | lq.xyzw vf25, 197(vi02)
+    nop                                | lq.xyzw vf26, 198(vi02)
+    nop                                | lq.xyzw vf24, 199(vi02)
+    nop                                | jr vi15
+    nop                                | lq.xyzw vf22, 200(vi02)
+
+; ---------------------------------------------------------------------------
+; +0x0048 (pair 9): Dispatch per-vertex shading pass selected by ITOP
+; ---------------------------------------------------------------------------
+dispatch_shading:
+    nop                                | xitop vi01
+    nop                                | jr vi01
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; +0x0060 (pair 12 = PGL_VU_SHADE_LIGHTS): Four directional diffuse lights
+;   Reads normals at PGL_VU_COLORS (128..191), light matrix/colors at
+;   PGL_VU_LIGHTING (201..209), clamps to [0, vf18], and writes RGBA back in place.
+; ---------------------------------------------------------------------------
+shade_directional_lights:
+    nop                                | lq.xyzw vf03, 128(vi02)
+    nop                                | lq.xyzw vf10, 201(vi02)
+    nop                                | lq.xyzw vf11, 202(vi02)
+    nop                                | lq.xyzw vf12, 203(vi02)
+    nop                                | lq.xyzw vf13, 204(vi02)
+    mulax.xyzw ACC, vf10, vf03x        | lq.xyzw vf14, 205(vi02)
+    madday.xyzw ACC, vf11, vf03y       | lq.xyzw vf15, 206(vi02)
+    maddz.xyzw vf04, vf12, vf03z       | iaddiu vi03, vi02, 0x81
+    nop                                | lqi.xyzw vf03, (vi03++)
+    nop                                | iaddiu vi04, vi02, 0x80
+    nop                                | lq.xyzw vf16, 207(vi02)
+    maxx.xyzw vf05, vf04, vf00x        | lq.xyzw vf17, 208(vi02)
+    mulax.xyzw ACC, vf10, vf03x        | lq.xyzw vf18, 209(vi02)
+    madday.xyzw ACC, vf11, vf03y       | ilw.x vi09, 192(vi02)
+    maddz.xyzw vf04, vf12, vf03z       | isubiu vi09, vi09, 0x4000
+    mulaw.xyzw ACC, vf13, vf00w        | isubiu vi09, vi09, 0x4000
+    maddax.xyzw ACC, vf14, vf05x       | nop
+    madday.xyzw ACC, vf15, vf05y       | nop
+    maddaz.xyzw ACC, vf16, vf05z       | lqi.xyzw vf03, (vi03++)
+    maddw.xyzw vf06, vf17, vf05w       | nop
+    nop                                | nop
+    maxx.xyzw vf05, vf04, vf00x        | nop
+    mulax.xyzw ACC, vf10, vf03x        | nop
+    maxx.xyzw vf07, vf06, vf00x        | nop
+    madday.xyzw ACC, vf11, vf03y       | nop
+shade_directional_lights_loop:
+    maddz.xyzw vf04, vf12, vf03z       | nop
+    mulaw.xyzw ACC, vf13, vf00w        | nop
+    mini.xyzw vf08, vf07, vf18         | nop
+    maddax.xyzw ACC, vf14, vf05x       | nop
+    madday.xyzw ACC, vf15, vf05y       | nop
+    maddaz.xyzw ACC, vf16, vf05z       | lqi.xyzw vf03, (vi03++)
+    maddw.xyzw vf06, vf17, vf05w       | nop
+    ftoi0.xyzw vf09, vf08              | nop
+    maxx.xyzw vf05, vf04, vf00x        | isubiu vi09, vi09, 0x1
+    mulax.xyzw ACC, vf10, vf03x        | nop
+    maxx.xyzw vf07, vf06, vf00x        | ibne vi09, vi00, shade_directional_lights_loop
+    madday.xyzw ACC, vf11, vf03y       | sqi.xyzw vf09, (vi04++)
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | jr vi15
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; +0x01a0 (pair 52 = PGL_VU_SHADE_REFLECTION): Sphere-map reflection UVs
+;   Reflects (P - eye) about normals at PGL_VU_TEXCOORDS (64..127), rotates by
+;   vf10..vf12, and writes projected sphere-map (u, v) back into 64..127.
+; ---------------------------------------------------------------------------
+shade_reflection_texcoords:
+    nop                                | lq.xyzw vf01, 0(vi02)
+    nop                                | lq.xyzw vf13, 204(vi02)
+    nop                                | iaddiu vi04, vi02, 0x40
+    nop                                | lqi.xyzw vf02, (vi04++)
+    sub.xyzw vf01, vf01, vf13          | lq.xyzw vf10, 201(vi02)
+    nop                                | lq.xyzw vf11, 202(vi02)
+    nop                                | lq.xyzw vf12, 203(vi02)
+    nop                                | ilw.x vi09, 192(vi02)
+    mula.xyzw ACC, vf01, vf02          | iaddiu vi03, vi02, 0x40
+    [I] madd.xyzw vf03, vf01, vf02     | loi 0x3f000000              ; 0.5f
+    addi.xyzw vf14, vf00, I            | iaddiu vi02, vi02, 0x1
+    nop                                | iaddiu vi09, vi09, 0x2
+    mulaw.xyzw ACC, vf01, vf00w        | isubiu vi08, vi00, 0x2
+    msubax.xyzw ACC, vf02, vf03x       | isubiu vi09, vi09, 0x4000
+    msubay.xyzw ACC, vf02, vf03y       | isubiu vi09, vi09, 0x4000
+    msubz.xyzw vf02, vf02, vf03z       | nop
+shade_reflection_prime:
+    nop                                | nop
+    nop                                | nop
+shade_reflection_loop:
+    mulq.xyzw vf05, vf04, Q            | rsqrt Q, vf14x, vf06x
+    mul.xyzw vf03, vf02, vf02          | nop
+    mulax.xyzw ACC, vf10, vf02x        | nop
+    madday.xyzw ACC, vf11, vf02y       | nop
+    maddz.xyzw vf04, vf12, vf02z       | lqi.xyzw vf01, (vi02++)
+    addy.x vf03, vf03, vf03y           | lqi.xyzw vf02, (vi04++)
+    addw.z vf05, vf05, vf00w           | nop
+    nop                                | nop
+    sub.xyzw vf01, vf01, vf13          | nop
+    addz.x vf03, vf03, vf03z           | nop
+    mul.xyzw vf06, vf05, vf05          | nop
+    nop                                | nop
+    nop                                | nop
+    mulq.xyzw vf08, vf07, Q            | rsqrt Q, vf00w, vf03x
+    mula.xyzw ACC, vf01, vf02          | move.xyzw vf07, vf05
+    madd.xyzw vf03, vf01, vf02         | nop
+    addy.x vf06, vf06, vf06y           | nop
+    add.x vf09, vf08, vf14             | nop
+    sub.y vf09, vf14, vf08             | nop
+    mulaw.xyzw ACC, vf01, vf00w        | nop
+    addz.x vf06, vf06, vf06z           | nop
+    msubax.xyzw ACC, vf02, vf03x       | isubiu vi09, vi09, 0x1
+    msubay.xyzw ACC, vf02, vf03y       | ibltz vi08, shade_reflection_prime
+    msubz.xyzw vf02, vf02, vf03z       | iaddiu vi08, vi08, 0x1
+    nop                                | ibne vi09, vi00, shade_reflection_loop
+    nop                                | sqi.xy vf09, (vi03++)
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | jr vi15
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; +0x0320 (pair 100 = PGL_VU_SHADE_HIGHLIGHT): Specular reflection highlight
+;   Reflects (P - eye) about normals at PGL_VU_COLORS (128..191), projects onto
+;   specular basis vf10..vf12, scales specular color vf14, writes RGBA in place.
+; ---------------------------------------------------------------------------
+shade_specular_highlight:
+    nop                                | lq.xyzw vf01, 0(vi02)
+    nop                                | lq.xyzw vf13, 204(vi02)
+    nop                                | lq.xyzw vf02, 128(vi02)
+    nop                                | iaddiu vi03, vi02, 0x81
+    nop                                | lq.xyzw vf10, 201(vi02)
+    sub.xyzw vf01, vf01, vf13          | lq.xyzw vf11, 202(vi02)
+    nop                                | lq.xyzw vf12, 203(vi02)
+    nop                                | lq.xyzw vf14, 205(vi02)
+    nop                                | ilw.x vi09, 192(vi02)
+    mula.xyzw ACC, vf01, vf02          | nop
+    madd.xyzw vf03, vf01, vf02         | iaddiu vi04, vi02, 0x7f
+    [I] addi.xyzw vf15, vf00, I        | loi 0x437f0000              ; 255f
+    nop                                | isubiu vi09, vi09, 0x4000
+    mulaw.xyzw ACC, vf01, vf00w        | isubiu vi09, vi09, 0x4000
+    msubax.xyzw ACC, vf02, vf03x       | iaddiu vi02, vi02, 0x1
+    msubay.xyzw ACC, vf02, vf03y       | lq.xyzw vf16, 0(vi04)
+    [I] msubz.xyzw vf04, vf02, vf03z   | loi 0x42fe0000              ; 127f
+    addi.w vf15, vf00, I               | iaddiu vi09, vi09, 0x1
+    nop                                | nop
+    nop                                | lqi.xyzw vf01, (vi02++)
+    mul.xyzw vf05, vf04, vf04          | lqi.xyzw vf02, (vi03++)
+    nop                                | nop
+    nop                                | nop
+    sub.xyzw vf01, vf01, vf13          | nop
+    addy.x vf05, vf05, vf05y           | nop
+    nop                                | nop
+    nop                                | nop
+    mula.xyzw ACC, vf01, vf02          | nop
+    addz.x vf05, vf05, vf05z           | move.xyzw vf06, vf04
+    madd.xyzw vf03, vf01, vf02         | nop
+    nop                                | nop
+    nop                                | nop
+shade_specular_highlight_loop:
+    mulaw.xyzw ACC, vf01, vf00w        | rsqrt Q, vf00w, vf05x
+    msubax.xyzw ACC, vf02, vf03x       | nop
+    msubay.xyzw ACC, vf02, vf03y       | nop
+    msubz.xyzw vf04, vf02, vf03z       | nop
+    maxx.xyzw vf07, vf07, vf00x        | nop
+    nop                                | nop
+    nop                                | lqi.xyzw vf01, (vi02++)
+    mul.xyzw vf05, vf04, vf04          | lqi.xyzw vf02, (vi03++)
+    mulx.xyzw vf08, vf14, vf07x        | nop
+    nop                                | nop
+    sub.xyzw vf01, vf01, vf13          | nop
+    addy.x vf05, vf05, vf05y           | nop
+    ftoi0.xyzw vf08, vf08              | nop
+    mulq.xyzw vf07, vf06, Q            | nop
+    mula.xyzw ACC, vf01, vf02          | move.xyzw vf06, vf04
+    addz.x vf05, vf05, vf05z           | nop
+    madd.xyzw vf03, vf01, vf02         | isubiu vi09, vi09, 0x1
+    mulax.xyzw ACC, vf10, vf07x        | nop
+    madday.xyzw ACC, vf11, vf07y       | ibne vi09, vi00, shade_specular_highlight_loop
+    maddz.xyzw vf07, vf12, vf07z       | sqi.xyzw vf08, (vi04++)
+    nop                                | xtop vi02
+    nop                                | sq.xyzw vf16, 127(vi02)
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | jr vi15
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; +0x04e8..+0x0760 (pairs 157..236): MSCAL draw entry dispatch table
+;   Each draw mode occupies 10 pairs: (-6 xform+regs, -5 regs, -1 xform, +0 base).
+;   Base pair indices match include/graphics/pgl_context.h:
+;     PGL_VU_DRAW = 163, PGL_VU_DRAW_CLIPPED = 173, PGL_VU_DRAW_FRONT = 183,
+;     PGL_VU_DRAW_BACK = 193; +PGL_VU_WITH_SHADING (+40) dispatches via ITOP.
+; ---------------------------------------------------------------------------
+entry_draw_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_draw_regs:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_unclipped
+    nop                                | iaddiu vi14, vi02, 0xd1
+entry_draw_xform:
+    nop                                | bal vi15, load_transform
+entry_draw:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_unclipped
+    nop                                | ior vi14, vi00, vi00
+entry_draw_clipped_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_draw_clipped_regs:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_clipped
+    nop                                | iaddiu vi14, vi02, 0xd1
+entry_draw_clipped_xform:
+    nop                                | bal vi15, load_transform
+entry_draw_clipped:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_clipped
+    nop                                | ior vi14, vi00, vi00
+entry_draw_front_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_draw_front_regs:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_cull_back
+    nop                                | iaddiu vi14, vi02, 0xd1
+entry_draw_front_xform:
+    nop                                | bal vi15, load_transform
+entry_draw_front:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_cull_back
+    nop                                | ior vi14, vi00, vi00
+entry_draw_back_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_draw_back_regs:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_cull_front
+    nop                                | iaddiu vi14, vi02, 0xd1
+entry_draw_back_xform:
+    nop                                | bal vi15, load_transform
+entry_draw_back:
+    nop                                | xtop vi02
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | b draw_cull_front
+    nop                                | ior vi14, vi00, vi00
+entry_shaded_draw_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw_regs:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0xed
+    nop                                | b dispatch_shading
+    nop                                | iaddiu vi14, vi02, 0xd2
+entry_shaded_draw_xform:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0xed
+    nop                                | b dispatch_shading
+    nop                                | ior vi14, vi00, vi00
+entry_shaded_draw_clipped_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw_clipped_regs:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0x123
+    nop                                | b dispatch_shading
+    nop                                | iaddiu vi14, vi02, 0xd2
+entry_shaded_draw_clipped_xform:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw_clipped:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0x123
+    nop                                | b dispatch_shading
+    nop                                | ior vi14, vi00, vi00
+entry_shaded_draw_front_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw_front_regs:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0x1ba
+    nop                                | b dispatch_shading
+    nop                                | iaddiu vi14, vi02, 0xd2
+entry_shaded_draw_front_xform:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw_front:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0x1ba
+    nop                                | b dispatch_shading
+    nop                                | ior vi14, vi00, vi00
+entry_shaded_draw_back_xform_regs:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw_back_regs:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0x223
+    nop                                | b dispatch_shading
+    nop                                | iaddiu vi14, vi02, 0xd2
+entry_shaded_draw_back_xform:
+    nop                                | bal vi15, load_transform
+entry_shaded_draw_back:
+    nop                                | xtop vi02
+    nop                                | iaddiu vi15, vi00, 0x223
+    nop                                | b dispatch_shading
+    nop                                | ior vi14, vi00, vi00
+
+; ---------------------------------------------------------------------------
+; +0x0768 (pair 237): Unclipped triangle-strip transform and XGKICK
+; ---------------------------------------------------------------------------
+draw_unclipped:
+    mulw.xyzw vf27, vf26, vf00w        | iaddiu vi03, vi02, 0x3f
+    mulax.xyzw ACC, vf28, vf02x        | iaddiu vi04, vi02, 0x7f
+    madday.xyzw ACC, vf29, vf02y       | iaddiu vi05, vi02, 0x3f
+    maddaz.xyzw ACC, vf30, vf02z       | iaddiu vi07, vi02, 0xe0
+    maddw.xyzw vf03, vf31, vf00w       | lq.xyzw vf23, 191(vi02)
+    nop                                | lqi.xyzw vf02, (vi02++)
+    [I] nop                            | loi 0x45000000              ; 2048f
+    addi.w vf27, vf27, I               | mr32.xyzw vf09, vf00
+    mini.xyzw vf06, vf03, vf24         | div Q, vf00w, vf03w
+    nop                                | ilwr.w vi09, (vi05)
+    mulax.xyzw ACC, vf28, vf02x        | iaddiu vi05, vi05, 0x1
+    madday.xyzw ACC, vf29, vf02y       | nop
+    maddaz.xyzw ACC, vf30, vf02z       | lqi.xy vf09, (vi03++)
+    nop                                | nop
+    maddw.xyzw vf03, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf02, (vi02++)
+    mulq.xyzw vf10, vf09, Q            | ior vi06, vi07, vi00
+    mulaw.xyzw ACC, vf27, vf00w        | sqi.xyzw vf23, (vi06++)
+draw_unclipped_strip_head:
+    mini.xyzw vf06, vf03, vf24         | div Q, vf00w, vf03w
+    madd.xyzw vf08, vf07, vf25         | ilwr.w vi08, (vi05)
+    mulax.xyzw ACC, vf28, vf02x        | iaddiu vi05, vi05, 0x1
+    madday.xyzw ACC, vf29, vf02y       | sqi.xyzw vf10, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | lqi.xy vf09, (vi03++)
+    ftoi4.xyzw vf08, vf08              | sqi.xyzw vf11, (vi06++)
+    maddw.xyzw vf03, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf02, (vi02++)
+    mulq.xyzw vf10, vf09, Q            | iadd vi08, vi08, vi06
+    mulaw.xyzw ACC, vf27, vf00w        | sqi.xyzw vf08, (vi06++)
+draw_unclipped_vertex_loop:
+    mini.xyzw vf06, vf03, vf24         | div Q, vf00w, vf03w
+    madd.xyzw vf08, vf07, vf25         | nop
+    mulax.xyzw ACC, vf28, vf02x        | nop
+    madday.xyzw ACC, vf29, vf02y       | sqi.xyzw vf10, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | lqi.xy vf09, (vi03++)
+    ftoi4.xyzw vf08, vf08              | sqi.xyzw vf11, (vi06++)
+    maddw.xyzw vf03, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf02, (vi02++)
+    mulq.xyzw vf10, vf09, Q            | ibne vi06, vi08, draw_unclipped_vertex_loop
+    mulaw.xyzw ACC, vf26, vf00w        | sqi.xyzw vf08, (vi06++)
+    mini.xyzw vf06, vf03, vf24         | div Q, vf00w, vf03w
+    madd.xyzw vf08, vf07, vf25         | nop
+    mulax.xyzw ACC, vf28, vf02x        | isubiu vi09, vi09, 0x1
+    madday.xyzw ACC, vf29, vf02y       | sqi.xyzw vf10, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | lqi.xy vf09, (vi03++)
+    ftoi4.xyzw vf08, vf08              | sqi.xyzw vf11, (vi06++)
+    maddw.xyzw vf03, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf02, (vi02++)
+    mulq.xyzw vf10, vf09, Q            | ibne vi09, vi00, draw_unclipped_strip_head
+    mulaw.xyzw ACC, vf27, vf00w        | sqi.xyzw vf08, (vi06++)
+    nop                                | ibeq vi14, vi00, draw_unclipped_kick
+    nop                                | nop
+    nop                                | xgkick vi14
+draw_unclipped_kick:
+    nop                                | xgkick vi07
+    [E] nop                            | nop
+    nop                                | nop
+
+; ---------------------------------------------------------------------------
+; +0x0918 (pair 291): Clipped triangle-strip transform (3-vertex ring buffer)
+; ---------------------------------------------------------------------------
+draw_clipped:
+    mulw.xyzw vf27, vf26, vf00w        | iaddiu vi03, vi02, 0x3f
+    mulax.xyzw ACC, vf28, vf02x        | iaddiu vi04, vi02, 0x7f
+    madday.xyzw ACC, vf29, vf02y       | iaddiu vi05, vi02, 0x40
+    maddaz.xyzw ACC, vf30, vf02z       | iaddiu vi07, vi02, 0xe0
+    maddw.xyzw vf03, vf31, vf00w       | lq.xyzw vf23, 191(vi02)
+    nop                                | mr32.xyzw vf09, vf00
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | ilw.w vi09, -1(vi05)
+    clipw.xyz vf03, vf03w              | div Q, vf00w, vf03w
+    mini.xyzw vf06, vf03, vf24         | isw.y vi00, 856(vi00)
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    [I] madday.xyzw ACC, vf29, vf02y   | loi 0x45000000              ; 2048f
+    addi.w vf27, vf27, I               | iaddiu vi13, vi00, 0x3f
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi10
+    maddw.xyzw vf04, vf31, vf00w       | ior vi06, vi07, vi00
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf23, (vi06++)
+draw_clipped_strip_head:
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    clipw.xyz vf04, vf04w              | div Q, vf00w, vf04w
+    madd.xyzw vf08, vf07, vf25         | isubiu vi09, vi09, 0x1
+    mini.xyzw vf06, vf04, vf24         | sqi.xyzw vf10, (vi06++)
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    madday.xyzw ACC, vf29, vf02y       | ilwr.w vi08, (vi05)
+    ftoi4.xyzw vf08, vf08              | iaddiu vi05, vi05, 0x1
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi11
+    maddw.xyzw vf05, vf31, vf00w       | sqi.xyzw vf11, (vi06++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf08, (vi06++)
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    clipw.xyz vf05, vf05w              | div Q, vf00w, vf05w
+    madd.xyzw vf08, vf07, vf25         | iadd vi08, vi08, vi06
+    mini.xyzw vf06, vf05, vf24         | sqi.xyzw vf10, (vi06++)
+draw_clipped_phase0:
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    madday.xyzw ACC, vf29, vf02y       | fcand vi01, 0x3ffff
+    ftoi4.xyzw vf08, vf08              | ibne vi01, vi00, draw_clipped_phase0_clip
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi12
+    maddw.xyzw vf03, vf31, vf00w       | sqi.xyzw vf11, (vi06++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf08, (vi06++)
+    mulaw.xyzw ACC, vf26, vf00w        | lqi.xyzw vf02, (vi02++)
+draw_clipped_phase0_store:
+    clipw.xyz vf03, vf03w              | div Q, vf00w, vf03w
+    madd.xyzw vf08, vf07, vf25         | ibne vi06, vi08, draw_clipped_phase1
+    mini.xyzw vf06, vf03, vf24         | sqi.xyzw vf10, (vi06++)
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    madday.xyzw ACC, vf29, vf02y       | b draw_clipped_strip_tail
+    ftoi4.xyzw vf08, vf08              | sqi.xyzw vf11, (vi06++)
+draw_clipped_phase0_clip:
+    mulw.xyzw vf19, vf03, vf00w        | iand vi01, vi10, vi11
+    mul.xyzw vf12, vf03, vf22          | iand vi01, vi01, vi12
+    mul.xyzw vf13, vf04, vf22          | iand vi01, vi01, vi13
+    mul.xyzw vf14, vf05, vf22          | sqi.xyzw vf11, (vi06++)
+    maddw.xyzw vf03, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | sqi.xyzw vf08, (vi06++)
+    mulq.xyzw vf10, vf09, Q            | ibne vi01, vi00, draw_clipped_phase0_store
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    clipw.xyz vf12, vf12w              | isw.x vi02, 857(vi00)
+    clipw.xyz vf13, vf13w              | isw.y vi03, 857(vi00)
+    clipw.xyz vf14, vf14w              | isw.z vi04, 857(vi00)
+    nop                                | isw.w vi05, 857(vi00)
+    nop                                | isw.z vi08, 858(vi00)
+    nop                                | isw.w vi09, 858(vi00)
+    clipw.xyz vf04, vf04w              | fcand vi01, 0x3ffff
+    clipw.xyz vf05, vf05w              | ibeq vi01, vi00, draw_clipped_phase0_store
+    mulaw.xyzw ACC, vf26, vf00w        | isw.x vi10, 859(vi00)
+    mulw.xyzw vf20, vf04, vf00w        | b clip_triangle_entry
+    mulw.xyzw vf21, vf05, vf00w        | iaddiu vi15, vi00, 0x14b
+draw_clipped_phase1:
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    madday.xyzw ACC, vf29, vf02y       | fcand vi01, 0x3ffff
+    ftoi4.xyzw vf08, vf08              | ibne vi01, vi00, draw_clipped_phase1_clip
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi10
+    maddw.xyzw vf04, vf31, vf00w       | sqi.xyzw vf11, (vi06++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf08, (vi06++)
+    mulaw.xyzw ACC, vf26, vf00w        | lqi.xyzw vf02, (vi02++)
+draw_clipped_phase1_store:
+    clipw.xyz vf04, vf04w              | div Q, vf00w, vf04w
+    madd.xyzw vf08, vf07, vf25         | ibne vi06, vi08, draw_clipped_phase2
+    mini.xyzw vf06, vf04, vf24         | sqi.xyzw vf10, (vi06++)
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    madday.xyzw ACC, vf29, vf02y       | move.xyzw vf03, vf04
+    ftoi4.xyzw vf08, vf08              | sqi.xyzw vf11, (vi06++)
+draw_clipped_strip_tail:
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi10
+    maddw.xyzw vf04, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | ibne vi09, vi00, draw_clipped_strip_head
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf08, (vi06++)
+    nop                                | ibeq vi14, vi00, draw_clipped_phase1_kick
+    nop                                | nop
+    nop                                | xgkick vi14
+draw_clipped_phase1_kick:
+    nop                                | xgkick vi07
+    [E] nop                            | nop
+    nop                                | nop
+draw_clipped_phase1_clip:
+    mulw.xyzw vf19, vf04, vf00w        | iand vi01, vi10, vi11
+    mul.xyzw vf12, vf04, vf22          | iand vi01, vi01, vi12
+    mul.xyzw vf13, vf05, vf22          | iand vi01, vi01, vi13
+    mul.xyzw vf14, vf03, vf22          | sqi.xyzw vf11, (vi06++)
+    maddw.xyzw vf04, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | sqi.xyzw vf08, (vi06++)
+    mulq.xyzw vf10, vf09, Q            | ibne vi01, vi00, draw_clipped_phase1_store
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    clipw.xyz vf12, vf12w              | isw.x vi02, 857(vi00)
+    clipw.xyz vf13, vf13w              | isw.y vi03, 857(vi00)
+    clipw.xyz vf14, vf14w              | isw.z vi04, 857(vi00)
+    nop                                | isw.w vi05, 857(vi00)
+    nop                                | isw.z vi08, 858(vi00)
+    nop                                | isw.w vi09, 858(vi00)
+    clipw.xyz vf05, vf05w              | fcand vi01, 0x3ffff
+    clipw.xyz vf03, vf03w              | ibeq vi01, vi00, draw_clipped_phase1_store
+    mulaw.xyzw ACC, vf26, vf00w        | isw.x vi10, 859(vi00)
+    mulw.xyzw vf20, vf05, vf00w        | b clip_triangle_entry
+    mulw.xyzw vf21, vf03, vf00w        | iaddiu vi15, vi00, 0x16c
+draw_clipped_phase2:
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    madday.xyzw ACC, vf29, vf02y       | fcand vi01, 0x3ffff
+    ftoi4.xyzw vf08, vf08              | ibne vi01, vi00, draw_clipped_phase2_clip
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi11
+    maddw.xyzw vf05, vf31, vf00w       | sqi.xyzw vf11, (vi06++)
+    mulq.xyzw vf07, vf06, Q            | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf08, (vi06++)
+    mulaw.xyzw ACC, vf26, vf00w        | lqi.xyzw vf02, (vi02++)
+draw_clipped_phase2_store:
+    clipw.xyz vf05, vf05w              | div Q, vf00w, vf05w
+    madd.xyzw vf08, vf07, vf25         | ibne vi06, vi08, draw_clipped_phase0
+    mini.xyzw vf06, vf05, vf24         | sqi.xyzw vf10, (vi06++)
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    madday.xyzw ACC, vf29, vf02y       | move.xyzw vf03, vf05
+    ftoi4.xyzw vf08, vf08              | sqi.xyzw vf11, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi10
+    maddw.xyzw vf04, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | ibne vi09, vi00, draw_clipped_strip_head
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf08, (vi06++)
+    nop                                | ibeq vi14, vi00, draw_clipped_phase2_kick
+    nop                                | nop
+    nop                                | xgkick vi14
+draw_clipped_phase2_kick:
+    nop                                | xgkick vi07
+    [E] nop                            | nop
+    nop                                | nop
+draw_clipped_phase2_clip:
+    mulw.xyzw vf19, vf05, vf00w        | iand vi01, vi10, vi11
+    mul.xyzw vf12, vf05, vf22          | iand vi01, vi01, vi12
+    mul.xyzw vf13, vf03, vf22          | iand vi01, vi01, vi13
+    mul.xyzw vf14, vf04, vf22          | sqi.xyzw vf11, (vi06++)
+    maddw.xyzw vf05, vf31, vf00w       | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf07, vf06, Q            | sqi.xyzw vf08, (vi06++)
+    mulq.xyzw vf10, vf09, Q            | ibne vi01, vi00, draw_clipped_phase2_store
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    clipw.xyz vf12, vf12w              | isw.x vi02, 857(vi00)
+    clipw.xyz vf13, vf13w              | isw.y vi03, 857(vi00)
+    clipw.xyz vf14, vf14w              | isw.z vi04, 857(vi00)
+    nop                                | isw.w vi05, 857(vi00)
+    nop                                | isw.z vi08, 858(vi00)
+    nop                                | isw.w vi09, 858(vi00)
+    clipw.xyz vf03, vf03w              | fcand vi01, 0x3ffff
+    clipw.xyz vf04, vf04w              | ibeq vi01, vi00, draw_clipped_phase2_store
+    mulaw.xyzw ACC, vf26, vf00w        | isw.x vi10, 859(vi00)
+    mulw.xyzw vf20, vf03, vf00w        | b clip_triangle_entry
+    mulw.xyzw vf21, vf04, vf00w        | iaddiu vi15, vi00, 0x197
+
+; ---------------------------------------------------------------------------
+; +0x0dd0 (pair 442): Back-face culled (front-kept) clipped strip pipeline
+; ---------------------------------------------------------------------------
+draw_cull_back:
+    mulw.xyzw vf27, vf26, vf00w        | iaddiu vi03, vi02, 0x3f
+    mulax.xyzw ACC, vf28, vf02x        | iaddiu vi04, vi02, 0x7f
+    madday.xyzw ACC, vf29, vf02y       | iaddiu vi05, vi02, 0x40
+    maddaz.xyzw ACC, vf30, vf02z       | iaddiu vi06, vi02, 0xe0
+    maddw.xyzw vf03, vf31, vf00w       | lq.xyzw vf23, 191(vi02)
+    nop                                | mr32.xyzw vf09, vf00
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | ilw.w vi09, -1(vi05)
+    clipw.xyz vf03, vf03w              | div Q, vf00w, vf03w
+    mini.xyzw vf06, vf03, vf24         | isw.y vi00, 856(vi00)
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    [I] madday.xyzw ACC, vf29, vf02y   | loi 0x45400000              ; 3072f
+    addi.w vf27, vf27, I               | iaddiu vi13, vi00, 0x3f
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi10
+    maddw.xyzw vf03, vf31, vf00w       | isw.x vi06, 856(vi00)
+    mulq.xyzw vf04, vf06, Q            | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf23, (vi06++)
+    addi.w vf09, vf09, I               | nop
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    madd.xyzw vf08, vf04, vf25         | div Q, vf00w, vf03w
+draw_cull_back_strip_head:
+    mini.xyzw vf06, vf03, vf24         | iaddiu vi07, vi00, 0x22
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | ilwr.w vi08, (vi05)
+    ftoi4.xyzw vf18, vf08              | iaddiu vi05, vi05, 0x1
+    maddaz.xyzw ACC, vf30, vf02z       | sqi.xyzw vf11, (vi06++)
+    mulq.xyzw vf05, vf06, Q            | nop
+    maddw.xyzw vf03, vf31, vf00w       | fcget vi11
+    mulq.xyzw vf10, vf09, Q            | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    madd.xyzw vf08, vf05, vf25         | div Q, vf00w, vf03w
+    sub.xyzw vf17, vf04, vf05          | iadd vi08, vi08, vi06
+    addw.xyzw vf00, vf00, vf00w        | sqi.xyzw vf18, (vi06++)
+draw_cull_back_even:
+    mini.xyzw vf06, vf03, vf24         | ior vi12, vi10, vi00
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | fmand vi01, vi07
+    mulq.xyzw vf04, vf06, Q            | ibne vi01, vi00, draw_cull_back_even_cull_adc
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf11, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_back_even_check_clip:
+    maddw.xyzw vf03, vf31, vf00w       | ibne vi01, vi00, draw_cull_back_even_clip
+    sub.xyzw vf16, vf05, vf04          | fcget vi10
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf26, vf00w        | lqi.xyzw vf02, (vi02++)
+draw_cull_back_even_store:
+    madd.xyzw vf08, vf04, vf25         | div Q, vf00w, vf03w
+    opmula.xyz ACC, vf17, vf16         | ibne vi06, vi08, draw_cull_back_odd
+    opmsub.xyz vf00, vf16, vf17        | sqi.xyzw vf18, (vi06++)
+    mini.xyzw vf06, vf03, vf24         | b draw_cull_back_strip_tail
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+draw_cull_back_even_cull_adc:
+    addw.w vf08, vf08, vf09w           | b draw_cull_back_even_check_clip
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_back_even_clip:
+    nop                                | iand vi01, vi12, vi10
+    nop                                | iand vi01, vi01, vi11
+    nop                                | iand vi01, vi01, vi13
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    nop                                | ibne vi01, vi00, draw_cull_back_even_store
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    nop                                | b clip_cull_triangle
+    nop                                | iaddiu vi15, vi00, 0x1e6
+draw_cull_back_odd:
+    mini.xyzw vf06, vf03, vf24         | ior vi12, vi11, vi00
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | fmand vi01, vi07
+    mulq.xyzw vf05, vf06, Q            | ibne vi01, vi00, draw_cull_back_odd_cull_adc
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf11, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_back_odd_check_clip:
+    maddw.xyzw vf03, vf31, vf00w       | ibne vi01, vi00, draw_cull_back_odd_clip
+    sub.xyzw vf17, vf04, vf05          | fcget vi11
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf26, vf00w        | lqi.xyzw vf02, (vi02++)
+draw_cull_back_odd_store:
+    madd.xyzw vf08, vf05, vf25         | div Q, vf00w, vf03w
+    opmula.xyz ACC, vf17, vf16         | ibne vi06, vi08, draw_cull_back_even
+    opmsub.xyz vf00, vf16, vf17        | sqi.xyzw vf18, (vi06++)
+    mini.xyzw vf06, vf03, vf24         | nop
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+draw_cull_back_strip_tail:
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | fmand vi01, vi07
+    mulq.xyzw vf04, vf06, Q            | ibne vi01, vi00, draw_cull_back_tail_cull_adc
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf11, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | ilw.x vi01, 856(vi00)
+draw_cull_back_strip_next:
+    maddw.xyzw vf03, vf31, vf00w       | isubiu vi09, vi09, 0x1
+    nop                                | fcget vi10
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    madd.xyzw vf08, vf04, vf25         | div Q, vf00w, vf03w
+    nop                                | ibne vi09, vi00, draw_cull_back_strip_head
+    nop                                | sqi.xyzw vf18, (vi06++)
+    nop                                | ibeq vi14, vi00, draw_cull_back_kick
+    nop                                | nop
+    nop                                | xgkick vi14
+draw_cull_back_kick:
+    nop                                | xgkick vi01
+    [E] nop                            | nop
+    nop                                | nop
+draw_cull_back_odd_cull_adc:
+    addw.w vf08, vf08, vf09w           | b draw_cull_back_odd_check_clip
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_back_tail_cull_adc:
+    addw.w vf08, vf08, vf09w           | b draw_cull_back_strip_next
+    maddaz.xyzw ACC, vf30, vf02z       | ilw.x vi01, 856(vi00)
+draw_cull_back_odd_clip:
+    nop                                | iand vi01, vi12, vi10
+    nop                                | iand vi01, vi01, vi11
+    nop                                | iand vi01, vi01, vi13
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    nop                                | ibne vi01, vi00, draw_cull_back_odd_store
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    nop                                | b clip_cull_triangle
+    nop                                | iaddiu vi15, vi00, 0x200
+
+; ---------------------------------------------------------------------------
+; +0x1118 (pair 547): Front-face culled (back-kept) clipped strip pipeline
+; ---------------------------------------------------------------------------
+draw_cull_front:
+    mulw.xyzw vf27, vf26, vf00w        | iaddiu vi03, vi02, 0x3f
+    mulax.xyzw ACC, vf28, vf02x        | iaddiu vi04, vi02, 0x7f
+    madday.xyzw ACC, vf29, vf02y       | iaddiu vi05, vi02, 0x40
+    maddaz.xyzw ACC, vf30, vf02z       | iaddiu vi06, vi02, 0xe0
+    maddw.xyzw vf03, vf31, vf00w       | lq.xyzw vf23, 191(vi02)
+    nop                                | mr32.xyzw vf09, vf00
+    nop                                | lqi.xyzw vf02, (vi02++)
+    nop                                | ilw.w vi09, -1(vi05)
+    clipw.xyz vf03, vf03w              | div Q, vf00w, vf03w
+    mini.xyzw vf06, vf03, vf24         | isw.y vi00, 856(vi00)
+    mulax.xyzw ACC, vf28, vf02x        | lqi.xy vf09, (vi03++)
+    [I] madday.xyzw ACC, vf29, vf02y   | loi 0x45400000              ; 3072f
+    addi.w vf27, vf27, I               | iaddiu vi13, vi00, 0x3f
+    maddaz.xyzw ACC, vf30, vf02z       | fcget vi10
+    maddw.xyzw vf03, vf31, vf00w       | isw.x vi06, 856(vi00)
+    mulq.xyzw vf04, vf06, Q            | lqi.xyzw vf11, (vi04++)
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf23, (vi06++)
+    addi.w vf09, vf09, I               | nop
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    madd.xyzw vf08, vf04, vf25         | div Q, vf00w, vf03w
+draw_cull_front_strip_head:
+    mini.xyzw vf06, vf03, vf24         | iaddiu vi07, vi00, 0x22
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | ilwr.w vi08, (vi05)
+    ftoi4.xyzw vf18, vf08              | iaddiu vi05, vi05, 0x1
+    maddaz.xyzw ACC, vf30, vf02z       | sqi.xyzw vf11, (vi06++)
+    mulq.xyzw vf05, vf06, Q            | nop
+    maddw.xyzw vf03, vf31, vf00w       | fcget vi11
+    mulq.xyzw vf10, vf09, Q            | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    madd.xyzw vf08, vf05, vf25         | div Q, vf00w, vf03w
+    sub.xyzw vf17, vf04, vf05          | iadd vi08, vi08, vi06
+    addw.xyzw vf00, vf00, vf00w        | sqi.xyzw vf18, (vi06++)
+draw_cull_front_even:
+    mini.xyzw vf06, vf03, vf24         | ior vi12, vi10, vi00
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | fmand vi01, vi07
+    mulq.xyzw vf04, vf06, Q            | ibne vi01, vi00, draw_cull_front_even_cull_adc
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf11, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_front_even_check_clip:
+    maddw.xyzw vf03, vf31, vf00w       | ibne vi01, vi00, draw_cull_front_even_clip
+    sub.xyzw vf16, vf05, vf04          | fcget vi10
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf26, vf00w        | lqi.xyzw vf02, (vi02++)
+draw_cull_front_even_store:
+    madd.xyzw vf08, vf04, vf25         | div Q, vf00w, vf03w
+    opmula.xyz ACC, vf16, vf17         | ibne vi06, vi08, draw_cull_front_odd
+    opmsub.xyz vf00, vf17, vf16        | sqi.xyzw vf18, (vi06++)
+    mini.xyzw vf06, vf03, vf24         | b draw_cull_front_strip_tail
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+draw_cull_front_even_cull_adc:
+    addw.w vf08, vf08, vf09w           | b draw_cull_front_even_check_clip
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_front_even_clip:
+    nop                                | iand vi01, vi12, vi10
+    nop                                | iand vi01, vi01, vi11
+    nop                                | iand vi01, vi01, vi13
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    nop                                | ibne vi01, vi00, draw_cull_front_even_store
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    nop                                | b clip_cull_triangle
+    nop                                | iaddiu vi15, vi00, 0x24f
+draw_cull_front_odd:
+    mini.xyzw vf06, vf03, vf24         | ior vi12, vi11, vi00
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | fmand vi01, vi07
+    mulq.xyzw vf05, vf06, Q            | ibne vi01, vi00, draw_cull_front_odd_cull_adc
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf11, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_front_odd_check_clip:
+    maddw.xyzw vf03, vf31, vf00w       | ibne vi01, vi00, draw_cull_front_odd_clip
+    sub.xyzw vf17, vf04, vf05          | fcget vi11
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf26, vf00w        | lqi.xyzw vf02, (vi02++)
+draw_cull_front_odd_store:
+    madd.xyzw vf08, vf05, vf25         | div Q, vf00w, vf03w
+    opmula.xyz ACC, vf16, vf17         | ibne vi06, vi08, draw_cull_front_even
+    opmsub.xyz vf00, vf17, vf16        | sqi.xyzw vf18, (vi06++)
+    mini.xyzw vf06, vf03, vf24         | nop
+    clipw.xyz vf03, vf03w              | lqi.xy vf09, (vi03++)
+draw_cull_front_strip_tail:
+    mulax.xyzw ACC, vf28, vf02x        | sqi.xyzw vf10, (vi06++)
+    madday.xyzw ACC, vf29, vf02y       | fmand vi01, vi07
+    mulq.xyzw vf04, vf06, Q            | ibne vi01, vi00, draw_cull_front_tail_cull_adc
+    mulq.xyzw vf10, vf09, Q            | sqi.xyzw vf11, (vi06++)
+    maddaz.xyzw ACC, vf30, vf02z       | ilw.x vi01, 856(vi00)
+draw_cull_front_strip_next:
+    maddw.xyzw vf03, vf31, vf00w       | isubiu vi09, vi09, 0x1
+    nop                                | fcget vi10
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    madd.xyzw vf08, vf04, vf25         | div Q, vf00w, vf03w
+    nop                                | ibne vi09, vi00, draw_cull_front_strip_head
+    nop                                | sqi.xyzw vf18, (vi06++)
+    nop                                | ibeq vi14, vi00, draw_cull_front_kick
+    nop                                | nop
+    nop                                | xgkick vi14
+draw_cull_front_kick:
+    nop                                | xgkick vi01
+    [E] nop                            | nop
+    nop                                | nop
+draw_cull_front_odd_cull_adc:
+    addw.w vf08, vf08, vf09w           | b draw_cull_front_odd_check_clip
+    maddaz.xyzw ACC, vf30, vf02z       | fcand vi01, 0x3ffff
+draw_cull_front_tail_cull_adc:
+    addw.w vf08, vf08, vf09w           | b draw_cull_front_strip_next
+    maddaz.xyzw ACC, vf30, vf02z       | ilw.x vi01, 856(vi00)
+draw_cull_front_odd_clip:
+    nop                                | iand vi01, vi12, vi10
+    nop                                | iand vi01, vi01, vi11
+    nop                                | iand vi01, vi01, vi13
+    ftoi4.xyzw vf18, vf08              | lqi.xyzw vf11, (vi04++)
+    nop                                | ibne vi01, vi00, draw_cull_front_odd_store
+    mulaw.xyzw ACC, vf27, vf00w        | lqi.xyzw vf02, (vi02++)
+    nop                                | b clip_cull_triangle
+    nop                                | iaddiu vi15, vi00, 0x269
+
+; ---------------------------------------------------------------------------
+; +0x1460 (pair 652): Clipped-triangle 3D winding cull before polygon clipping
+; ---------------------------------------------------------------------------
+clip_cull_triangle:
+    nop                                | lq.xyzw vf12, -5(vi02)
+    mulax.xyzw ACC, vf28, vf12x        | lq.xyzw vf13, -4(vi02)
+    madday.xyzw ACC, vf29, vf12y       | nop
+    maddaz.xyzw ACC, vf30, vf12z       | nop
+    maddw.xyzw vf19, vf31, vf00w       | nop
+    mulax.xyzw ACC, vf28, vf13x        | lq.xyzw vf14, -3(vi02)
+    madday.xyzw ACC, vf29, vf13y       | nop
+    maddaz.xyzw ACC, vf30, vf13z       | nop
+    maddw.xyzw vf20, vf31, vf00w       | nop
+    mulax.xyzw ACC, vf28, vf14x        | nop
+    madday.xyzw ACC, vf29, vf14y       | nop
+    maddaz.xyzw ACC, vf30, vf14z       | nop
+    maddw.xyzw vf21, vf31, vf00w       | nop
+    mul.xyzw vf12, vf19, vf22          | nop
+    mul.xyzw vf13, vf20, vf22          | nop
+    mul.xyzw vf14, vf21, vf22          | nop
+    clipw.xyz vf12, vf12w              | nop
+    clipw.xyz vf13, vf13w              | isubiu vi07, vi15, 0x1e6
+    clipw.xyz vf14, vf14w              | isubiu vi01, vi15, 0x269
+    sub.xyzw vf13, vf20, vf19          | iand vi07, vi07, vi01
+    sub.xyzw vf14, vf21, vf19          | move.xy vf12, vf19
+    mulaw.xyzw ACC, vf26, vf00w        | nop
+    addw.z vf12, vf00, vf12w           | fcand vi01, 0x3ffff
+    addw.z vf13, vf00, vf13w           | ibne vi01, vi00, clip_cull_test_winding
+    addw.z vf14, vf00, vf14w           | nop
+    clipw.xyz vf20, vf20w              | jr vi15
+    clipw.xyz vf21, vf21w              | iaddiu vi07, vi00, 0x22
+clip_cull_test_winding:
+    nop                                | ibeq vi07, vi00, clip_cull_cross_ccw
+    nop                                | nop
+    opmula.xyz ACC, vf14, vf13         | b clip_cull_dot_eye
+    opmsub.xyz vf13, vf13, vf14        | nop
+clip_cull_cross_ccw:
+    opmula.xyz ACC, vf13, vf14         | nop
+    opmsub.xyz vf13, vf14, vf13        | nop
+clip_cull_dot_eye:
+    addw.xyzw vf01, vf00, vf00w        | nop
+    mul.xyzw vf14, vf12, vf13          | nop
+    mula.xyzw ACC, vf12, vf13          | nop
+    maddax.xyzw ACC, vf01, vf14x       | nop
+    maddy.xyzw vf00, vf01, vf14y       | nop
+    nop                                | iaddiu vi07, vi00, 0x22
+    nop                                | isw.w vi15, 859(vi00)
+    nop                                | sq.xyzw vf16, 860(vi00)
+    mul.xyzw vf12, vf19, vf22          | fmand vi01, vi07
+    mul.xyzw vf13, vf20, vf22          | ibne vi01, vi00, clip_cull_return
+    mul.xyzw vf14, vf21, vf22          | sq.xyzw vf17, 861(vi00)
+    nop                                | bal vi15, clip_save_and_run
+    nop                                | sq.xyzw vf18, 862(vi00)
+    nop                                | ilw.w vi15, 859(vi00)
+    nop                                | lq.xyzw vf16, 860(vi00)
+    nop                                | lq.xyzw vf17, 861(vi00)
+    nop                                | lq.xyzw vf18, 862(vi00)
+clip_cull_return:
+    nop                                | jr vi15
+    mulaw.xyzw ACC, vf27, vf00w        | iaddiu vi07, vi00, 0x22
+
+; ---------------------------------------------------------------------------
+; +0x1600 (pair 704): 6-plane Sutherland-Hodgman frustum clipper (VU1 scratch 856..1023)
+;   Polygon ring nodes occupy 5 qwords each starting at 919 (head=917, tail=918).
+;   Planes clipped in order: -Z (0x20), +Z (0x10), -X (0x02), +X (0x01), -Y (0x08), +Y (0x04).
+; ---------------------------------------------------------------------------
+clip_save_and_run:
+    nop                                | isw.x vi02, 857(vi00)
+    nop                                | isw.y vi03, 857(vi00)
+    nop                                | isw.z vi04, 857(vi00)
+    nop                                | isw.w vi05, 857(vi00)
+    nop                                | isw.z vi08, 858(vi00)
+    nop                                | isw.w vi09, 858(vi00)
+    nop                                | isw.x vi10, 859(vi00)
+clip_triangle_entry:
+    clipw.xyz vf12, vf12w              | isw.y vi11, 859(vi00)
+    nop                                | isw.z vi12, 859(vi00)
+    addw.xyzw vf15, vf12, vf12w        | lq.xyzw vf18, -3(vi04)
+    subw.xyzw vf16, vf12, vf12w        | lq.xyzw vf17, -3(vi03)
+    nop                                | fcget vi10
+    nop                                | sq.xyzw vf19, 919(vi00)
+    itof0.xyzw vf18, vf18              | sq.xyz vf15, 922(vi00)
+    nop                                | sq.xyz vf16, 923(vi00)
+    nop                                | sq.xy vf17, 920(vi00)
+    clipw.xyz vf13, vf13w              | isw.w vi10, 920(vi00)
+    nop                                | sq.xyzw vf18, 921(vi00)
+    addw.xyzw vf15, vf13, vf13w        | lq.xyzw vf18, -2(vi04)
+    subw.xyzw vf16, vf13, vf13w        | lq.xyzw vf17, -2(vi03)
+    nop                                | fcget vi01
+    nop                                | ior vi10, vi10, vi01
+    nop                                | sq.xyzw vf20, 924(vi00)
+    itof0.xyzw vf18, vf18              | sq.xyz vf15, 927(vi00)
+    nop                                | sq.xyz vf16, 928(vi00)
+    nop                                | sq.xy vf17, 925(vi00)
+    clipw.xyz vf14, vf14w              | isw.w vi01, 925(vi00)
+    nop                                | sq.xyzw vf18, 926(vi00)
+    addw.xyzw vf15, vf14, vf14w        | lq.xyzw vf18, -1(vi04)
+    subw.xyzw vf16, vf14, vf14w        | lq.xyzw vf17, -1(vi03)
+    nop                                | fcget vi01
+    nop                                | ior vi10, vi10, vi01
+    nop                                | sq.xyzw vf21, 929(vi00)
+    itof0.xyzw vf18, vf18              | sq.xyz vf15, 932(vi00)
+    nop                                | sq.xyz vf16, 933(vi00)
+    nop                                | sq.xy vf17, 930(vi00)
+    nop                                | isw.w vi01, 930(vi00)
+    nop                                | sq.xyzw vf18, 931(vi00)
+    nop                                | iaddiu vi01, vi00, 0x397
+    nop                                | isw.w vi01, 917(vi00)
+    nop                                | isw.w vi01, 932(vi00)
+    nop                                | iaddiu vi01, vi00, 0x39c
+    nop                                | isw.w vi01, 922(vi00)
+    nop                                | iaddiu vi01, vi00, 0x3a1
+    nop                                | isw.w vi01, 927(vi00)
+    nop                                | ibne vi10, vi00, clip_plane_z_neg
+    nop                                | iaddiu vi13, vi00, 0x3a6
+    nop                                | iaddiu vi01, vi00, 0x397
+    nop                                | isw.w vi01, 928(vi00)
+    nop                                | iaddiu vi01, vi00, 0x39c
+    nop                                | isw.w vi01, 933(vi00)
+    nop                                | iaddiu vi01, vi00, 0x3a1
+    nop                                | isw.w vi01, 923(vi00)
+    nop                                | isw.w vi01, 918(vi00)
+    nop                                | b clip_emit_strip
+    nop                                | ior vi09, vi00, vi00
+
+; Clip plane 0: -Z (near, clip bit 0x20)
+clip_plane_z_neg:
+    nop                                | iaddiu vi11, vi00, 0x20
+    nop                                | iand vi01, vi10, vi11
+    nop                                | ilw.w vi04, 917(vi00)
+    nop                                | ibeq vi01, vi00, clip_plane_z_pos
+    nop                                | iaddiu vi12, vi00, 0x392
+    nop                                | isubiu vi09, vi00, 0x3
+    nop                                | ior vi10, vi00, vi00
+    nop                                | ilw.w vi05, 3(vi04)
+    nop                                | ilw.w vi02, 1(vi04)
+    nop                                | lq.xyzw vf18, 3(vi04)
+    nop                                | lq.xyzw vf12, 0(vi04)
+    nop                                | ior vi08, vi04, vi00
+    nop                                | iand vi02, vi02, vi11
+clip_plane_z_neg_loop:
+    nop                                | ilw.w vi03, 1(vi05)
+    nop                                | lq.xyzw vf19, 3(vi05)
+    nop                                | lq.xyzw vf13, 0(vi05)
+    nop                                | ibne vi02, vi00, clip_plane_z_neg_edge
+    nop                                | iand vi03, vi03, vi11
+    nop                                | ilw.w vi01, 1(vi04)
+    nop                                | isw.w vi04, 3(vi12)
+    nop                                | isw.w vi12, 4(vi04)
+    nop                                | ior vi12, vi04, vi00
+    nop                                | iaddiu vi09, vi09, 0x1
+    nop                                | ior vi10, vi10, vi01
+clip_plane_z_neg_edge:
+    sub.xyzw vf01, vf18, vf19          | lq.xyzw vf15, 1(vi05)
+    mulaz.xyzw ACC, vf13, vf18z        | ibeq vi02, vi03, clip_plane_z_neg_next
+    msubz.xyzw vf12, vf12, vf19z       | lq.xyzw vf14, 1(vi04)
+    nop                                | lq.xyzw vf17, 2(vi05)
+    nop                                | div Q, vf00w, vf01z
+    nop                                | lq.xyzw vf16, 2(vi04)
+    mul.xyzw vf01, vf12, vf22          | nop
+    mulaz.xyzw ACC, vf15, vf18z        | nop
+    msubz.xyzw vf14, vf14, vf19z       | nop
+    mulaz.xyzw ACC, vf17, vf18z        | nop
+    msubz.xyzw vf16, vf16, vf19z       | nop
+    mulq.xyzw vf01, vf01, Q            | isw.w vi13, 3(vi12)
+    mulq.xyzw vf12, vf12, Q            | isw.w vi12, 4(vi13)
+    mulq.xyzw vf14, vf14, Q            | ior vi12, vi13, vi00
+    mulq.xyzw vf16, vf16, Q            | iaddiu vi13, vi13, 0x5
+    clipw.xyz vf01, vf01w              | iaddiu vi09, vi09, 0x1
+    addw.xyzw vf15, vf01, vf01w        | sq.xyzw vf12, 0(vi12)
+    subw.xyzw vf17, vf01, vf01w        | sq.xy vf14, 1(vi12)
+    nop                                | sq.xyzw vf16, 2(vi12)
+    nop                                | fcget vi01
+    nop                                | sq.xyz vf15, 3(vi12)
+    nop                                | sq.xyz vf17, 4(vi12)
+    nop                                | ior vi10, vi10, vi01
+    nop                                | isw.w vi01, 1(vi12)
+clip_plane_z_neg_next:
+    mulw.xyzw vf18, vf19, vf00w        | ior vi04, vi05, vi00
+    mulw.xyzw vf12, vf13, vf00w        | ilw.w vi05, 3(vi05)
+    nop                                | ilw.w vi01, 917(vi00)
+    nop                                | ibne vi04, vi08, clip_plane_z_neg_loop
+    nop                                | ior vi02, vi03, vi00
+    nop                                | ibltz vi09, clip_restore_and_return
+    nop                                | isw.w vi12, 918(vi00)
+    nop                                | isw.w vi01, 3(vi12)
+
+; Clip plane 1: +Z (far, clip bit 0x10)
+clip_plane_z_pos:
+    nop                                | iaddiu vi11, vi00, 0x10
+    nop                                | iand vi01, vi10, vi11
+    nop                                | ilw.w vi04, 917(vi00)
+    nop                                | ibeq vi01, vi00, clip_plane_x_neg
+    nop                                | iaddiu vi12, vi00, 0x392
+    nop                                | isubiu vi09, vi00, 0x3
+    nop                                | ior vi10, vi00, vi00
+    nop                                | ilw.w vi05, 3(vi04)
+    nop                                | ilw.w vi02, 1(vi04)
+    nop                                | lq.xyzw vf18, 4(vi04)
+    nop                                | lq.xyzw vf12, 0(vi04)
+    nop                                | ior vi08, vi04, vi00
+    nop                                | iand vi02, vi02, vi11
+clip_plane_z_pos_loop:
+    nop                                | ilw.w vi03, 1(vi05)
+    nop                                | lq.xyzw vf19, 4(vi05)
+    nop                                | lq.xyzw vf13, 0(vi05)
+    nop                                | ibne vi02, vi00, clip_plane_z_pos_edge
+    nop                                | iand vi03, vi03, vi11
+    nop                                | ilw.w vi01, 1(vi04)
+    nop                                | isw.w vi04, 3(vi12)
+    nop                                | isw.w vi12, 4(vi04)
+    nop                                | ior vi12, vi04, vi00
+    nop                                | iaddiu vi09, vi09, 0x1
+    nop                                | ior vi10, vi10, vi01
+clip_plane_z_pos_edge:
+    sub.xyzw vf01, vf18, vf19          | lq.xyzw vf15, 1(vi05)
+    mulaz.xyzw ACC, vf13, vf18z        | ibeq vi02, vi03, clip_plane_z_pos_next
+    msubz.xyzw vf12, vf12, vf19z       | lq.xyzw vf14, 1(vi04)
+    nop                                | lq.xyzw vf17, 2(vi05)
+    nop                                | div Q, vf00w, vf01z
+    nop                                | lq.xyzw vf16, 2(vi04)
+    mul.xyzw vf01, vf12, vf22          | nop
+    mulaz.xyzw ACC, vf15, vf18z        | nop
+    msubz.xyzw vf14, vf14, vf19z       | nop
+    mulaz.xyzw ACC, vf17, vf18z        | nop
+    msubz.xyzw vf16, vf16, vf19z       | nop
+    mulq.xyzw vf01, vf01, Q            | isw.w vi13, 3(vi12)
+    mulq.xyzw vf12, vf12, Q            | isw.w vi12, 4(vi13)
+    mulq.xyzw vf14, vf14, Q            | ior vi12, vi13, vi00
+    mulq.xyzw vf16, vf16, Q            | iaddiu vi13, vi13, 0x5
+    clipw.xyz vf01, vf01w              | iaddiu vi09, vi09, 0x1
+    addw.xyzw vf15, vf01, vf01w        | sq.xyzw vf12, 0(vi12)
+    subw.xyzw vf17, vf01, vf01w        | sq.xy vf14, 1(vi12)
+    nop                                | sq.xyzw vf16, 2(vi12)
+    nop                                | fcget vi01
+    nop                                | sq.xyz vf15, 3(vi12)
+    nop                                | sq.xyz vf17, 4(vi12)
+    nop                                | ior vi10, vi10, vi01
+    nop                                | isw.w vi01, 1(vi12)
+clip_plane_z_pos_next:
+    mulw.xyzw vf18, vf19, vf00w        | ior vi04, vi05, vi00
+    mulw.xyzw vf12, vf13, vf00w        | ilw.w vi05, 3(vi05)
+    nop                                | ilw.w vi01, 917(vi00)
+    nop                                | ibne vi04, vi08, clip_plane_z_pos_loop
+    nop                                | ior vi02, vi03, vi00
+    nop                                | ibltz vi09, clip_restore_and_return
+    nop                                | isw.w vi12, 918(vi00)
+    nop                                | isw.w vi01, 3(vi12)
+
+; Clip plane 2: -X (left, clip bit 0x02)
+clip_plane_x_neg:
+    nop                                | iaddiu vi11, vi00, 0x2
+    nop                                | iand vi01, vi10, vi11
+    nop                                | ilw.w vi04, 917(vi00)
+    nop                                | ibeq vi01, vi00, clip_plane_x_pos
+    nop                                | iaddiu vi12, vi00, 0x392
+    nop                                | isubiu vi09, vi00, 0x3
+    nop                                | ior vi10, vi00, vi00
+    nop                                | ilw.w vi05, 3(vi04)
+    nop                                | ilw.w vi02, 1(vi04)
+    nop                                | lq.xyzw vf18, 3(vi04)
+    nop                                | lq.xyzw vf12, 0(vi04)
+    nop                                | ior vi08, vi04, vi00
+    nop                                | iand vi02, vi02, vi11
+clip_plane_x_neg_loop:
+    nop                                | ilw.w vi03, 1(vi05)
+    nop                                | lq.xyzw vf19, 3(vi05)
+    nop                                | lq.xyzw vf13, 0(vi05)
+    nop                                | ibne vi02, vi00, clip_plane_x_neg_edge
+    nop                                | iand vi03, vi03, vi11
+    nop                                | ilw.w vi01, 1(vi04)
+    nop                                | isw.w vi04, 3(vi12)
+    nop                                | isw.w vi12, 4(vi04)
+    nop                                | ior vi12, vi04, vi00
+    nop                                | iaddiu vi09, vi09, 0x1
+    nop                                | ior vi10, vi10, vi01
+clip_plane_x_neg_edge:
+    sub.xyzw vf01, vf18, vf19          | lq.xyzw vf15, 1(vi05)
+    mulax.xyzw ACC, vf13, vf18x        | ibeq vi02, vi03, clip_plane_x_neg_next
+    msubx.xyzw vf12, vf12, vf19x       | lq.xyzw vf14, 1(vi04)
+    nop                                | lq.xyzw vf17, 2(vi05)
+    nop                                | div Q, vf00w, vf01x
+    nop                                | lq.xyzw vf16, 2(vi04)
+    mul.xyzw vf01, vf12, vf22          | nop
+    mulax.xyzw ACC, vf15, vf18x        | nop
+    msubx.xyzw vf14, vf14, vf19x       | nop
+    mulax.xyzw ACC, vf17, vf18x        | nop
+    msubx.xyzw vf16, vf16, vf19x       | nop
+    mulq.xyzw vf01, vf01, Q            | isw.w vi13, 3(vi12)
+    mulq.xyzw vf12, vf12, Q            | isw.w vi12, 4(vi13)
+    mulq.xyzw vf14, vf14, Q            | ior vi12, vi13, vi00
+    mulq.xyzw vf16, vf16, Q            | iaddiu vi13, vi13, 0x5
+    clipw.xyz vf01, vf01w              | iaddiu vi09, vi09, 0x1
+    addw.xyzw vf15, vf01, vf01w        | sq.xyzw vf12, 0(vi12)
+    subw.xyzw vf17, vf01, vf01w        | sq.xy vf14, 1(vi12)
+    nop                                | sq.xyzw vf16, 2(vi12)
+    nop                                | fcget vi01
+    nop                                | sq.xyz vf15, 3(vi12)
+    nop                                | sq.xyz vf17, 4(vi12)
+    nop                                | ior vi10, vi10, vi01
+    nop                                | isw.w vi01, 1(vi12)
+clip_plane_x_neg_next:
+    mulw.xyzw vf18, vf19, vf00w        | ior vi04, vi05, vi00
+    mulw.xyzw vf12, vf13, vf00w        | ilw.w vi05, 3(vi05)
+    nop                                | ilw.w vi01, 917(vi00)
+    nop                                | ibne vi04, vi08, clip_plane_x_neg_loop
+    nop                                | ior vi02, vi03, vi00
+    nop                                | ibltz vi09, clip_restore_and_return
+    nop                                | isw.w vi12, 918(vi00)
+    nop                                | isw.w vi01, 3(vi12)
+
+; Clip plane 3: +X (right, clip bit 0x01)
+clip_plane_x_pos:
+    nop                                | iaddiu vi11, vi00, 0x1
+    nop                                | iand vi01, vi10, vi11
+    nop                                | ilw.w vi04, 917(vi00)
+    nop                                | ibeq vi01, vi00, clip_plane_y_neg
+    nop                                | iaddiu vi12, vi00, 0x392
+    nop                                | isubiu vi09, vi00, 0x3
+    nop                                | ior vi10, vi00, vi00
+    nop                                | ilw.w vi05, 3(vi04)
+    nop                                | ilw.w vi02, 1(vi04)
+    nop                                | lq.xyzw vf18, 4(vi04)
+    nop                                | lq.xyzw vf12, 0(vi04)
+    nop                                | ior vi08, vi04, vi00
+    nop                                | iand vi02, vi02, vi11
+clip_plane_x_pos_loop:
+    nop                                | ilw.w vi03, 1(vi05)
+    nop                                | lq.xyzw vf19, 4(vi05)
+    nop                                | lq.xyzw vf13, 0(vi05)
+    nop                                | ibne vi02, vi00, clip_plane_x_pos_edge
+    nop                                | iand vi03, vi03, vi11
+    nop                                | ilw.w vi01, 1(vi04)
+    nop                                | isw.w vi04, 3(vi12)
+    nop                                | isw.w vi12, 4(vi04)
+    nop                                | ior vi12, vi04, vi00
+    nop                                | iaddiu vi09, vi09, 0x1
+    nop                                | ior vi10, vi10, vi01
+clip_plane_x_pos_edge:
+    sub.xyzw vf01, vf18, vf19          | lq.xyzw vf15, 1(vi05)
+    mulax.xyzw ACC, vf13, vf18x        | ibeq vi02, vi03, clip_plane_x_pos_next
+    msubx.xyzw vf12, vf12, vf19x       | lq.xyzw vf14, 1(vi04)
+    nop                                | lq.xyzw vf17, 2(vi05)
+    nop                                | div Q, vf00w, vf01x
+    nop                                | lq.xyzw vf16, 2(vi04)
+    mul.xyzw vf01, vf12, vf22          | nop
+    mulax.xyzw ACC, vf15, vf18x        | nop
+    msubx.xyzw vf14, vf14, vf19x       | nop
+    mulax.xyzw ACC, vf17, vf18x        | nop
+    msubx.xyzw vf16, vf16, vf19x       | nop
+    mulq.xyzw vf01, vf01, Q            | isw.w vi13, 3(vi12)
+    mulq.xyzw vf12, vf12, Q            | isw.w vi12, 4(vi13)
+    mulq.xyzw vf14, vf14, Q            | ior vi12, vi13, vi00
+    mulq.xyzw vf16, vf16, Q            | iaddiu vi13, vi13, 0x5
+    clipw.xyz vf01, vf01w              | iaddiu vi09, vi09, 0x1
+    addw.xyzw vf15, vf01, vf01w        | sq.xyzw vf12, 0(vi12)
+    subw.xyzw vf17, vf01, vf01w        | sq.xy vf14, 1(vi12)
+    nop                                | sq.xyzw vf16, 2(vi12)
+    nop                                | fcget vi01
+    nop                                | sq.xyz vf15, 3(vi12)
+    nop                                | sq.xyz vf17, 4(vi12)
+    nop                                | ior vi10, vi10, vi01
+    nop                                | isw.w vi01, 1(vi12)
+clip_plane_x_pos_next:
+    mulw.xyzw vf18, vf19, vf00w        | ior vi04, vi05, vi00
+    mulw.xyzw vf12, vf13, vf00w        | ilw.w vi05, 3(vi05)
+    nop                                | ilw.w vi01, 917(vi00)
+    nop                                | ibne vi04, vi08, clip_plane_x_pos_loop
+    nop                                | ior vi02, vi03, vi00
+    nop                                | ibltz vi09, clip_restore_and_return
+    nop                                | isw.w vi12, 918(vi00)
+    nop                                | isw.w vi01, 3(vi12)
+
+; Clip plane 4: -Y (bottom, clip bit 0x08)
+clip_plane_y_neg:
+    nop                                | iaddiu vi11, vi00, 0x8
+    nop                                | iand vi01, vi10, vi11
+    nop                                | ilw.w vi04, 917(vi00)
+    nop                                | ibeq vi01, vi00, clip_plane_y_pos
+    nop                                | iaddiu vi12, vi00, 0x392
+    nop                                | isubiu vi09, vi00, 0x3
+    nop                                | ior vi10, vi00, vi00
+    nop                                | ilw.w vi05, 3(vi04)
+    nop                                | ilw.w vi02, 1(vi04)
+    nop                                | lq.xyzw vf18, 3(vi04)
+    nop                                | lq.xyzw vf12, 0(vi04)
+    nop                                | ior vi08, vi04, vi00
+    nop                                | iand vi02, vi02, vi11
+clip_plane_y_neg_loop:
+    nop                                | ilw.w vi03, 1(vi05)
+    nop                                | lq.xyzw vf19, 3(vi05)
+    nop                                | lq.xyzw vf13, 0(vi05)
+    nop                                | ibne vi02, vi00, clip_plane_y_neg_edge
+    nop                                | iand vi03, vi03, vi11
+    nop                                | ilw.w vi01, 1(vi04)
+    nop                                | isw.w vi04, 3(vi12)
+    nop                                | isw.w vi12, 4(vi04)
+    nop                                | ior vi12, vi04, vi00
+    nop                                | iaddiu vi09, vi09, 0x1
+    nop                                | ior vi10, vi10, vi01
+clip_plane_y_neg_edge:
+    sub.xyzw vf01, vf18, vf19          | lq.xyzw vf15, 1(vi05)
+    mulay.xyzw ACC, vf13, vf18y        | ibeq vi02, vi03, clip_plane_y_neg_next
+    msuby.xyzw vf12, vf12, vf19y       | lq.xyzw vf14, 1(vi04)
+    nop                                | lq.xyzw vf17, 2(vi05)
+    nop                                | div Q, vf00w, vf01y
+    nop                                | lq.xyzw vf16, 2(vi04)
+    mul.xyzw vf01, vf12, vf22          | nop
+    mulay.xyzw ACC, vf15, vf18y        | nop
+    msuby.xyzw vf14, vf14, vf19y       | nop
+    mulay.xyzw ACC, vf17, vf18y        | nop
+    msuby.xyzw vf16, vf16, vf19y       | nop
+    mulq.xyzw vf01, vf01, Q            | isw.w vi13, 3(vi12)
+    mulq.xyzw vf12, vf12, Q            | isw.w vi12, 4(vi13)
+    mulq.xyzw vf14, vf14, Q            | ior vi12, vi13, vi00
+    mulq.xyzw vf16, vf16, Q            | iaddiu vi13, vi13, 0x5
+    clipw.xyz vf01, vf01w              | iaddiu vi09, vi09, 0x1
+    addw.xyzw vf15, vf01, vf01w        | sq.xyzw vf12, 0(vi12)
+    subw.xyzw vf17, vf01, vf01w        | sq.xy vf14, 1(vi12)
+    nop                                | sq.xyzw vf16, 2(vi12)
+    nop                                | fcget vi01
+    nop                                | sq.xyz vf15, 3(vi12)
+    nop                                | sq.xyz vf17, 4(vi12)
+    nop                                | ior vi10, vi10, vi01
+    nop                                | isw.w vi01, 1(vi12)
+clip_plane_y_neg_next:
+    mulw.xyzw vf18, vf19, vf00w        | ior vi04, vi05, vi00
+    mulw.xyzw vf12, vf13, vf00w        | ilw.w vi05, 3(vi05)
+    nop                                | ilw.w vi01, 917(vi00)
+    nop                                | ibne vi04, vi08, clip_plane_y_neg_loop
+    nop                                | ior vi02, vi03, vi00
+    nop                                | ibltz vi09, clip_restore_and_return
+    nop                                | isw.w vi12, 918(vi00)
+    nop                                | isw.w vi01, 3(vi12)
+
+; Clip plane 5: +Y (top, clip bit 0x04)
+clip_plane_y_pos:
+    nop                                | iaddiu vi11, vi00, 0x4
+    nop                                | iand vi01, vi10, vi11
+    nop                                | ilw.w vi04, 917(vi00)
+    nop                                | ibeq vi01, vi00, clip_emit_strip
+    nop                                | iaddiu vi12, vi00, 0x392
+    nop                                | isubiu vi09, vi00, 0x3
+    nop                                | ior vi10, vi00, vi00
+    nop                                | ilw.w vi05, 3(vi04)
+    nop                                | ilw.w vi02, 1(vi04)
+    nop                                | lq.xyzw vf18, 4(vi04)
+    nop                                | lq.xyzw vf12, 0(vi04)
+    nop                                | ior vi08, vi04, vi00
+    nop                                | iand vi02, vi02, vi11
+clip_plane_y_pos_loop:
+    nop                                | ilw.w vi03, 1(vi05)
+    nop                                | lq.xyzw vf19, 4(vi05)
+    nop                                | lq.xyzw vf13, 0(vi05)
+    nop                                | ibne vi02, vi00, clip_plane_y_pos_edge
+    nop                                | iand vi03, vi03, vi11
+    nop                                | ilw.w vi01, 1(vi04)
+    nop                                | isw.w vi04, 3(vi12)
+    nop                                | isw.w vi12, 4(vi04)
+    nop                                | ior vi12, vi04, vi00
+    nop                                | iaddiu vi09, vi09, 0x1
+    nop                                | ior vi10, vi10, vi01
+clip_plane_y_pos_edge:
+    sub.xyzw vf01, vf18, vf19          | lq.xyzw vf15, 1(vi05)
+    mulay.xyzw ACC, vf13, vf18y        | ibeq vi02, vi03, clip_plane_y_pos_next
+    msuby.xyzw vf12, vf12, vf19y       | lq.xyzw vf14, 1(vi04)
+    nop                                | lq.xyzw vf17, 2(vi05)
+    nop                                | div Q, vf00w, vf01y
+    nop                                | lq.xyzw vf16, 2(vi04)
+    mul.xyzw vf01, vf12, vf22          | nop
+    mulay.xyzw ACC, vf15, vf18y        | nop
+    msuby.xyzw vf14, vf14, vf19y       | nop
+    mulay.xyzw ACC, vf17, vf18y        | nop
+    msuby.xyzw vf16, vf16, vf19y       | nop
+    mulq.xyzw vf01, vf01, Q            | isw.w vi13, 3(vi12)
+    mulq.xyzw vf12, vf12, Q            | isw.w vi12, 4(vi13)
+    mulq.xyzw vf14, vf14, Q            | ior vi12, vi13, vi00
+    mulq.xyzw vf16, vf16, Q            | iaddiu vi13, vi13, 0x5
+    clipw.xyz vf01, vf01w              | iaddiu vi09, vi09, 0x1
+    addw.xyzw vf15, vf01, vf01w        | sq.xyzw vf12, 0(vi12)
+    subw.xyzw vf17, vf01, vf01w        | sq.xy vf14, 1(vi12)
+    nop                                | sq.xyzw vf16, 2(vi12)
+    nop                                | fcget vi01
+    nop                                | sq.xyz vf15, 3(vi12)
+    nop                                | sq.xyz vf17, 4(vi12)
+    nop                                | ior vi10, vi10, vi01
+    nop                                | isw.w vi01, 1(vi12)
+clip_plane_y_pos_next:
+    mulw.xyzw vf18, vf19, vf00w        | ior vi04, vi05, vi00
+    mulw.xyzw vf12, vf13, vf00w        | ilw.w vi05, 3(vi05)
+    nop                                | ilw.w vi01, 917(vi00)
+    nop                                | ibne vi04, vi08, clip_plane_y_pos_loop
+    nop                                | ior vi02, vi03, vi00
+    nop                                | ibltz vi09, clip_restore_and_return
+    nop                                | isw.w vi12, 918(vi00)
+    nop                                | isw.w vi01, 3(vi12)
+
+; ---------------------------------------------------------------------------
+; +0x2240 (pair 1096): Triangulate clipped polygon into double-buffered strip & XGKICK
+; ---------------------------------------------------------------------------
+clip_emit_strip:
+    nop                                | ibeq vi14, vi00, clip_emit_strip_setup
+    nop                                | ilw.w vi04, 917(vi00)
+    nop                                | xgkick vi14
+clip_emit_strip_setup:
+    sub.xyzw vf14, vf00, vf00          | ilw.y vi14, 856(vi00)
+    sub.xyzw vf15, vf00, vf00          | isubiu vi09, vi09, 0x7ffd
+    [I] nop                            | loi 0x3f7fbe77              ; 0.999f
+    nop                                | lq.xyzw vf12, 0(vi04)
+    nop                                | iaddiu vi01, vi00, 0x19
+    addw.z vf14, vf14, vf00w           | isub vi14, vi01, vi14
+    addw.z vf15, vf15, vf00w           | isw.y vi14, 856(vi00)
+    mini.xyzw vf12, vf12, vf24         | div Q, vf00w, vf12w
+    nop                                | iaddiu vi14, vi14, 0x360
+    nop                                | ilw.w vi01, 918(vi00)
+    nop                                | lq.xy vf14, 1(vi04)
+    nop                                | lq.xyzw vf16, 2(vi04)
+    nop                                | nop
+    mulaw.xyzw ACC, vf26, vf00w        | lq.xyzw vf13, 0(vi01)
+    mulq.xyzw vf12, vf12, Q            | ior vi13, vi14, vi00
+    mulq.xyzw vf18, vf14, Q            | iswr.x vi09, (vi13)
+    addi.xyzw vf16, vf16, I            | sqi.yzw vf23, (vi13++)
+clip_emit_strip_loop:
+    mini.xyzw vf13, vf13, vf24         | div Q, vf00w, vf13w
+    madd.xyzw vf12, vf12, vf25         | ior vi05, vi01, vi00
+    nop                                | ilw.w vi01, 3(vi04)
+    ftoi0.xyzw vf16, vf16              | lq.xy vf15, 1(vi05)
+    nop                                | lq.xyzw vf17, 2(vi05)
+    ftoi4.xyzw vf01, vf12              | sqi.xyzw vf18, (vi13++)
+    mulaw.xyzw ACC, vf26, vf00w        | lq.xyzw vf12, 0(vi01)
+    mulq.xyzw vf13, vf13, Q            | sqi.xyzw vf16, (vi13++)
+    mulq.xyzw vf19, vf15, Q            | ibeq vi04, vi05, clip_restore_and_return
+    addi.xyzw vf17, vf17, I            | sqi.xyzw vf01, (vi13++)
+    mini.xyzw vf12, vf12, vf24         | div Q, vf00w, vf12w
+    madd.xyzw vf13, vf13, vf25         | ior vi04, vi01, vi00
+    nop                                | ilw.w vi01, 4(vi05)
+    ftoi0.xyzw vf17, vf17              | lq.xy vf14, 1(vi04)
+    nop                                | lq.xyzw vf16, 2(vi04)
+    ftoi4.xyzw vf01, vf13              | sqi.xyzw vf19, (vi13++)
+    mulaw.xyzw ACC, vf26, vf00w        | lq.xyzw vf13, 0(vi01)
+    mulq.xyzw vf12, vf12, Q            | sqi.xyzw vf17, (vi13++)
+    mulq.xyzw vf18, vf14, Q            | ibne vi04, vi05, clip_emit_strip_loop
+    addi.xyzw vf16, vf16, I            | sqi.xyzw vf01, (vi13++)
+
+; ---------------------------------------------------------------------------
+; +0x2380 (pair 1136): Restore saved strip loop registers and resume caller
+; ---------------------------------------------------------------------------
+clip_restore_and_return:
+    nop                                | ilw.x vi02, 857(vi00)
+    nop                                | ilw.y vi03, 857(vi00)
+    nop                                | ilw.z vi04, 857(vi00)
+    nop                                | ilw.w vi05, 857(vi00)
+    nop                                | ilw.z vi08, 858(vi00)
+    nop                                | ilw.w vi09, 858(vi00)
+    nop                                | ilw.x vi10, 859(vi00)
+    nop                                | ilw.y vi11, 859(vi00)
+    clipw.xyz vf20, vf20w              | ilw.z vi12, 859(vi00)
+    clipw.xyz vf21, vf21w              | jr vi15
+    mulaw.xyzw ACC, vf27, vf00w        | iaddiu vi13, vi00, 0x3f

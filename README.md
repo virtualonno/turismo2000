@@ -15,7 +15,7 @@ The full technical book and matching reference are published at [virtualonno.git
 | Compiled C/C++ source units | `244/259` (`94.2%`): 118 `.c`, 6 `.cc`, 120 `.cpp` |
 | Retained game `.S` units | `3/259`: `src/app/crt0.S`, `src/sound/sound_voice.S`, `src/graphics/pgl/pglu_vu0.S` |
 | Standard-library/runtime `.s` units | `11/259`: 8 `libc`, 2 `libkernl`, 1 `libmpeg` unit |
-| Data-only assembly | `1/259`: `src/graphics/pgl/vu0_microcode.s`; synthetic `src/data/` files: `0` |
+| VU microcode assembly (`.vsm`) | `1/259` linked unit (`src/graphics/pgl/vu0_microcode.vsm`, 61 pairs) + `src/graphics/pgl/vu1_microcode.vsm` (1,147 pairs, assembled into generated `vu1_microcode_data.inc`); synthetic `src/data/` files: `0` |
 | Hardware intrinsic boundary | `include/system/ee_vu0.h`, `include/system/ee_fpu.h` (including `cvt.w.s` helpers), `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`; `1` owner-reviewed `%F` inline-assembly block in `src/system/print_format.cpp` documented in [Assembly](docs/assembly.md) (`0` unwrapped hardware or linker-alias `__asm__` lines in C/C++ units) |
 
 The 737,888-byte executable relinks **100% byte-exactly** from 259 source objects (0 archive members, 0 differing bytes, all 2,269 routines, 103,583 instructions, and 826 initialized data items matching). A 256-byte relocation shift check passes with all relocations resolved. The rebuilt and retail executables also agree across all 180 steps of the `boot_title_japan` boot/title check; a complete race remains unverified.

@@ -913,6 +913,8 @@ struct PgluState gPgluState __attribute__((aligned(8))) = {
     0, 0, 0, -1, 0x80808080
 };
 
+unsigned long gVu1Microcode[1147] = {
 #include "vu1_microcode_data.inc"
+};
 
 char gLibgraphVersion[16] = "PsIIlibgraph14";

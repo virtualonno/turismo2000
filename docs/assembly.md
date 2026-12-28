@@ -1,7 +1,8 @@
 # Assembly
 
-`PAPX_902.03` contains 15 assembly source units: three game `.S` units, eleven standard-library/runtime `.s` units, and
-one data-only VU0 microcode payload. The other 244 of 259 source units (`94.2%`: 118 `.c`, 6 `.cc`, 120 `.cpp`) are
+`PAPX_902.03` contains 15 non-C/C++ linked source units: three game `.S` units, eleven standard-library/runtime `.s`
+units, and one VU0 `.vsm` microcode unit (plus the VU1 `.vsm` microcode source assembled into a generated include for
+`src/graphics/pgl/pglu_textures.c`). The other 244 of 259 source units (`94.2%`: 118 `.c`, 6 `.cc`, 120 `.cpp`) are
 compiled C or C++. The game inventory below classifies every retained non-library assembly unit by provenance; a
 matching byte stream alone does not prove that its original source was assembly.
 
@@ -27,11 +28,18 @@ game `.S` units use `#include <regdef.h>` with named GPRs (`0` numeric GPR opera
 | `src/lib/libkernl/` | `klib.s`, `sif_cache.s` | EE kernel syscall stubs and `sceSifWriteBackDCache`. |
 | `src/lib/libmpeg/` | `mm.s` | MMI/VU0 MPEG-2 motion-compensation predictors (8 luma, 8 chroma) and macroblock copy/add writers (`_copyRefImage`, `_copyAddRefImage`). |
 
-## Data-only assembly (1 unit)
+## Vector Unit microcode assembly (`.vsm`)
 
-`src/graphics/pgl/vu0_microcode.s` (`.rdata`, `0x002b1900`–`0x002b1ae8`, 488 bytes) emits 61 eight-byte VU0 microcode
-instructions uploaded to VU0 micro-memory at startup by `pglInit()` (`pglUploadVuProgram()`). It is a read-only
-coprocessor microcode payload, not an EE code unit and not a synthetic `src/data/` split.
+- `src/graphics/pgl/vu0_microcode.vsm` (`.rdata`, `0x002b1900`–`0x002b1ae8`, 488 bytes, 61 instruction pairs) defines
+  the VU0 microcode uploaded at startup by `pglInit()` (`vu0_mult_matrix`, `vu0_reflect_texcoord`, `vu0_atan`, and
+  `vu0_atan_ratio`).
+- `src/graphics/pgl/vu1_microcode.vsm` (`.data` via generated `vu1_microcode_data.inc` in
+  `src/graphics/pgl/pglu_textures.c`, `0x0029c680`–`0x0029ea58`, 9,176 bytes, 1,147 instruction pairs) defines the VU1
+  transform, directional lighting, reflection UV, specular highlight, strip draw, backface/frontface culling, and
+  6-plane Sutherland–Hodgman clipping pipeline; the build applies the LCG byte XOR (`seed = 0x32277070`,
+  `mul = 0x5d588b65`, `add = 1`) that `pglDecodeMicrocode()` inverts at boot.
+
+Neither file is an EE code unit or a synthetic `src/data/` split.
 
 ## Hardware intrinsic boundary
 

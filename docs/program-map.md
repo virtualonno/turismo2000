@@ -125,15 +125,16 @@ For binary and disc SHA-256 digests see [README.md](../README.md); for compiler 
 | `.reginfo` | `0x0026627c`–`0x00266294` | 24 | Register mask and `$gp` value (non-alloc) |
 | `.data` | `0x00266300`–`0x002a1460` | 242,016 | Initialized data with folded `.eh_frame` (123 CIEs: 116 game, 7 runtime), `.ctors`, and `.dtors` |
 | `.rodata` | `0x002a1480`–`0x002b18a0` | 66,592 | Strings, RTTI type names, virtual tables, constant tables, jump tables |
-| `.rdata` | `0x002b1900`–`0x002b1ae8` | 488 | VU0 microcode (`src/graphics/pgl/vu0_microcode.s`, 61 8-byte instructions) |
+| `.rdata` | `0x002b1900`–`0x002b1ae8` | 488 | VU0 microcode (`src/graphics/pgl/vu0_microcode.vsm`, 61 8-byte instruction pairs) |
 | `.gcc_except_table` | `0x002b1b00`–`0x002b2384` | 2,180 | C++ exception unwinding tables |
 | `.lit4` | `0x002b2400`–`0x002b2690` | 656 | `$gp`-addressed single-precision float literals |
 | `.sdata` | `0x002b2700`–`0x002b2f28` | 2,088 | `$gp`-addressed small initialized data |
 | `.sbss` | `0x002b2f80`–`0x002b3084` | 260 | `$gp`-addressed small uninitialized data and base-class RTTI descriptors |
 | `.bss` | `0x002b3100`–`0x006f0e54` | 4,447,572 | Uninitialized storage, including the two 2 MiB DMA packet buffers |
 
-There is no dedicated section for VU1 microcode. `gVu1Microcode` (9,176 bytes, 1,147 instructions) is stored encrypted
-in `.data` (`src/graphics/pgl/pglu_textures.c`) and decoded by `pglInit()` ([the renderer](systems/renderer.md)).
+There is no dedicated section for VU1 microcode. `gVu1Microcode` (9,176 bytes, 1,147 instruction pairs, authored in
+`src/graphics/pgl/vu1_microcode.vsm`) is assembled and LCG-scrambled into `.data` (`src/graphics/pgl/pglu_textures.c`)
+and decoded by `pglInit()` ([the renderer](systems/renderer.md)).
 
 ## Code layout
 
@@ -220,7 +221,7 @@ All `.data`, `.rodata`, `.lit4`, `.sdata`, `.sbss`, `.bss`, and `SHN_COMMON` sto
 descriptors and names, and global constructors live directly inside their owning C/C++ translation units, alongside
 five standalone domain data/frame/microcode units (`src/ai/enemy_line_names.cpp`,
 `src/physics/default_race_settings.cpp`, `src/system/pad_stick_response.cpp`, `src/system/allocator_frames.cpp`,
-`src/graphics/pgl/vu0_microcode.s`). No synthetic `src/data/` files remain.
+`src/graphics/pgl/vu0_microcode.vsm`). No synthetic `src/data/` files remain.
 
 ## Unit boundary evidence
 
