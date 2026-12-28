@@ -1,0 +1,170 @@
+.section .data.collect2,"aw",@progbits
+.align 6
+.align 3
+.globl frame_table
+.type frame_table,@object
+frame_table:
+ .word _GLOBAL_$F$initializeCarData
+ .word _GLOBAL_$F$update__12OpeningImage
+ .word _GLOBAL_$F$__16DmaPacketBuffers
+ .word _GLOBAL_$F$runFrameThread
+ .word _GLOBAL_$F$getMenuSequenceBank
+ .word _GLOBAL_$F$update__Q29gt2k_menu7TopMenu
+ .word _GLOBAL_$F$clearMenuTransitionSignal
+ .word _GLOBAL_$F$draw__Q29gt2k_menu9RulerMpeg
+ .word _GLOBAL_$F$draw__Q29gt2k_menu9RulerUnit
+ .word _GLOBAL_$F$update__Q29gt2k_menu15SelectColorUnit
+ .word _GLOBAL_$F$update__Q29gt2k_menu5Model
+ .word _GLOBAL_$F$buildTexCoords__Q29gt2k_menu9MpegImagePA1_f
+ .word _GLOBAL_$F$buildVertices__Q29gt2k_menu9SideRulerPA2_ff
+ .word _GLOBAL_$F$draw__Q29gt2k_menu9PeakLight
+ .word _GLOBAL_$F$setCameraAngles__Q29gt2k_menu9CameraMan
+ .word _GLOBAL_$F$step__Q29gt2k_menu9MenuRangei
+ .word _GLOBAL_$F$update__Q29gt2k_menu5Timer
+ .word _GLOBAL_$F$initialize__12MenuShowroom
+ .word _GLOBAL_$F$open__9MenuMoviePCciiii
+ .word _GLOBAL_$F$draw__Q29gt2k_menu6Blur2D
+ .word _GLOBAL_$F$downsampleMenuTextureInStages
+ .word _GLOBAL_$F$insertAfter__Q29gt2k_menu6ObjectPQ29gt2k_menu6Object
+ .word _GLOBAL_$F$next__Q29gt2k_menu11ScriptTrackPC17MenuScriptCommandPQ29gt2k_menu8Drawable
+ .word _GLOBAL_$F$constructMenuNothing__Fv
+ .word _GLOBAL_$F$playAttractMovie
+ .word _GLOBAL_$F$initializeCourseArena
+ .word _GLOBAL_$F$getCameraPathEnd
+ .word _GLOBAL_$F$addRaceHeapMemory__FPvUi
+ .word _GLOBAL_$F$__11RaceContext
+ .word _GLOBAL_$F$__20RacePS2FestivalEntry
+ .word _GLOBAL_$F$__8UTexPool
+ .word _GLOBAL_$F$drawEnvironmentScene
+ .word _GLOBAL_$F$__8RaceBase
+ .word _GLOBAL_$F$_$_11RaceDisplay
+ .word _GLOBAL_$F$__12RaceEntryCar
+ .word _GLOBAL_$F$rewindRaceInputRecording__Fv
+ .word _GLOBAL_$F$__10EntrySound
+ .word _GLOBAL_$F$__9RacePause
+ .word _GLOBAL_$F$beginEnvironmentMapDraw__Fv
+ .word _GLOBAL_$F$drawTachometerFace__Fv
+ .word _GLOBAL_$F$buildCarPhysicsForModel
+ .word _GLOBAL_$F$fixedMulQ12__Fii
+ .word _GLOBAL_$F$computeTurboStageBoost
+ .word _GLOBAL_$F$decodeDifferentialTypeCodes__FP7CarSpec
+ .word _GLOBAL_$F$calculateTireDimensions__FPC7CarSpeciPsT2T2
+ .word _GLOBAL_$F$calculateGearRatios
+ .word _GLOBAL_$F$g_defaultRaceSettings
+ .word _GLOBAL_$F$computeSpeedDifferenceGain__Fi
+ .word _GLOBAL_$F$clearRaceVehicle__FP11RaceVehicle
+ .word _GLOBAL_$F$getCourseLengthFixed
+ .word _GLOBAL_$F$buildOrientationAxesQ12
+ .word _GLOBAL_$F$interpolateIntCurve
+ .word _GLOBAL_$F$interpolateCurve
+ .word _GLOBAL_$F$interpolateCurvePair
+ .word _GLOBAL_$F$loadEnvironmentSettings__Fv
+ .word _GLOBAL_$F$computeDynamicPressure
+ .word _GLOBAL_$F$setCarWrongWayWarning
+ .word _GLOBAL_$F$resolveCourseLinePointSection__FP10RaceCourseiii
+ .word _GLOBAL_$F$updateVehicleFeedback
+ .word _GLOBAL_$F$updateSmoothedYawAndPitch
+ .word _GLOBAL_$F$computeThrottleOutput
+ .word _GLOBAL_$F$loadAiDriverSettings__FP16AiDriverSettingsi
+ .word _GLOBAL_$F$updateClutchEngagement__FP8CarStateP11DriverInputP11GearRequesti
+ .word _GLOBAL_$F$hasCarFinished__FP14RaceSimulationi
+ .word _GLOBAL_$F$setCarGear
+ .word _GLOBAL_$F$computeVariableRatioEngineOutput__FP11RaceVehicleP8CarState
+ .word _GLOBAL_$F$updateWheelSteerDirections
+ .word _GLOBAL_$F$sampleSurfaceWave__Fiis
+ .word _GLOBAL_$F$computeCarWorldCorners
+ .word _GLOBAL_$F$computeWheelVerticalOffsets
+ .word _GLOBAL_$F$updateWheelGroundSpeeds
+ .word _GLOBAL_$F$updateTireGrip__FP8CarState
+ .word _GLOBAL_$F$updateGroundPoseFromWheels
+ .word _GLOBAL_$F$invalidateCornerPair
+ .word _GLOBAL_$F$updateWallSlideSpeed__FP8CarState
+ .word _GLOBAL_$F$configureGapTimeScaling
+ .word _GLOBAL_$F$getAdjustedLap
+ .word _GLOBAL_$F$resetRaceTiming
+ .word _GLOBAL_$F$approximateDistance2D
+ .word _GLOBAL_$F$getRaceModeRuleClass__Fv
+ .word _GLOBAL_$F$g_courseLineNames
+ .word _GLOBAL_$F$updateYawDeficitAndLateralSlip
+ .word _GLOBAL_$F$resetCarProximityState
+ .word _GLOBAL_$F$probeCornerWallHits
+ .word _GLOBAL_$F$formatLapTime
+ .word _GLOBAL_$F$applyBrakeControl
+ .word _GLOBAL_$F$applyTractionControl
+ .word _GLOBAL_$F$__16AutomobileCamera
+ .word _GLOBAL_$F$_$_10CameraBase
+ .word _GLOBAL_$F$__12CourseCamera
+ .word _GLOBAL_$F$__14RaceCameraBase
+ .word _GLOBAL_$F$__14CameraSwitcher
+ .word _GLOBAL_$F$update__13MenuCarCameraP7Control
+ .word _GLOBAL_$F$setFrustum__16SimpleCameraBasefffffff
+ .word _GLOBAL_$F$playSoundSample__FP11SoundSampleiii
+ .word _GLOBAL_$F$initialize__19ControlManagerClass
+ .word _GLOBAL_$F$_$_7Control
+ .word _GLOBAL_$F$open__Q219ControlManagerClass6PSPort
+ .word _GLOBAL_$F$g_stickResponse
+ .word _GLOBAL_$F$rebaseFontFile
+ .word _GLOBAL_$F$_$_14_UnitArenaBase
+ .word _GLOBAL_$F$loadVolumeFile
+ .word _GLOBAL_$F$readDiscSectors
+ .word _GLOBAL_$F$openVolume
+ .word _GLOBAL_$F$g_appDisplay
+ .word _GLOBAL_$F$__17BackgroundSurface
+ .word _GLOBAL_$F$allocate__23TransientTextureBuffers
+ .word _GLOBAL_$F$relocateCarModelFile
+ .word _GLOBAL_$F$drawCourseScene
+ .word _GLOBAL_$F$enableMeshReflection
+ .word _GLOBAL_$F$uploadReflectionImage__16MaterialCallback
+ .word _GLOBAL_$F$__7tmpMpeg
+ .word _GLOBAL_$F$handleMovieVblank
+ .word _GLOBAL_$F$init__16displayMpegPath2iiiiiiii
+ .word _GLOBAL_$F$__10CdvdStream
+ .word _GLOBAL_$F$__Q26pdistd9AllocatorUi
+ .word _GLOBAL_$F$sprintf
+ .word _GLOBAL_$F$put__Q235_GLOBAL_$N$.._.._vsprintf.cxxaUbw4111PrintTargeti
+ .word _GLOBAL_$F$__Q26pdistd21PrintFormatTargetBase
+ .word _GLOBAL_$F$__Q26pdistd9AllocatorUi+0x1dc
+ .word _GLOBAL_$F$__default_terminate
+ .word _GLOBAL_$F$terminate__Fv
+ .word _GLOBAL_$F$set_new_handler__FPFv_v+0xa0
+ .word _GLOBAL_$F$set_new_handler__FPFv_v+0xe8
+ .word _GLOBAL_$F$_$_9type_info
+ .word _GLOBAL_$F$before__C9type_infoRC9type_info
+ .word _GLOBAL_$F$set_new_handler__FPFv_v
+ .word 0
+.size frame_table,.-frame_table
+.align 3
+.globl __CTOR_LIST__
+.type __CTOR_LIST__,@object
+__CTOR_LIST__:
+ .word 12
+ .word _GLOBAL_$I$__16DmaPacketBuffers
+ .word _GLOBAL_$I$update__Q29gt2k_menu7TopMenu
+ .word _GLOBAL_$I$initialize__12MenuShowroom
+ .word _GLOBAL_$I$open__9MenuMoviePCciiii
+ .word _GLOBAL_$I$insertAfter__Q29gt2k_menu6ObjectPQ29gt2k_menu6Object
+ .word constructMenuNothing__Fv
+ .word _GLOBAL_$I$initializeCourseArena
+ .word _GLOBAL_$I$addRaceHeapMemory__FPvUi
+ .word _GLOBAL_$I$initialize__19ControlManagerClass
+ .word _GLOBAL_$I$rebaseFontFile
+ .word _GLOBAL_$I$g_appDisplay
+ .word reg_frame
+ .word 0
+.size __CTOR_LIST__,.-__CTOR_LIST__
+.align 3
+.globl __DTOR_LIST__
+.type __DTOR_LIST__,@object
+__DTOR_LIST__:
+ .word 9
+ .word _GLOBAL_$D$update__Q29gt2k_menu7TopMenu
+ .word _GLOBAL_$D$initialize__12MenuShowroom
+ .word _GLOBAL_$D$open__9MenuMoviePCciiii
+ .word _GLOBAL_$D$insertAfter__Q29gt2k_menu6ObjectPQ29gt2k_menu6Object
+ .word _GLOBAL_$D$initializeCourseArena
+ .word _GLOBAL_$D$addRaceHeapMemory__FPvUi
+ .word _GLOBAL_$D$initialize__19ControlManagerClass
+ .word _GLOBAL_$D$g_appDisplay
+ .word dereg_frame
+ .word 0
+.size __DTOR_LIST__,.-__DTOR_LIST__
