@@ -259,3 +259,4 @@ no	component	kind	slot	source	meta	compile_args	includes	cc1_args	as_args	eh_omi
 257	PAPX	cc_staged	EE	src/lib/libgcc/_udivdi3.c	CC CC1 c i 0 '' ''	-O2 -G8 -O2 -G0	src/lib/libgcc include include/app include/menu include/race include/hud include/physics include/ai include/camera include/sound include/movie include/graphics include/system include/sdk src	-quiet -O2 -G0	-EL -mabi=eabi -O2 -G 0	-
 258	PAPX	cc_staged	EE	src/lib/libgcc/_umoddi3.c	CC CC1 c i 0 '' ''	-O2 -G8 -O2 -G0	src/lib/libgcc include include/app include/menu include/race include/hud include/physics include/ai include/camera include/sound include/movie include/graphics include/system include/sdk src	-quiet -O2 -G0	-EL -mabi=eabi -O2 -G 0	-
 259	PAPX	asm_s	EE	src/lib/libc/machine/strncpy.s	0 1	-	-	-	-EL -mabi=eabi	-
+260	CDSTREAM	iop_c	EE_IOP	src/iop/cdstream/cdstream.c	-	-O0 -G0 -fno-pic -msoft-float -Wall -Werror	include	-quiet -O0 -G0 -fno-pic -msoft-float -Wall -Werror	-G0 -mips1 -O0 -EL	-

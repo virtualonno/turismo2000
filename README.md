@@ -1,6 +1,6 @@
 # Turismo 2000
 
-A matching decompilation and disassembly of **Gran Turismo 2000** (*グランツーリスモ2000*, Polyphony Digital / Sony Computer Entertainment) for PlayStation 2. This is the Japanese PlayStation Festival 2000 Taikenban from February 2000. The source rebuilds the demo’s Emotion Engine executable, `PAPX_902.03`, in C++, C, and R5900/VU0 assembly.
+A matching decompilation and disassembly of **Gran Turismo 2000** (*グランツーリスモ2000*, Polyphony Digital / Sony Computer Entertainment) for PlayStation 2. This is the Japanese PlayStation Festival 2000 Taikenban from February 2000. The source rebuilds both the demo’s Emotion Engine executable (`PAPX_902.03`) and Polyphony Digital’s custom IOP CD audio streaming module (`CDSTREAM.IRX`) in C++, C, and R5900/VU0 assembly.
 
 The full technical book and matching reference are published at [virtualonno.github.io/turismo2000](https://virtualonno.github.io/turismo2000/) ([read the book](https://virtualonno.github.io/turismo2000/book/program-map.html) · [single-page / print edition](https://virtualonno.github.io/turismo2000/book/complete.html)).
 
@@ -12,26 +12,28 @@ The full technical book and matching reference are published at [virtualonno.git
 
 | Measure | Result |
 | --- | --- |
-| Compiled C/C++ source units | `244/259` (`94.2%`): 118 `.c`, 6 `.cc`, 120 `.cpp` |
-| Retained game `.S` units | `3/259`: `src/app/crt0.S`, `src/sound/sound_voice.S`, `src/graphics/pgl/pglu_vu0.S` |
-| Standard-library/runtime `.s` units | `11/259`: 8 `libc`, 2 `libkernl`, 1 `libmpeg` unit |
-| VU microcode assembly (`.vsm`) | `1/259` linked unit (`src/graphics/pgl/vu0_microcode.vsm`, 61 pairs) + `src/graphics/pgl/vu1_microcode.vsm` (1,147 pairs, assembled into generated `vu1_microcode_data.inc`); synthetic `src/data/` files: `0` |
+| Compiled C/C++ source units | `245/260` (`94.2%`): 118 EE `.c`, 1 IOP `.c` (`src/iop/cdstream/cdstream.c`), 6 `.cc`, 120 `.cpp` |
+| Retained game `.S` units | `3/260`: `src/app/crt0.S`, `src/sound/sound_voice.S`, `src/graphics/pgl/pglu_vu0.S` |
+| Standard-library/runtime `.s` units | `11/260`: 8 `libc`, 2 `libkernl`, 1 `libmpeg` unit |
+| VU microcode assembly (`.vsm`) | `1/260` linked unit (`src/graphics/pgl/vu0_microcode.vsm`, 61 pairs) + `src/graphics/pgl/vu1_microcode.vsm` (1,147 pairs, assembled into generated `vu1_microcode_data.inc`); synthetic `src/data/` files: `0` |
 | Hardware intrinsic boundary | `include/system/ee_vu0.h`, `include/system/ee_fpu.h` (including `cvt.w.s` helpers), `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`; `1` owner-reviewed `%F` inline-assembly block in `src/system/print_format.cpp` documented in [Assembly](docs/assembly.md) (`0` unwrapped hardware or linker-alias `__asm__` lines in C/C++ units) |
 
-The 737,888-byte executable relinks **100% byte-exactly** from 259 source objects (0 archive members, 0 differing bytes, all 2,269 routines, 103,583 instructions, and 826 initialized data items matching). A 256-byte relocation shift check passes with all relocations resolved. The rebuilt and retail executables also agree across all 180 steps of the `boot_title_japan` boot/title check; a complete race remains unverified.
+Both executables relink **100% byte-exactly** from source (`0` archive members, `0` differing bytes): `PAPX_902.03` (737,888 bytes from 259 EE objects) and `CDSTREAM.IRX` (5,945 bytes from 1 IOP object with 9 import tables and 246 relocations). A 256-byte relocation shift check passes on both executables with all relocations resolved. The rebuilt and retail `PAPX_902.03` executables also agree across all 180 steps of the `boot_title_japan` boot/title check; a complete race remains unverified.
 
 - Disc serial: `PAPX-90203`
-- Executable SHA-256: `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`
+- `PAPX_902.03` SHA-256: `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`
+- `CDSTREAM.IRX` SHA-256: `7331d5442d93c40f6b230c572cc7070d18bbd12b3ff5b2ec433b2011f375c917`
 
-The game source is organized by domain under `src/app/`, `src/menu/`, `src/race/`, `src/hud/`, `src/physics/`, `src/ai/`, `src/camera/`, `src/sound/`, `src/movie/`, `src/graphics/`, and `src/system/`, with reconstructed Sony SDK 1.4.4 C modules under `src/sdk/` and upstream GNU/Sony runtime code under `src/lib/`. Target-specific hardware intrinsics (including the 41 `cvt.w.s` float-to-integer conversions) stay in `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`, leaving `src/system/print_format.cpp`'s single owner-reviewed `%F` widening block as the only `__asm__` statement in C/C++ source (documented with binary witnesses in [Assembly](docs/assembly.md)).
+The game source is organized by domain under `src/app/`, `src/menu/`, `src/race/`, `src/hud/`, `src/physics/`, `src/ai/`, `src/camera/`, `src/sound/`, `src/movie/`, `src/graphics/`, `src/system/`, and `src/iop/cdstream/`, with reconstructed Sony SDK 1.4.4 C modules under `src/sdk/` and upstream GNU/Sony runtime code under `src/lib/`. Target-specific hardware intrinsics (including the 41 `cvt.w.s` float-to-integer conversions) stay in `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and `include/system/ee_mmi.h`, leaving `src/system/print_format.cpp`'s single owner-reviewed `%F` widening block as the only `__asm__` statement in C/C++ source (documented with binary witnesses in [Assembly](docs/assembly.md)).
 
-Matching proves the output bytes, not the original source text or every name. The disc archive, movies, streamed audio, and IOP modules remain on the original media. Run `sh build.sh --help` (and see [Build and verification](docs/building.md) and `config/gt2000/`) for standalone reproduction using the required period tools and external Sony SDK headers, and [Assembly](docs/assembly.md) for the provenance class and binary witness of every assembly unit. `.github/workflows/verify.yml` publishes the committed objdiff match report from verified local builds without compiling in CI.
+Matching proves the output bytes, not the original source text or every name. The disc archive, movies, streamed audio, `IOPRP144.IMG`, and the five Sony SDK IOP drivers remain on the original media. Run `sh build.sh --help` (and see [Build and verification](docs/building.md) and `config/gt2000/`) for standalone reproduction using the required period tools and external Sony SDK headers, and [Assembly](docs/assembly.md) for the provenance class and binary witness of every assembly unit. `.github/workflows/verify.yml` publishes the committed objdiff match report from verified local builds without compiling in CI.
 
 ## Technical Book & Documentation
 
-Read the full technical book online at [virtualonno.github.io/turismo2000](https://virtualonno.github.io/turismo2000/) ([start at the Program Map](https://virtualonno.github.io/turismo2000/book/program-map.html) or open the [single-page / print edition](https://virtualonno.github.io/turismo2000/book/complete.html)), or browse the 35 Markdown chapters directly in [`docs/`](docs/program-map.md). The book follows the frame thread from boot through the menu and race loops, with complete chapters covering the graphics, simulation, sound, and movie subsystems.
+Read the full technical book online at [virtualonno.github.io/turismo2000](https://virtualonno.github.io/turismo2000/) ([start at the Program Map](https://virtualonno.github.io/turismo2000/book/program-map.html) or open the [single-page / print edition](https://virtualonno.github.io/turismo2000/book/complete.html)), or browse the Markdown chapters directly in [`docs/`](docs/program-map.md). The book follows the frame thread from boot through the menu and race loops, with complete chapters covering the graphics, simulation, sound, and movie subsystems.
 
 - [Program map](docs/program-map.md)
+- [Executables and IOP drivers](docs/history.md)
 - [Build and verification](docs/building.md)
 - [File formats](docs/formats.md)
 - [Glossary](docs/glossary.md)

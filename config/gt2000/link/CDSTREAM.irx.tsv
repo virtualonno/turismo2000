@@ -1,0 +1,42 @@
+layout	sony_iopfixup
+module_name	
+module_version	0x0000
+entry	start
+module_info_symbol	
+retonly_symbol	
+import_table	libsd	0x0104	0x0000
+import_fn	4	sceSdInit
+import_fn	5	sceSdSetParam
+import_fn	18	sceSdBlockTrans
+import_fn	21	sceSdSetTransCallback
+import_table	cdvdman	0x0101	0x0000
+import_fn	4	sceCdInit
+import_fn	6	sceCdRead
+import_fn	13	sceCdDiskReady
+import_fn	37	sceCdCallback
+import_table	sysmem	0x0101	0x0000
+import_fn	4	AllocSysMemory
+import_table	intrman	0x0102	0x0000
+import_fn	6	EnableIntr
+import_fn	9	CpuEnableIntr
+import_table	loadcore	0x0101	0x0000
+import_fn	5	FlushDcache
+import_fn	12	QueryBootMode
+import_table	sifcmd	0x0101	0x0000
+import_fn	14	sceSifInitRpc
+import_fn	15	sceSifBindRpc
+import_fn	16	sceSifCallRpc
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	sifman	0x0101	0x0000
+import_fn	5	sceSifInit
+import_fn	29	sceSifCheckInit
+import_table	sysclib	0x0101	0x0000
+import_fn	14	memset
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	6	StartThread
+import_fn	20	GetThreadId
+import_fn	24	SleepThread
+import_fn	26	iWakeupThread

@@ -341,12 +341,31 @@ build_unit() {
             cc_direct) eval "set -- $_meta"; _role=$1 _lx=$2 _sd=${3:-} _vp=${4:-}; _ccb=$(req_tool "$_slot" "$_role"); eval "set -- $_ca $_ia $GEN_INC_Q $_kit_inc_q"
                 if [ -n "$_sd" ] || [ -n "$_vp" ]; then run_tool_seeded "$_sd" "$_vp" "$_ccb" -x "$_lx" "$@" -c "$ROOT/$_src" -o "$_obj"
                 else run_tool "$_ccb" -x "$_lx" "$@" -c "$ROOT/$_src" -o "$_obj"; fi ;;
+            iop_asm_s) asm_obj "$_slot" "$_aa" "$ROOT/$_src" "$_obj" 0 ;;
+            iop_asm_S) _pre="$BUILD_DIR/tmp/${_no}.s"; _cpp=$(slot_tool "$_slot" CPP); eval "set -- $_ca $_ia $GEN_INC_Q $_kit_inc_q"
+                if [ -n "$_cpp" ]; then run_tool "$_cpp" -lang-asm -nostdinc -D__ASSEMBLY__ "$@" "$ROOT/$_src" -o "$_pre"
+                else run_tool "$(req_tool "$_slot" CC)" -x assembler-with-cpp -nostdinc -D__ASSEMBLY__ "$@" -E "$ROOT/$_src" -o "$_pre"; fi
+                asm_obj "$_slot" "$_aa" "$_pre" "$_obj" 0 ;;
+            iop_c) _cppb=$(slot_tool "$_slot" CPP) _c1b=$(slot_tool "$_slot" CC1) _asb=$(slot_tool "$_slot" AS)
+                _pre="$BUILD_DIR/tmp/${_no}.i" _asm="$BUILD_DIR/tmp/${_no}.s"; _cp=; [ "$_meta" != "-" ] && _cp=$_meta
+                if [ -n "$_cppb" ] && [ -n "$_c1b" ]; then
+                    _gi=; _gd="$(tool_path "$(dirname -- "$_cppb")/include")"; [ -d "$_gd" ] && _gi=$(sh_quote "-I$_gd")
+                    eval "set -- -lang-c -nostdinc $_ia $GEN_INC_Q $_kit_inc_q $_gi -D__GNUC__=2 -D__GNUC_MINOR__=8 -Dmips -DMIPSEL -DR3000 -D_mips -D_MIPSEL -D__mips__ -D__MIPSEL__ -D__R3000__ -D_SOFT_FLOAT $_cp"
+                    run_tool "$_cppb" "$@" "$ROOT/$_src" -o "$_pre"
+                    _c1=; [ "$_cc1" != "-" ] && _c1=$_cc1; eval "set -- $_c1"
+                    run_tool "$_c1b" "$_pre" "$@" -o "$_asm"
+                    asm_obj "$_slot" "$_aa" "$_asm" "$_obj" 0
+                else
+                    _ccb=$(req_tool "$_slot" CC); eval "set -- $_ca $_ia $GEN_INC_Q $_kit_inc_q"
+                    if [ -n "$_asb" ]; then run_tool "$_ccb" -S -nostdinc "$@" "$ROOT/$_src" -o "$_asm"; asm_obj "$_slot" "$_aa" "$_asm" "$_obj" 0
+                    else run_tool "$_ccb" -c -nostdinc "$@" "$ROOT/$_src" -o "$_obj"; fi
+                fi ;;
             *) echo "error: unknown unit kind $_kind" >&2; return 1 ;;
         esac
         if [ "$_eh" != "-" ]; then eval "set -- $_eh"; "$HOST_TOOL" omit-eh "$(tool_path "$_obj")" "$@"; fi
     }
 }
-warm_tool_cache "${EE_CC:-}" "${EE_CXX:-}" "${EE_CPP:-}" "${EE_CC1:-}" "${EE_CC1PLUS:-}" "${EE_AS:-}" "${EE_LD:-}" "${EE_OBJCOPY:-}" "${EE_STRIP:-}"
+warm_tool_cache "${EE_CC:-}" "${EE_CXX:-}" "${EE_CPP:-}" "${EE_CC1:-}" "${EE_CC1PLUS:-}" "${EE_AS:-}" "${EE_LD:-}" "${EE_IOP_CC:-}" "${EE_IOP_CXX:-}" "${EE_IOP_CPP:-}" "${EE_IOP_CC1:-}" "${EE_IOP_CC1PLUS:-}" "${EE_IOP_AS:-}" "${EE_IOP_LD:-}" "${EE_OBJCOPY:-}" "${EE_STRIP:-}"
 extract_assets
 build_vu_includes
 _ulist="$BUILD_DIR/tmp/units.run"
@@ -357,9 +376,14 @@ while IFS="$TAB" read -r _pc _pevar _pslot _pfbase _pflat _pstrip _pcyc _psmall 
     case "$_pc" in ''|'#'*|component) continue ;; esac
     [ -n "$ONLY" ] && [ "$ONLY" != "$_pc" ] && continue
     _lead_q=$(resolve_link_inputs "$_plead"); _arch_q=$(resolve_link_inputs "$_parch"); _trail_q=$(resolve_link_inputs "$_ptrail")
+    _objs_eff=; [ "$_pobjs" != "-" ] && _objs_eff=$_pobjs
+    if [ "$_pflat" = "irx" ]; then
+        _out="$BUILD_DIR/out/$_pout"; mkdir -p "$(dirname "$_out")"
+        (cd "$BUILD_DIR" && eval "set -- $_lead_q $_objs_eff $_arch_q $_trail_q" && "$HOST_TOOL" link-irx "$(tool_path "$LINK_DIR/${_pc}.irx.tsv")" "$(tool_path "$_out")" "$@")
+    else
     _ld_raw=$(slot_tool "$_pslot" LD); [ -n "$_ld_raw" ] || _ld_raw=${EE_LD:-}
     [ -n "$_ld_raw" ] || { exec 3<&-; echo "error: ${_pslot}_LD or EE_LD is required" >&2; exit 1; }
-    _ld_bin=$(resolve_tool "$_ld_raw"); _objs_eff=; [ "$_pobjs" != "-" ] && _objs_eff=$_pobjs
+    _ld_bin=$(resolve_tool "$_ld_raw")
     if [ "$_pcom" != "-" ]; then
         eval "set -- $_pcom"; _cm_m=$1 _cm_c=$2 _cm_s=$3; _cm_asm="$BUILD_DIR/tmp/commons_${_pc}.s"
         (cd "$BUILD_DIR" && eval "set -- $_objs_eff $_arch_q" && "$HOST_TOOL" emit-commons-asm "$_cm_m" "$(tool_path "$LINK_DIR/${_pc}.commons.list")" "$_cm_c" "$_cm_s" "$(tool_path "$_cm_asm")" "$@")
@@ -376,6 +400,7 @@ while IFS="$TAB" read -r _pc _pevar _pslot _pfbase _pflat _pstrip _pcyc _psmall 
     if [ "$_pflat" = "1" ]; then : "${EE_OBJCOPY:?EE_OBJCOPY is required for flat output}"; run_tool "$EE_OBJCOPY" -O binary "$BUILD_DIR/out/${_pc}.elf" "$_out"
     else cp "$BUILD_DIR/out/${_pc}.elf" "$_out"; fi
     if [ "$_pstrip" = "1" ] && [ -n "${EE_STRIP:-}" ]; then run_tool "$EE_STRIP" "$_out"; fi
+    fi
     "$HOST_TOOL" verify-sha256 "$_psha" "$(tool_path "$_out")" || { exec 3<&-; echo "error: $_pc SHA-256 mismatch (expected $_psha)" >&2; exit 1; }
     VERIFIED=$((VERIFIED + 1))
 done
@@ -384,7 +409,7 @@ exec 3<&-
 echo "build.sh: verified $VERIFIED executable(s)"
 
 if [ -n "$REPORT_DIR" ]; then
-    if [ "$VERIFIED" -eq 1 ]; then
+    if [ "$VERIFIED" -eq 2 ]; then
         for _repstem in 'PAPX_902.03'; do
             _rep="$CONFIG_DIR/reports/${_repstem}.json"
             if [ -f "$_rep" ]; then
@@ -394,6 +419,6 @@ if [ -n "$REPORT_DIR" ]; then
             fi
         done
     else
-        echo "  committed reports not copied: only $VERIFIED of 1 executables verified"
+        echo "  committed reports not copied: only $VERIFIED of 2 executables verified"
     fi
 fi

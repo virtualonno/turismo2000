@@ -27,10 +27,12 @@ flowchart TD
   temporary 512 KiB stack buffer (`0x80000 + 64`), relocates it for `g_nextSampleAddress`, copies only the compact
   `headerSize` prefix into `g_soundBankMemory` (re-relocating in place), uploads `sampleSize` ADPCM bytes into SPU2 RAM
   via `uploadSoundSamples()`, and advances `g_nextSampleAddress` by `(sampleSize + 63) & ~63`.
-- **Race CD stream (`playRaceMusic()` in `src/app/sound_banks.cpp` -> `openCdStream()` / `playCdStream()` / `stopCdStream()` in `src/sdk/libsdr/sound_rpc.c`):** sends `CD_STREAM_OPEN` (`0x1009`) with
+- **Race CD stream (`playRaceMusic()` in `src/app/sound_banks.cpp` -> `openCdStream()` / `playCdStream()` / `stopCdStream()` in `src/sdk/libsdr/sound_rpc.c` -> `src/iop/cdstream/cdstream.c`):** sends `CD_STREAM_OPEN` (`0x1009`) with
   `g_raceMusicFile[0].size - 38400` and `sector`, sets stream volume to `SOUND_VOLUME_MAX`, and sends `CD_STREAM_PLAY`
-  (`0x1010`). `stopRaceMusic()` sends `CD_STREAM_STOP` (`0x1011`). Because streaming runs inside `CDSTREAM.IRX` on the
-  IOP, EE code establishes only the requested byte length and RPC arguments, not the IOP decoder output.
+  (`0x1010`). `stopRaceMusic()` sends `CD_STREAM_STOP` (`0x1011`). On the IOP side, `CDSTREAM.IRX`
+  (`src/iop/cdstream/cdstream.c`) serves RPC server `0x32303030` across `cdStreamMainThread()`, `cdStreamRpcThread()`,
+  and `cdStreamReadThread()`, driving a double-buffered looping `sceSdBlockTrans` ring refilled in half-buffer
+  `sceCdRead()` chunks on each `cdStreamSdTransCallback()` wakeup ([executables and IOP drivers](../history.md)).
 - **Volume fades (`startVolumeFade()`, `stepVolumeFade()`):** `updateSequencer()` advances both per-sequence and global
   fades. Because `stepVolumeFade()` tests `fade->remainder < 0` instead of `fade->error < 0`, non-divisible fades
   discard the division remainder ([findings.md](../findings.md)).

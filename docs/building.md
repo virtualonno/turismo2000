@@ -1,25 +1,30 @@
 # Building and toolchain
 
-*Gran Turismo 2000 (Japan) (Taikenban)* ships one PlayStation 2 Emotion Engine ELF32 executable (`PAPX_902.03`, 737,888
-bytes, SHA-256 `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`) on retail demo disc `PAPX-90203`
-(CD-ROM track `.bin` SHA-256 `65bf3f91d091652a19a041f87a752e935ca39a5f2f3bdcc0feb68644194c1e50`). No disc images,
-executables, Sony PlayStation 2 SDK archives or headers, or third-party compiler binaries are committed in this
-repository. A standalone POSIX build script (`build.sh`) ships in the public repository to compile, assemble, link,
-and SHA-256-verify `PAPX_902.03` using reader-supplied toolchain binaries and SDK headers (`EE_CC`, `EE_CXX`, `EE_AS`,
-`EE_LD`, `EE_STRIP`, `EE_KIT_HEADERS`, and optional `EE_KIT_LIBS`; run `sh build.sh --help`); `.github/workflows/verify.yml`
-publishes the committed match report exported from verified local builds without compiling proprietary SDK headers in CI.
+*Gran Turismo 2000 (Japan) (Taikenban)* ships its PlayStation 2 Emotion Engine ELF32 executable (`PAPX_902.03`, 737,888
+bytes, SHA-256 `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`) and Polyphony Digital's custom I/O
+Processor CD audio streaming driver (`CDSTREAM.IRX`, 5,945 bytes, SHA-256
+`7331d5442d93c40f6b230c572cc7070d18bbd12b3ff5b2ec433b2011f375c917`) on retail demo disc `PAPX-90203` (CD-ROM track
+`.bin` SHA-256 `65bf3f91d091652a19a041f87a752e935ca39a5f2f3bdcc0feb68644194c1e50`). No disc images, executables, Sony
+PlayStation 2 SDK archives or headers, or third-party compiler binaries are committed in this repository. A standalone
+POSIX build script (`build.sh`) ships in the public repository to compile, assemble, link, and SHA-256-verify both
+`PAPX_902.03` and `CDSTREAM.IRX` using reader-supplied toolchain binaries and SDK headers (`EE_CC`, `EE_CXX`, `EE_AS`,
+`EE_LD`, `EE_STRIP`, `EE_KIT_HEADERS`, `EE_IOP_CC`, `EE_IOP_CPP`, `EE_IOP_CC1`, `EE_IOP_AS`, and optional
+`EE_KIT_LIBS`; run `sh build.sh --help`); `.github/workflows/verify.yml` publishes the committed match report exported
+from verified local builds without compiling proprietary SDK headers in CI.
 
 ## Required external inputs
 
-Reproducing and verifying `PAPX_902.03` requires four external inputs supplied by the reader:
+Reproducing and verifying `PAPX_902.03` and `CDSTREAM.IRX` requires five external inputs supplied by the reader:
 
-1. Original `PAPX_902.03` extracted from the reader's `PAPX-90203` disc for full-image SHA-256 comparison.
+1. Original `PAPX_902.03` and `CDSTREAM.IRX` extracted from the reader's `PAPX-90203` disc for full-image SHA-256 comparison.
 2. Sony PlayStation 2 `EB-S8220` Release 0.5.0 Emotion Engine GNU C/C++ compiler (`ee-gcc 2.9-ee-990721`: `ee-cpp`,
    `cc1`, `cc1plus`) patched with the three 1999 Cygnus/Sony backend fixes documented below.
 3. Pinned Sony Emotion Engine GNU assembler `ee-as 2.9-ee-991111-01`.
 4. Sony PlayStation 2 Runtime Library 1.4.4 EE headers (`eekernel.h`, `eeregs.h`, `eetypes.h`, `libgraph.h`, `libpad.h`,
    `libcdvd.h`, `libmpeg.h`, `libipu.h`, `libsdr.h`, `librspu2.h`, `sif.h`, `sifrpc.h`, `sifdev.h`) plus standard
    `ee-gcc` / `newlib` C/C++ headers.
+5. Sony PlayStation 2 IOP GNU C compiler `iop-gcc 2.8.1` (`mipsel-scei-elfl`: `iop-gcc`, `cpp`, `cc1`, `iop-as`) for
+   building `CDSTREAM.IRX` (all IOP headers needed by `src/iop/cdstream/cdstream.c` live cleanly in `include/iop/`).
 
 ## Pinned compiler and 1999 backend fixes
 
@@ -51,6 +56,7 @@ headers. All 259 units link in the section order summarized in [program-map.md](
 | Runtime C++ (`src/lib/libgcc/*.cc`) | 6 | `ee-gcc 2.9-ee-990721` (`cc1plus`) | `-O2 -G0` | `exception.cc`, `new.cc`, `opnew.cc`, `opdel.cc`, `tinfo.cc`, `tinfo2.cc`. `tinfo.cc` and `exception.cc` add `-fkeep-inline-functions`. |
 | Executable assembly (`*.S`, `src/lib/*/*.s`) | 14 | `ee-cpp` + `ee-as 2.9-ee-991111-01` | `-mabi=eabi` | 3 game units (`src/app/crt0.S`, `src/sound/sound_voice.S`, `src/graphics/pgl/pglu_vu0.S`) and 11 library units (`libc/machine`, `libkernl`, `libmpeg`). |
 | VU microcode assembly (`*.vsm`) | 1 unit (+1 include) | VU0/VU1 microcode assembler (`EE_VU_AS`) | `vu0` / `vu1` | `src/graphics/pgl/vu0_microcode.vsm` (`.rdata`, 488 B) and `src/graphics/pgl/vu1_microcode.vsm` (9,176 B, LCG-scrambled into generated `vu1_microcode_data.inc`). |
+| IOP CD streaming driver (`src/iop/cdstream/cdstream.c`) | 1 | `iop-gcc 2.8.1` (`cpp` + `cc1` + `iop-as`) | `-O0 -G0 -fno-pic -msoft-float -Wall -Werror` | Targets MIPS I R3000A (`o32`); linked into `ET_MIPS_IOP` (`sony_iopfixup` layout) with 9 declarative import tables (24 functions, 246 relocations). |
 
 ### Short loops and the pinned assembler
 
@@ -74,9 +80,11 @@ source.
    `_stack_size = 0x00100000`, `_heap_size = 0xffffffff`, `_fbss = start(.sbss) = 0x002b2f80`, and
    `_end = end = end(.bss) = 0x006f0e54`. Units compiled with `-G8` emit `$gp`-relative loads for `.lit4`, `.sdata`,
    and `.sbss`; units compiled with `-G0` use `%hi`/`%lo`.
-4. **Verify full-image identity:** confirm the linked file length is exactly 737,888 bytes and its SHA-256 digest is
-   `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`, matching the reader's extracted `PAPX_902.03`
-   byte for byte.
+4. **Verify full-image identity:** confirm the linked `PAPX_902.03` file length is exactly 737,888 bytes with SHA-256
+   `c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949`, and that `CDSTREAM.IRX` (compiled from
+   `src/iop/cdstream/cdstream.c` with `iop-gcc 2.8.1` and linked into `ET_MIPS_IOP` `sony_iopfixup` layout from
+   `config/gt2000/`) is exactly 5,945 bytes with SHA-256
+   `7331d5442d93c40f6b230c572cc7070d18bbd12b3ff5b2ec433b2011f375c917`.
 
 ## Runtime and SDK library layout (`src/lib/`)
 

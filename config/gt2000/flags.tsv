@@ -3,6 +3,7 @@
 # headers.sha256.
 kind	part	scope	abi	language	compiler	options	defines	includes	entry	native assembly	recipe	assembler options	anon seed	anon source path	vu
 toolchain	default	-	eabi64	cpp	-	["-O2","-G8"]	-	["include","include/app","include/menu","include/race","include/hud","include/physics","include/ai","include/camera","include/sound","include/movie","include/graphics","include/system","include/sdk","src","kit:sdk/headers/sce_ee","kit:sdk/headers/sce_common","kit:sdk/headers/gpp2","kit:sdk/headers/gcc","kit:sdk/headers/libc"]	_start	waves=auto,compile=off	-	["-mabi=eabi"]	-	-	-
+toolchain	iop	-	o32	c	-	["-O0","-G0","-fno-pic","-msoft-float","-Wall","-Werror"]	-	["include"]	start	waves=auto,compile=auto	-	-	-	-	-
 build	japan	-	-	-	-	-	[]	-	-	-	-	-	-	-	-
 recipe	c_game	-	-	-	cc	["-O2","-G8"]	-	-	-	-	-	-	-	-	-
 recipe-span	c_game	PAPX:0x0022fd5c-0x002316b0	-	-	-	-	-	-	-	-	-	-	-	-	-
@@ -283,4 +284,5 @@ unit	src/lib/libgcc/_moddi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-	-
 unit	src/lib/libgcc/_udivdi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-	-
 unit	src/lib/libgcc/_umoddi3.c	PAPX	-	-	-	-	-	-	-	-	sdk	-	-	-	-
 unit	src/lib/libc/machine/strncpy.s	PAPX	-	-	-	-	-	-	-	-	-	-	-	-	-
+unit	src/iop/cdstream/cdstream.c	CDSTREAM	-	-	-	-	-	-	-	-	-	-	-	-	-
 vu-include	src/graphics/pgl/vu1_microcode.vsm	PAPX	-	-	-	-	-	-	-	-	-	-	-	-	{"source":"src/graphics/pgl/vu1_microcode.vsm","unit":"vu1","include":"vu1_microcode_data.inc","executable":"PAPX","format":"c_u64","columns":4,"xor_lcg":{"seed":841445488,"mul":1566083941,"add":1}}

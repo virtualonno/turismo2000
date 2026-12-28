@@ -144,7 +144,7 @@ prior-frame state, `src`/`dst`, `index`, `command`, `control`, `direction`, `mes
 - **voice / handle / priority:** one of 24 `SoundVoice` slots (44 bytes each); owners keep a `signed char` handle set
   to `-1` on voice theft or completion; smaller unsigned byte priority values preempt larger ones.
 
-## 5. Header inventory (`include/`, 72 files)
+## 5. Header inventory (`include/`)
 
 | Header | Declares |
 | --- | --- |
@@ -223,3 +223,10 @@ prior-frame state, `src`/`dst`, `index`, `command`, `control`, `direction`, `mes
 | `pad_internal.h` | `libpad` RPC packets and state |
 | `mpeg_decode.h` | `libmpeg` internal state, `MpegScratchBuffer`, `MpegPredictor`, `MpegRefImage` |
 | `sif_internal.h` | `libkernl` SIF command/RPC packet layouts and uncached helpers |
+| **IOP driver headers (`include/iop/`)** | |
+| `iop/kernel.h` | IOP `u_char`/`u_short`/`u_int`/`u_long`, `ThreadParam`, `BootMode`, `INUM`, thread/memory/interrupt calls |
+| `iop/libcdvd.h` | IOP `cdvdman` read mode, file record, and `sceCd*` declarations |
+| `iop/libsd.h` | IOP `libsd` volume/block-transfer constants and `sceSd*` declarations |
+| `iop/sif.h` | IOP `sifman` init and check declarations |
+| `iop/sifrpc.h` | IOP `sifcmd` `sceSifClientData`, `sceSifServeData`, `sceSifQueueData`, and RPC server/client calls |
+| `iop/string.h` | IOP `sysclib` `memset()` declaration |

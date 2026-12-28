@@ -9,3 +9,8 @@ default	server:compile	cc1	2.9-ee-990721-fdiv	-	-	held server (judge)
 default	server:compile-cxx	cc1plus	2.9-ee-990721-fdiv	-	-	held server (judge)
 default	server:assemble	GNU-AS	2.9-ee-991111	-	-	held server (judge)
 default	server:preprocess	ee-cpp	2.9-ee-990721	-	-	held server (judge)
+iop	iop-cc	iop-gcc	2.8.1	134916	dc6d434b0683035cd5b1f8df6ed0746bfba57b59fd44a04dc8044c83112e8686	IOP C compiler driver
+iop	iop-cpp	cpp	2.8.1	223875	cb83c67b058851afe9ad3b15aa41bdbe7e3ce4445783e8277949d822982bbd22	IOP C preprocessor
+iop	iop-cc1	cc1	2.8.1	4212645	0f64ca93e7139af918539eb2d2220c0f37846c90592fa1af2345fdc983dee595	IOP C compiler
+iop	iop-as	iop-as	2.8.1	1951863	1886a69827cd1f6aaef4b2514def6ee8e1c7a0725dd076851d519e8028531243	IOP MIPS I assembler
+iop	irx-link	owned-irx-linker	-	-	-	in-process IOP IRX linker
