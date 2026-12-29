@@ -1,5 +1,10 @@
 # The Emotion Engine executables this tree builds or inspects, with each executable's release label,
 # optional linker script, source directory, header root, explicit defines, format, and target SHA-256.
-program	executable	build	command file	objects in	headers in	define	logical program	toolchain	format	sha256
-PAPX	PAPX_902.03	japan	-	src	include	-	gt2000	-	-	c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949
-CDSTREAM	CDSTREAM.IRX	japan	-	src/iop/cdstream	include	-	gt2000_cdstream	iop	irx	7331d5442d93c40f6b230c572cc7070d18bbd12b3ff5b2ec433b2011f375c917
+program	executable	build	command file	objects in	headers in	define	logical program	toolchain	recipe	format	sha256
+PAPX	PAPX_902.03	japan	-	src	include	-	gt2000	-	-	-	c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949
+CDSTREAM	CDSTREAM.IRX	japan	-	src/iop/cdstream	include	-	gt2000_cdstream	iop	iop_o0_soft	irx	7331d5442d93c40f6b230c572cc7070d18bbd12b3ff5b2ec433b2011f375c917
+SIO2MAN	SIO2MAN.IRX	japan	-	src/iop/sdk/sio2man	include	-	gt2000_sio2man	iop	iop_o2_g_hard	irx	20817a0c28152d0339eb1ba9e6fefc369c8a1933ec57dfae27bf8cdfaf86ea72
+LIBSD	LIBSD.IRX	japan	-	src/iop/sdk/libsd	include	-	gt2000_libsd	iop	iop_o2_hard	irx	9a2a3e969541cb38c60ab0c92a407e78528e214d26cb4d8fad76abc2a624c8b4
+PADMAN	PADMAN.IRX	japan	-	src/iop/sdk/padman	include	-	gt2000_padman	iop	iop_o2_g_hard	irx	26994f512c4d4cd5e458a4d15dd672191ccc5f4735ead5891542252a3de72eb3
+SDRDRV	SDRDRV.IRX	japan	-	src/iop/sdk/sdrdrv	include	-	gt2000_sdrdrv	iop	iop_o0_hard	irx	6c43b8eaf0dcb706847968b8200aeda4e71dc38ae56f91e9b36498c1ba69695d
+RSPU2DRV	RSPU2DRV.IRX	japan	-	src/iop/sdk/rspu2drv	include	-	gt2000_rspu2drv	iop	iop_o2_hard	irx	774bcaf9bc6cca6712310363a7de63be31eed1ef120cb1a8ebc9e88aaebd58f2

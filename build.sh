@@ -409,7 +409,7 @@ exec 3<&-
 echo "build.sh: verified $VERIFIED executable(s)"
 
 if [ -n "$REPORT_DIR" ]; then
-    if [ "$VERIFIED" -eq 2 ]; then
+    if [ "$VERIFIED" -eq 7 ]; then
         for _repstem in 'PAPX_902.03'; do
             _rep="$CONFIG_DIR/reports/${_repstem}.json"
             if [ -f "$_rep" ]; then
@@ -419,6 +419,6 @@ if [ -n "$REPORT_DIR" ]; then
             fi
         done
     else
-        echo "  committed reports not copied: only $VERIFIED of 2 executables verified"
+        echo "  committed reports not copied: only $VERIFIED of 7 executables verified"
     fi
 fi

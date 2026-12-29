@@ -50,7 +50,7 @@ Each screen uses an internal `phase` counter to coordinate entrance animations, 
   (writing the four `MenuRange` indices back to `settings`, stopping music, deleting `tmpMpeg`, freeing reflection and
   texture buffers, detaching `control`), and calls `closeTopMenu(threadId)`.
 
-## Worked boundary traces
+## Title timeout, clamped color selection, and showroom overrides
 
 1. **Title timeout vs confirmation precedence:** because phase 0 falls through into phase 1 on the first frame of
    `TITLE`, `--countdown` executes on frame 1 (900 -> 899). Without a confirm button press:

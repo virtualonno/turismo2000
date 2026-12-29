@@ -130,7 +130,7 @@ static void *cdStreamRpcDispatch(unsigned int command, void *data, int size)
         EnableIntr(INUM_DMA_4);
         EnableIntr(INUM_DMA_7);
         EnableIntr(INUM_SPU);
-        sceSdSetTransCallback(0, cdStreamSdTransCallback);
+        sceSdSetTransCallback(0, (sceSdTransCallback)cdStreamSdTransCallback);
         sceCdInit(SCECdINIT);
         sceCdCallback(cdStreamCdCallback);
         sceCdDiskReady(0);

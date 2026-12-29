@@ -1,0 +1,54 @@
+layout	sony_iopfixup
+module_name	sdr_driver
+module_version	0x0104
+entry	start
+module_info_symbol	Module
+retonly_symbol	
+small_common_limit	8
+import_table	libsd	0x0104	0x0000
+import_fn	4	sceSdInit
+import_fn	5	sceSdSetParam
+import_fn	6	sceSdGetParam
+import_fn	7	sceSdSetSwitch
+import_fn	8	sceSdGetSwitch
+import_fn	9	sceSdSetAddr
+import_fn	10	sceSdGetAddr
+import_fn	11	sceSdSetCoreAttr
+import_fn	12	sceSdGetCoreAttr
+import_fn	13	sceSdNote2Pitch
+import_fn	14	sceSdPitch2Note
+import_fn	15	sceSdProcBatch
+import_fn	16	sceSdProcBatchEx
+import_fn	17	sceSdVoiceTrans
+import_fn	18	sceSdBlockTrans
+import_fn	19	sceSdVoiceTransStatus
+import_fn	20	sceSdBlockTransStatus
+import_fn	21	sceSdSetTransCallback
+import_fn	22	sceSdSetIRQCallback
+import_fn	23	sceSdSetEffectAttr
+import_fn	24	sceSdGetEffectAttr
+import_fn	25	sceSdClearEffectWorkArea
+import_table	intrman	0x0102	0x0000
+import_fn	6	EnableIntr
+import_fn	9	CpuEnableIntr
+import_table	loadcore	0x0101	0x0000
+import_fn	5	FlushDcache
+import_fn	12	QueryBootMode
+import_table	sifcmd	0x0101	0x0000
+import_fn	14	sceSifInitRpc
+import_fn	15	sceSifBindRpc
+import_fn	16	sceSifCallRpc
+import_fn	17	sceSifRegisterRpc
+import_fn	19	sceSifSetRpcQueue
+import_fn	22	sceSifRpcLoop
+import_table	sifman	0x0101	0x0000
+import_fn	5	sceSifInit
+import_fn	29	sceSifCheckInit
+import_table	stdio	0x0102	0x0000
+import_fn	4	printf
+import_table	thbase	0x0101	0x0000
+import_fn	4	CreateThread
+import_fn	6	StartThread
+import_fn	20	GetThreadId
+import_fn	24	SleepThread
+import_fn	26	iWakeupThread

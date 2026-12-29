@@ -22,10 +22,11 @@ Four separate address spaces govern the software architecture:
   starts at `0xf8000` ([display and DMA](systems/display.md)).
 - **I/O Processor (IOP) RAM and SPU2 memory:** completely disjoint from EE main RAM. `initializeIop()` reboots the IOP
   with `IOPRP144.IMG;1` and loads six IRX drivers (`sio2man`, `padman`, `rspu2drv`, `libsd`, `sdrdrv`, `cdstream`).
-  Polyphony Digital's custom `CDSTREAM.IRX` (5,945 bytes, MIPS I R3000A `ET_MIPS_IOP`) is reconstructed byte-exact in
-  `src/iop/cdstream/cdstream.c` ([executables and IOP drivers](history.md)); the five Sony SDK drivers remain external.
-  The EE never executes IOP code; all controller, CD/DVD, SPU2 voice, and CD-stream requests cross SIF DMA channels 5
-  and 6 ([IOP and RPC](systems/iop-and-rpc.md)).
+  All six MIPS I R3000A `ET_MIPS_IOP` drivers (216,190 bytes across 238 pure C units: Polyphony Digital's custom
+  `CDSTREAM.IRX` under `src/iop/cdstream/` and all five Sony SDK 1.4.4 drivers under `src/iop/sdk/`) are reconstructed
+  byte-exact ([executables and IOP drivers](history.md)); only Sony's ROM replacement image `IOPRP144.IMG` remains
+  external. The EE never executes IOP code; all controller, CD/DVD, SPU2 voice, and CD-stream requests cross SIF DMA
+  channels 5 and 6 ([IOP and RPC](systems/iop-and-rpc.md)).
 
 Display timing is interlaced NTSC at 60 fields per second (`FRAME_RATE = 60`). While the frame thread builds the next
 field's VIF1 (`0x10009000`) and GIF (`0x1000a000`) DMA chains in one 2 MiB buffer, hardware executes the previous

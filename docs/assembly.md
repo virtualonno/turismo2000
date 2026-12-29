@@ -1,10 +1,12 @@
 # Assembly
 
-`PAPX_902.03` contains 15 non-C/C++ linked source units: three game `.S` units, eleven standard-library/runtime `.s`
-units, and one VU0 `.vsm` microcode unit (plus the VU1 `.vsm` microcode source assembled into a generated include for
-`src/graphics/pgl/pglu_textures.c`). The other 244 of 259 source units (`94.2%`: 118 `.c`, 6 `.cc`, 120 `.cpp`) are
-compiled C or C++. The game inventory below classifies every retained non-library assembly unit by provenance; a
-matching byte stream alone does not prove that its original source was assembly.
+`PAPX_902.03` contains all 15 non-C/C++ linked source units in the repository: three game `.S` units, eleven
+standard-library/runtime `.s` units, and one VU0 `.vsm` microcode unit (plus the VU1 `.vsm` microcode source assembled
+into a generated include for `src/graphics/pgl/pglu_textures.c`). The other 244 of 259 EE source units (`94.2%`: 118
+`.c`, 6 `.cc`, 120 `.cpp`) and all 238 IOP source units across the six `.IRX` modules (`0` IOP `.s` files, `0` IOP
+inline `__asm__`) are compiled C or C++ (`482/497` = `97.0%` across the full disc). The game inventory below classifies
+every retained non-library assembly unit by provenance; a matching byte stream alone does not prove that its original
+source was assembly.
 
 ## Game assembly units (3 units)
 
@@ -46,8 +48,8 @@ Neither file is an EE code unit or a synthetic `src/data/` split.
 VU0 macro-mode operations, hardware FPU instructions (`max.s`, `min.s`, `sqrt.s`, `rsqrt.s`, `cvt.w.s`, `mfc1`,
 `mtc1`), CPU-control instructions, 128-bit MMI operations, and cache/synchronization instructions are confined to four
 narrow headers: `include/system/ee_vu0.h`, `include/system/ee_fpu.h`, `include/system/ee_cpu.h`, and
-`include/system/ee_mmi.h` (leaving zero raw inline `__asm__` in `include/graphics/pgl_context.h`). Across all 244
-compiled C/C++ translation units (`src/**/*.c`, `src/**/*.cc`, `src/**/*.cpp`), zero files carry unwrapped hardware
+`include/system/ee_mmi.h` (leaving zero raw inline `__asm__` in `include/graphics/pgl_context.h`). Across all 482
+compiled EE and IOP C/C++ translation units (`src/**/*.c`, `src/**/*.cc`, `src/**/*.cpp`), zero files carry unwrapped hardware
 inline assembly, file-scope `.eh_frame` aliases, or library/SDK symbol-alias `__asm__` directives; the sole remaining
 `__asm__` statement in C/C++ source is the owner-reviewed `%F` float-to-double widening block in `formatToTarget()`
 (`src/system/print_format.cpp`) documented below:
