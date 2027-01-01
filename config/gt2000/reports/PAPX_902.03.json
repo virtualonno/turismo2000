@@ -1759,7 +1759,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getRulerMpegTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -1862,12 +1862,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut5Image1i1",
+          "name": "getRulerUnitImage1TypeInfo",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getRulerUnitTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -2030,7 +2030,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut9Rectangle1i1",
+          "name": "getSelectColorUnitRectangle1TypeInfo",
           "size": 80
         },
         {
@@ -2045,7 +2045,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut5Image1i1",
+          "name": "getSelectColorUnitImage1TypeInfo",
           "size": 80
         },
         {
@@ -2060,7 +2060,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getSelectColorUnitTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -2148,7 +2148,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getMenuModelTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -2261,7 +2261,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getMpegImageTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -2409,12 +2409,12 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut5Image1i1",
+          "name": "getSideRulerImage1TypeInfo",
           "size": 80
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getSideRulerTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -2517,7 +2517,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getPeakLightTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -2610,7 +2610,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getCameraManTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -2990,7 +2990,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tfQ29gt2k_menut10Transitive1i1",
+          "name": "getBlur2DTransitive1TypeInfo",
           "size": 80
         },
         {
@@ -12785,7 +12785,7 @@
         },
         {
           "fuzzy_match_percent": 100.0,
-          "name": "__tf11displayMpeg",
+          "name": "getDisplayMpegPath2BaseTypeInfo",
           "size": 60
         },
         {
