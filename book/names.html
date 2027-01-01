@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Naming conventions and provenance | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="PAPX_902.03 ships stripped of a symbol table. Original names survive in RTTI type strings, diagnostic messages, opened file paths, and published Sony/GNU...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/names.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/names.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Naming conventions and provenance | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="PAPX_902.03 ships stripped of a symbol table. Original names survive in RTTI type strings, diagnostic messages, opened file paths, and published Sony/GNU...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Naming conventions and provenance | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="PAPX_902.03 ships stripped of a symbol table. Original names survive in RTTI type strings, diagnostic messages, opened file paths, and published Sony/GNU...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Naming conventions and provenance","description":"PAPX_902.03 ships stripped of a symbol table. Original names survive in RTTI type strings, diagnostic messages, opened file paths, and published Sony/GNU...","url":"https://virtualonno.github.io/turismo2000/book/names.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Naming conventions and provenance","item":"https://virtualonno.github.io/turismo2000/book/names.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix B. Naming conventions and provenance</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix B</p>
+<h1 id="naming-conventions-and-provenance">Naming conventions and provenance</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;B.&quot;;">
+<p><code>PAPX_902.03</code> ships stripped of a symbol table. Original names survive in RTTI type strings, diagnostic messages,
+opened file paths, and published Sony/GNU library archives. All other identifiers in this repository are descriptive
+names chosen from verified runtime behaviour and data layout; they do not claim to recover Polyphony Digital&#39;s original
+source spellings. <a href="glossary.html">glossary.md</a> lists all surviving names and spelling conventions.</p>
+<h2 id="surviving-original-names">Surviving original names</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Provenance source</th><th>Scope</th><th>Examples</th></tr>
+</thead>
+<tbody>
+<tr><td>C++ RTTI (<code>type_info</code>)</td><td>69 classes (53 game classes and 16 <code>libgcc</code> runtime classes). Slot 0 of each GNU v2 virtual table points to the class&#39;s type-info function, tying constructors, destructors, and virtual methods directly to their class name.</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/side_ruler.h#L12"><code>gt2k_menu::SideRuler</code></a>, <code>RacePS2Festival</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/pdistd.h#L10"><code>pdistd::Allocator</code></a></td></tr>
+<tr><td>Diagnostic and assertion strings</td><td>42 <code>pgl</code>/<code>pglu</code> routines, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/cdvd_stream.cpp#L70"><code>__cdsinit</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/cdvd_stream.cpp#L55"><code>__cdstart</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/cdvd_stream.cpp#L40"><code>__cdstop</code></a>, <code>CdvdStream</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/movie_audio_transfer.c#L77"><code>sendToIOP2area</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/tmpmpeg.cpp#L112"><code>tmpMpeg::fini</code></a>, and three source filenames (<code>tmpmpeg.cxx</code>, <code>videodec.c</code>, <code>vsprintf.cxx</code>).</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_frame.c#L45"><code>pglNewFrame</code></a>, <code>tmpmpeg.cxx</code>, <code>videodec.c</code>, <code>vsprintf.cxx</code></td></tr>
+<tr><td>Published library archives</td><td>Sony PS2 Runtime Library 1.4.4, <code>newlib</code>, <code>fdlibm</code>, and <code>libgcc</code> routines matched against published period archives keep their upstream names.</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/sif_rpc.c#L289"><code>sceSifCallRpc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/vfprintf.c#L176"><code>vfprintf</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libm/ef_atan2.c#L31"><code>__ieee754_atan2f</code></a></td></tr>
+<tr><td>Disc and archive strings</td><td>External paths opened by the executable.</td><td><code>gt2k.vol</code>, <code>oldcourse/seattle.crs</code>, <code>menu/texture.img</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Names from the first three categories are kept verbatim.</p>
+<h2 id="descriptive-names-and-compiler-copies">Descriptive names and compiler copies</h2>
+<p>Where no string, RTTI record, or archive member supplies a name, identifiers are assigned from verified callers, vtable
+slots, and memory layouts:</p>
+<ul>
+<li><strong>Non-polymorphic classes and structs:</strong> <code>ee-gcc</code> emits RTTI only for classes with virtual functions. Types such as <code>UTexPool</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/app/app_display.h#L39"><code>AppDisplay</code></a>, <code>BackgroundSurface</code>, <code>CarModel</code>, <code>RaceCourse</code>, <code>RaceContext</code>, <code>EntrySound</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_transitive.h#L20"><code>ScriptTrack</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_range.h#L6"><code>MenuRange</code></a>, and plain C records carry descriptive names.</li>
+<li><strong>Data and method members:</strong> RTTI names classes, not members. Virtual method names follow vtable slots and call sites; fields follow reads, writes, units, and fixed-point scales.</li>
+<li><strong>Emitted template and inline copies:</strong> <code>ee-gcc 2.9-ee-990721</code> emits template and inline member bodies in each C++ translation unit that instantiates them (<code>Transitive&lt;1&gt;::update()</code> and <code>Transitive&lt;2&gt;::update()</code> from <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_transitive.h"><code>include/menu/menu_transitive.h</code></a>), and the original link retained each per-unit copy. Out-of-line inline members emitted through <code>#pragma implementation</code> carry their native GNU v2 C++ mangled symbols.</li>
+<li><strong>Type-info helpers:</strong> <code>ee-gcc</code> emits GNU v2 RTTI (<code>__tf*</code> / <code>__ti*</code>) natively for every game C++ polymorphic class, including anonymous-namespace <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/vsprintf.cpp#L7"><code>PrintTarget</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/vsprintf.cpp"><code>src/system/vsprintf.cpp</code></a> (reproduced via deterministic GCC 2.95 anonymous-namespace seeding <code>anon_seed = &quot;aUbw41&quot;</code> and <code>anon_source_path = &quot;../../vsprintf.cxx&quot;</code>).</li>
+<li><strong>Common-block ordering:</strong> all initialized and zero-initialized globals live in their owning C/C++ translation units; linker-placed <code>SHN_COMMON</code> symbols (all 69 compiler-emitted RTTI descriptors, <code>errno</code>, <code>gPglContext</code>, and <code>gPglDisplay</code>) follow Sony GNU <code>ld 2.9</code> size-clamped alignment and <code>-G8</code> <code>.sbss</code> routing declared under <code>config/gt2000/</code>.</li>
+</ul>
+<h2 id="symbols-whose-spelling-affects-generated-code">Symbols whose spelling affects generated code</h2>
+<p>In five routines, <code>ee-gcc 2.9-ee-990721</code>&#39;s global common-subexpression elimination (<code>gcse.c</code>) inserts hoisted symbol
+addresses into a hash table keyed by the assembler symbol spelling. When two hoisted addresses have equal priority,
+saved register allocation follows their hash-table bucket order; a name hashing into an earlier bucket swaps two saved
+registers without changing any other instruction.</p>
+<p>The hash function starts at unsigned 32-bit <code>v = 0</code>, computes <code>v = v * 129 + byte</code> for every byte of the assembler name
+(mangled name for C++ linkage), and adds <code>8320</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Symbol</th><th>Affected routine</th><th>Required bucket condition</th><th>Competing symbol</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_drawables.cpp#L264"><code>applyMenuDefaultRenderState</code></a> (<code>0x00210b08</code>)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L625"><code>createMenuTitle()</code></a> (<code>0x00203168</code>)</td><td><code>v % 211 &gt;= 202</code></td><td><code>g_menuObjectHeap</code></td></tr>
+<tr><td></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L701"><code>createMenuColorUnits()</code></a> (<code>0x00203dc0</code>)</td><td><code>v % 597 &gt;= 84</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_drawable.h#L37"><code>gt2k_menu::Drawable</code></a> vtable</td></tr>
+<tr><td></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L565"><code>createMenuCarReflection()</code></a> (<code>0x002025c0</code>)</td><td><code>v % 135 &gt;= 66</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_drawable.h#L37"><code>gt2k_menu::Drawable</code></a> vtable</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L498"><code>applyMenuBackdropGradientRenderState</code></a> (<code>0x002015b8</code>)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L532"><code>createMenuBackdropGradients()</code></a> (<code>0x00201ae0</code>)</td><td><code>v % 135 &gt;= 66</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_drawable.h#L37"><code>gt2k_menu::Drawable</code></a> vtable</td></tr>
+<tr><td><code>gCdvdInitMode</code> (<code>0x006e7690</code>)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libcdvd/cdvd_rpc.c#L651"><code>sceCdInit()</code></a></td><td><code>v % 49 &gt;= 13</code></td><td><code>gCdvdInitBindStatus</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Renaming either competing symbol or altering the number of GCSE expressions in an affected routine shifts the divisor
+or threshold. These five bounds were measured by randomized symbol-rename trials (144 hoisted symbols across 82 units,
+32 trials each) and checked at <code>threshold - 1</code>, <code>threshold</code>, and <code>threshold + 1</code>. Because the constraint compares two
+hashes modulo a routine-local table size, it fixes only an inequality, not Polyphony Digital&#39;s original spellings.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="building.html">&larr; A. Building and toolchain</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="assembly.html">C. Assembly &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

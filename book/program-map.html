@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Program map | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="PAPX_902.03 is a single Emotion Engine ELF32 little-endian MIPS R5900 executable (e_flags = 0x20924001, EABI64: 32-bit pointers, 64-bit long, 16-byte...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/program-map.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/program-map.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Program map | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="PAPX_902.03 is a single Emotion Engine ELF32 little-endian MIPS R5900 executable (e_flags = 0x20924001, EABI64: 32-bit pointers, 64-bit long, 16-byte...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Program map | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="PAPX_902.03 is a single Emotion Engine ELF32 little-endian MIPS R5900 executable (e_flags = 0x20924001, EABI64: 32-bit pointers, 64-bit long, 16-byte...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Program map","description":"PAPX_902.03 is a single Emotion Engine ELF32 little-endian MIPS R5900 executable (e_flags = 0x20924001, EABI64: 32-bit pointers, 64-bit long, 16-byte...","url":"https://virtualonno.github.io/turismo2000/book/program-map.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"Program map","item":"https://virtualonno.github.io/turismo2000/book/program-map.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 1. Program map</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 1</p>
+<h1 id="program-map">Program map</h1>
+</header>
+<section class="chapter-lead">
+<p><code>PAPX_902.03</code> is a single Emotion Engine ELF32 little-endian MIPS R5900 executable (<code>e_flags = 0x20924001</code>, EABI64:
+32-bit pointers, 64-bit <code>long</code>, 16-byte quadwords). One <code>RWX</code> <code>PT_LOAD</code> segment aligned to <code>0x1000</code> maps <code>.text</code> at
+<code>0x00200000</code>–<code>0x0026627c</code> and extends through <code>.bss</code> to <code>_end = 0x006f0e54</code>, with <code>_gp = 0x002ba3f0</code>, startup stack
+base <code>_stack = 0x01f00000</code> (<code>_stack_size = 0x00100000</code>, 1 MiB), and <code>_heap_size = 0xffffffff</code>.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#hardware-address-spaces-and-frame-constraints">Hardware address spaces and frame constraints</a></li>
+<li><a href="#boot-sequence-and-game-steps">Boot sequence and game steps</a></li>
+<li><a href="#subsystem-chapters">Subsystem chapters</a></li>
+<li><a href="#executable-sections-and-linker-symbols">Executable sections and linker symbols</a></li>
+<li><a href="#code-layout">Code layout</a></li>
+<li><a href="#data-layout">Data layout</a></li>
+<li><a href="#unit-boundary-evidence">Unit boundary evidence</a></li>
+<li><a href="#code-lineage">Code lineage</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;1.&quot;;">
+<h2 id="hardware-address-spaces-and-frame-constraints">Hardware address spaces and frame constraints</h2>
+<p>Four separate address spaces govern the software architecture:</p>
+<ul>
+<li><strong>Emotion Engine main RAM (32 MiB):</strong> holds <code>PAPX_902.03</code>, the kernel stack/heap above <code>_end</code>, the 1 MiB menu heap, the <code>0x788080</code>-byte course arena, the <code>0xc1ec80</code>-byte movie arena, and two 2 MiB DMA display-list buffers (<code>g_bootDmaPacketBufferA</code> at <code>0x002b5280</code> and <code>g_bootDmaPacketBufferB</code> at <code>0x004b5280</code>). Data written by the IOP or shared with DMA is accessed via the uncached alias (<code>addr | 0x20000000</code>) or flushed through <code>FlushCache(0)</code> / <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libkernl/sif_cache.s#L11"><code>sceSifWriteBackDCache</code></a>.</li>
+<li><strong>EE scratchpad RAM (<code>0x70000000</code>, 16 KiB):</strong> used by <code>libmpeg</code> for two 6,912-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sdk/mpeg_decode.h#L172"><code>MpegScratchBuffer</code></a> blocks (<code>0x70000000</code>–<code>0x700035ff</code>) followed by the macroblock prediction buffer at <code>0x70003600</code> (<a href="systems--mpeg-and-ipu.html">MPEG and IPU</a>).</li>
+<li><strong>Graphics Synthesizer local memory (4 MiB = 1,048,576 32-bit words):</strong> addressed in 32-bit words by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/app/app_display.h#L39"><code>AppDisplay</code></a> (32 allocator runs of <code>0x8000</code> words) and in 64-word blocks or 2,048-word pages by GS hardware registers. Two 640×224 <code>PSMCT32</code> display surfaces occupy <code>0x00000</code> and <code>0x28000</code>; transient uploads occupy <code>0xd8000</code> and <code>0xe8000</code>; the font starts at <code>0xf8000</code> (<a href="systems--display.html">display and DMA</a>).</li>
+<li><strong>I/O Processor (IOP) RAM and SPU2 memory:</strong> completely disjoint from EE main RAM. <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L54"><code>initializeIop()</code></a> reboots the IOP with <code>IOPRP144.IMG;1</code> and loads six IRX drivers (<code>sio2man</code>, <code>padman</code>, <code>rspu2drv</code>, <code>libsd</code>, <code>sdrdrv</code>, <code>cdstream</code>). All six MIPS I R3000A <code>ET_MIPS_IOP</code> drivers (216,190 bytes across 238 pure C units: Polyphony Digital&#39;s custom <code>CDSTREAM.IRX</code> under <code>src/iop/cdstream/</code> and all five Sony SDK 1.4.4 drivers under <code>src/iop/sdk/</code>) are reconstructed byte-exact (<a href="history.html">executables and IOP drivers</a>); only Sony&#39;s ROM replacement image <code>IOPRP144.IMG</code> remains external. The EE never executes IOP code; all controller, CD/DVD, SPU2 voice, and CD-stream requests cross SIF DMA channels 5 and 6 (<a href="systems--iop-and-rpc.html">IOP and RPC</a>).</li>
+</ul>
+<p>Display timing is interlaced NTSC at 60 fields per second (<code>FRAME_RATE = 60</code>). While the frame thread builds the next
+field&#39;s VIF1 (<code>0x10009000</code>) and GIF (<code>0x1000a000</code>) DMA chains in one 2 MiB buffer, hardware executes the previous
+field&#39;s chains from the other buffer. Startup clears <code>.sbss</code> and <code>.bss</code> from <code>_fbss = 0x002b2f80</code> in 16-byte quadwords,
+writing through <code>0x006f0e6f</code> (28 bytes past <code>_end</code>, see <a href="findings.html">findings.md</a>).</p>
+<h2 id="boot-sequence-and-game-steps">Boot sequence and game steps</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S#L24"><code>_start</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S"><code>src/app/crt0.S</code></a>, <code>0x00200008</code>, behind two <code>nop</code> instructions) clears BSS, runs <code>SetupThread</code> (syscall 60)
+and <code>SetupHeap</code> (syscall 61), flushes caches, enables interrupts, and calls <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L78"><code>main()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp"><code>src/app/main.cpp</code></a>). After IOP
+reboot, volume directory load, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L701"><code>pglInit()</code></a>, IOP heap setup, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/attract_movie.cpp#L7"><code>playAttractMovie()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L78"><code>main()</code></a> initializes display,
+controllers, font, sound, car models, and the six-entry <code>RaceContext</code>, starts the priority-6 frame thread
+(<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/game_object.cpp#L64"><code>startFrameThread()</code></a>, <code>0x18000</code>-byte stack at <code>0x006b5280</code>), lowers its own priority to 12, and enters an infinite
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L75"><code>GameStep</code></a> loop where each step installs a <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/app/game_object.h#L14"><code>GameObject</code></a> client and sleeps until the client wakes it.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 485.6 666" width="485.6" height="666" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 242.3 44 L 242.3 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 242.3 106 L 242.3 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 242.3 168 L 242.3 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 242.3 244 L 242.3 276" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 128.7 306 C 128.7 328 222.3 328 222.3 350" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 356 306 C 356 328 404.8 328 404.8 350 L 404.8 380 C 404.8 402 385.2 402 385.2 424 L 385.2 454 C 385.2 470 329.4 470 329.4 486 L 329.4 516 C 329.4 532 301.7 532 301.7 548 L 301.7 578 L 302.6 622" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 125.3 380 C 125.3 402 202.3 402 202.3 424" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 319.3 380 C 319.3 402 345.2 402 345.2 424 L 345.2 454 C 345.2 470 271 470 271 486" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 202.3 454 C 202.3 470 173.6 470 173.6 486" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 336.5 637 C 372.5 637 372.5 501 298.4 501" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 222.3 516 L 222.3 548" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.7 563 C 435.8 563 435.8 365 373.8 365" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 222.3 578 C 222.3 600 182.1 600 182.1 622" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="107.6" y="14" width="269.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="242.3" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="242.3">_start() 0x00200008 (sq 16 B, syscalls 60/61)</tspan></text>
+<rect x="96.1" y="76" width="292.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="242.3" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="242.3">main() -&gt; initializeIop() (IOPRP144.IMG + 6 IRX)</tspan></text>
+<rect x="14" y="138" width="456.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="242.3" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="242.3">openVolume() 4096 B -&gt; pglInit() -&gt; sceSifInitIopHeap() -&gt; playAttractMovie()</tspan></text>
+<rect x="82.2" y="200" width="320.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="242.3" y="218.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="242.3">display, pads, font, sound, cars -&gt;</tspan><tspan x="242.3" dy="15">createRaceContext() -&gt; startFrameThread() 0x18000 B</tspan></text>
+<rect x="64.7" y="276" width="355.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="242.3" y="294.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="242.3">playOpeningImages() -&gt; pglSyncFrames(2) -&gt; runTopMenu()</tspan></text>
+<rect x="70.8" y="350" width="303" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="222.3" y="368.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="222.3">copy MenuSettings -&gt; RACE_PLAYER (7200 ticks)</tspan></text>
+<rect x="148.2" y="622" width="188.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="242.3" y="640.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="242.3">RACE_DEMO (no player input)</tspan></text>
+<rect x="90.4" y="424" width="223.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="202.3" y="442.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="202.3">RACE_REPLAY (reuse course arena)</tspan></text>
+<rect x="146.2" y="486" width="152.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="222.3" y="504.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="222.3">shutdownCourseArena()</tspan></text>
+<rect x="174" y="548" width="96.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="222.3" y="566.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="222.3">runTopMenu()</tspan></text>
+<rect x="126.3" y="313" width="98.3" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="175.5" y="324.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="175.5">menu result 0</tspan><tspan x="175.5" dy="13">(confirm 0x0860)</tspan></text>
+<rect x="297.2" y="319.5" width="166.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="380.4" y="331.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="380.4">menu result nonzero (timeout)</tspan></text>
+<rect x="103.3" y="393.5" width="121.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="163.8" y="405.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="163.8">result != RACE_QUIT</tspan></text>
+<rect x="295.2" y="393.5" width="74.2" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="332.3" y="405.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="332.3">RACE_QUIT</tspan></text>
+<rect x="411.4" y="455.5" width="49.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="436.3" y="467.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="436.3">result 0</tspan></text>
+<rect x="160.2" y="591.5" width="83.9" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="202.2" y="603.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="202.2">result nonzero</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/app/game_object.h#L22"><code>MenuSettings</code></a> stores <code>(color, variant, transmission, vibration)</code>, initialized to <code>(0, 0, 0, 1)</code>. Menu confirmation
+accepts Start, Circle, or Cross (<code>CONFIRM_BUTTONS = 0x0860</code>), not Start alone. On a zero return from <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp#L51"><code>runTopMenu()</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L78"><code>main()</code></a> copies <code>color</code> verbatim and normalizes the other three fields with <code>!= 0</code>: a boundary test tuple
+<code>(4, 2, 0, -1)</code> copies <code>(4, 1, 0, 1)</code> to <code>context-&gt;entries-&gt;cars[0]</code>. A nonzero demo return skips the copy and starts
+<code>RACE_DEMO</code> with <code>car-&gt;input = 0</code>. When a race ends, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_base.cpp#L40"><code>RaceBase::finish()</code></a> posts <code>setFrameObject(0)</code> and wakes the main
+thread; <code>STEP_RACE</code> frees course textures and enters <code>STEP_REPLAY</code> while keeping the course arena mapped, whereas
+<code>RACE_QUIT</code> calls <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp#L24"><code>shutdownCourseArena()</code></a> before returning to <code>STEP_MENU</code>.</p>
+<h2 id="subsystem-chapters">Subsystem chapters</h2>
+<p>Every subsystem chapter under <code>docs/systems/</code> corresponds to real matched units in <code>PAPX_902.03</code>, grouped by
+architectural layer:</p>
+<h3 id="platform-and-runtime">Platform and runtime</h3>
+<ul>
+<li><a href="systems--boot-and-memory.html">Boot and memory</a>: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S#L24"><code>_start</code></a> BSS clear, kernel heap, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/pdistd.h#L10"><code>pdistd::Allocator</code></a> race/menu heaps, and 64-byte-aligned <code>UnitArena&lt;64&gt;</code> course storage.</li>
+<li><a href="systems--iop-and-rpc.html">IOP and RPC</a>: SIF0/SIF1 command dispatcher, 32-slot RPC packet pools, uncached aliases, and file/kernel RPC.</li>
+<li><a href="systems--disc-and-volume.html">Disc and volume</a>: <code>GT2K.VOL</code> 4,096-byte directory parser, big-endian lookup, sector rounding, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libcdvd/cdvd_rpc.c#L392"><code>sceCdRead()</code></a> retry loop.</li>
+<li><a href="systems--display.html">Display and DMA</a>: 640×448 interlaced NTSC setup, frame-thread cadence, dual 2 MiB packet buffers, GS 32-run allocator, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_frame.c#L45"><code>pglNewFrame()</code></a> packet headers.</li>
+<li><a href="systems--controllers.html">Controllers</a>: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/control.h#L52"><code>ControlManagerClass</code></a>, 2×4×256-byte DMA pad buffers, DualShock 2 pressure scaling, and actuator motor mapping.</li>
+<li><a href="systems--text-and-formatting.html">Text and formatting</a>: <code>GameFont</code> five-size glyphs, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L197"><code>pdistd::formatToTarget()</code></a> 8-byte argument stride, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L102"><code>pgluPrintf()</code></a> GS text sprites.</li>
+</ul>
+<h3 id="menu-and-presentation">Menu and presentation</h3>
+<ul>
+<li><a href="systems--menu-flow.html">Menu flow</a>: <code>TaikenSequence</code> screen state machine, 900-frame title timeout, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_range.h#L6"><code>MenuRange</code></a>, and choice rules.</li>
+<li><a href="systems--menu-objects-and-scripts.html">Menu objects and scripts</a>: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/gt2k_menu.h#L98"><code>ObjectRoot</code></a> update/removal lifecycle, GNU v2 member-function dispatch, and the 24-opcode <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_transitive.h#L20"><code>ScriptTrack</code></a> interpreter.</li>
+<li><a href="systems--showroom.html">Showroom</a>: <code>g_menuShowroom</code>, 256×256 reflection upload, normal/mirrored passes, antialiasing pass toggle, and wheel transforms.</li>
+<li><a href="systems--renderer.html">The renderer</a>: PGL/PGLU state machine, dual VIF1/GIF paths, interrupt rendezvous, VU0 matrix memory, and 1,147-instruction VU1 microcode upload.</li>
+<li><a href="systems--meshes-and-reflections.html">Meshes and reflections</a>: <code>CarModel</code> three-level LOD, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/mesh_submit.cpp#L148"><code>drawMesh()</code></a>/<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/mesh_submit.cpp#L103"><code>drawMeshPart()</code></a> six pass lists, VU0 clip flags, and dynamic environment-map composition.</li>
+<li><a href="systems--race-effects.html">Race effects</a>: <code>UTexPool</code> 256-entry tire smoke, 500-particle <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/particle_field.h#L13"><code>ParticleField</code></a> wrap-around volume, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu.h#L95"><code>PgluFlare</code></a> lens-flare mask.</li>
+<li><a href="systems--race-hud.html">Race HUD</a>: tachometer face and needle, speed digits, gear indicator, 64×256 position strip arithmetic, and countdown timer.</li>
+</ul>
+<h3 id="race-and-simulation">Race and simulation</h3>
+<ul>
+<li><a href="systems--festival-and-replay.html">Festival and replay</a>: <code>RacePS2Festival</code> lifecycle, 7,200-frame clock, 87,128-byte <code>g_raceInputRecording</code> buffer, pause menu, and the L2 + Select freeze chord.</li>
+<li><a href="systems--timing-and-order.html">Timing and order</a>: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L114"><code>stepRaceSimulation()</code></a> order, 3,000-unit simulation clock, four-sector split interpolation, insertion-sort ranking, and gap time scaling.</li>
+<li><a href="systems--car-setup.html">Car setup</a>: 14-row <code>g_raceCarSpecs</code> conversion, tyre geometry, engine/transmission curves, and fixed-point table interpolation.</li>
+<li><a href="systems--drivetrain-and-grip.html">Drivetrain and grip</a>: throttle rev-limiter hysteresis, longitudinal/lateral slip curves, differentials, gear shifting, and longitudinal/yaw integration.</li>
+<li><a href="systems--body-motion-and-feedback.html">Body motion and feedback</a>: four-wheel surface probes, suspension spring/damper/anti-roll forces, body lean integration, compression lift, and render-pose axis conversion.</li>
+<li><a href="systems--course-and-surface.html">Course and surface</a>: contiguous <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L43"><code>CourseScene</code></a> / <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a> / <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a> layout, plane-walk section resolution, triangle height queries, and camera-shot relocation.</li>
+<li><a href="systems--collisions-and-proximity.html">Collisions and proximity</a>: four-corner wall sweep, wall-slide projection, car-pair impulse/overlap resolution, and 15-pair proximity tracking.</li>
+<li><a href="systems--driver-lines-and-recovery.html">Driver lines and recovery</a>: seven <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a> slots, fallback table, speed-scaled lookahead, passing rules, and recovery states.</li>
+<li><a href="systems--cameras.html">Cameras</a>: <code>CameraSwitcher</code> player/replay/demo selection, <code>CourseCamera</code> four shot types, linear/curved paths, and chase-spring smoothing.</li>
+</ul>
+<h3 id="sound-and-moving-pictures">Sound and moving pictures</h3>
+<ul>
+<li><a href="systems--sound.html">Sound</a>: 24-voice 44-byte allocator (<code>sound_voice.S</code>), distance/pan/priority scaling, 44,100-to-48,000 Hz pitch conversion, and SPU2 RPC batching.</li>
+<li><a href="systems--banks-sequencer-and-stream.html">Banks, sequencer, and stream</a>: <code>INST</code>/<code>ENGN</code>/<code>SEQG</code> bank relocation, IOP sample upload, 16-track sequencer tempo/VLQ stepping, and <code>RACE.PCM</code> CD streaming.</li>
+<li><a href="systems--movie-player.html">Movie player</a>: <code>tmpMpeg</code> <code>0xc1ec80</code>-byte arena, dual EE threads, 32-sector <code>CdvdStream</code> reads, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L15"><code>ReadBuf</code></a> demux, and 512-byte IOP audio transfers.</li>
+<li><a href="systems--mpeg-and-ipu.html">MPEG and IPU</a>: 256-block <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L63"><code>ViBuf</code></a> DMA ring, IPU channels 3 and 4, scratchpad prediction buffers, reference-frame layout, and macroblock pipeline.</li>
+<li><a href="systems--movie-display.html">Movie display</a>: <code>g_mpegVoBuf</code> five-picture queue, foreground <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_player.h#L31"><code>displayMpegPath3</code></a> VBlank/GIF field scheduling, and background <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_player.h#L53"><code>displayMpegPath2</code></a> 40×14 menu uploads.</li>
+</ul>
+<h2 id="executable-sections-and-linker-symbols">Executable sections and linker symbols</h2>
+<p>For binary and disc SHA-256 digests see <a href="../index.html">README.md</a>; for compiler recipes and flags see
+<a href="building.html">building.md</a>. <a href="glossary.html">glossary.md</a> catalogues all surviving original names and headers.</p>
+<ul>
+<li><strong>Entry point:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S#L24"><code>_start</code></a> at <code>0x00200008</code></li>
+<li><strong>SDK version tags:</strong> <code>PsIIlibgraph14</code>, <code>PsIIlibpad  143</code>, <code>PsIIlibcdvd 144</code>, <code>PsIIlibmpeg 14</code>, <code>PsIIlibipu  14</code>, and <code>PsIIlibkernl144</code> (<a href="findings.html">findings.md</a>)</li>
+<li><strong>Linker symbols:</strong> <code>_gp = 0x002ba3f0</code>, <code>_fbss = 0x002b2f80</code>, <code>_end = end = 0x006f0e54</code>, <code>_stack = 0x01f00000</code>, <code>_stack_size = 0x00100000</code>, <code>_heap_size = 0xffffffff</code></li>
+</ul>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Section</th><th>Range</th><th class="align-right">Size (B)</th><th>Content</th></tr>
+</thead>
+<tbody>
+<tr><td><code>.text</code></td><td><code>0x00200000</code>–<code>0x0026627c</code></td><td class="align-right">418,428</td><td>2,269 routines plus 4,096 bytes of zero alignment fill</td></tr>
+<tr><td><code>.reginfo</code></td><td><code>0x0026627c</code>–<code>0x00266294</code></td><td class="align-right">24</td><td>Register mask and <code>$gp</code> value (non-alloc)</td></tr>
+<tr><td><code>.data</code></td><td><code>0x00266300</code>–<code>0x002a1460</code></td><td class="align-right">242,016</td><td>Initialized data with folded <code>.eh_frame</code> (123 CIEs: 116 game, 7 runtime), <code>.ctors</code>, and <code>.dtors</code></td></tr>
+<tr><td><code>.rodata</code></td><td><code>0x002a1480</code>–<code>0x002b18a0</code></td><td class="align-right">66,592</td><td>Strings, RTTI type names, virtual tables, constant tables, jump tables</td></tr>
+<tr><td><code>.rdata</code></td><td><code>0x002b1900</code>–<code>0x002b1ae8</code></td><td class="align-right">488</td><td>VU0 microcode (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu0_microcode.vsm"><code>src/graphics/pgl/vu0_microcode.vsm</code></a>, 61 8-byte instruction pairs)</td></tr>
+<tr><td><code>.gcc_except_table</code></td><td><code>0x002b1b00</code>–<code>0x002b2384</code></td><td class="align-right">2,180</td><td>C++ exception unwinding tables</td></tr>
+<tr><td><code>.lit4</code></td><td><code>0x002b2400</code>–<code>0x002b2690</code></td><td class="align-right">656</td><td><code>$gp</code>-addressed single-precision float literals</td></tr>
+<tr><td><code>.sdata</code></td><td><code>0x002b2700</code>–<code>0x002b2f28</code></td><td class="align-right">2,088</td><td><code>$gp</code>-addressed small initialized data</td></tr>
+<tr><td><code>.sbss</code></td><td><code>0x002b2f80</code>–<code>0x002b3084</code></td><td class="align-right">260</td><td><code>$gp</code>-addressed small uninitialized data and base-class RTTI descriptors</td></tr>
+<tr><td><code>.bss</code></td><td><code>0x002b3100</code>–<code>0x006f0e54</code></td><td class="align-right">4,447,572</td><td>Uninitialized storage, including the two 2 MiB DMA packet buffers</td></tr>
+</tbody>
+</table>
+</div>
+<p>There is no dedicated section for VU1 microcode. <code>gVu1Microcode</code> (9,176 bytes, 1,147 instruction pairs, authored in
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu1_microcode.vsm"><code>src/graphics/pgl/vu1_microcode.vsm</code></a>) is assembled and LCG-scrambled into <code>.data</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>)
+and decoded by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L701"><code>pglInit()</code></a> (<a href="systems--renderer.html">the renderer</a>).</p>
+<h2 id="code-layout">Code layout</h2>
+<p>The executable links 259 domain, SDK, and library translation units (zero synthetic <code>src/data/</code> files). Every section preserves link order.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Range</th><th>Flags</th><th class="align-right">Units</th><th>Content</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x00200000</code>–<code>0x002000c0</code></td><td><code>-mabi=eabi</code></td><td class="align-right">1</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S"><code>src/app/crt0.S</code></a></td></tr>
+<tr><td><code>0x002000c0</code>–<code>0x00200128</code></td><td><code>-O1 -G8</code></td><td class="align-right">1</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libgcc/crtbegin.c"><code>src/lib/libgcc/crtbegin.c</code></a> (<code>.eh_frame</code> registration)</td></tr>
+<tr><td><code>0x00200128</code>–<code>0x00201178</code></td><td><code>-O2 -G8</code></td><td class="align-right">5</td><td><strong>Boot and frame loop:</strong> <code>main.cpp</code>, <code>opening_image.cpp</code>, <code>dma_buffers.cpp</code>, <code>game_object.cpp</code>, <code>sound_banks.cpp</code></td></tr>
+<tr><td><code>0x00201178</code>–<code>0x00213034</code></td><td><code>-O2 -G8</code></td><td class="align-right">20</td><td><strong>Menu and attract movie:</strong> <code>top_menu.cpp</code>, <code>taiken_sequence.cpp</code>, <code>menu_range.cpp</code>, menu widget units, <code>showroom.cpp</code>, <code>menu_movie.cpp</code>, <code>menu_object.cpp</code>, <code>menu_script.cpp</code>, <code>menu_stub.cpp</code>, <code>attract_movie.cpp</code></td></tr>
+<tr><td><code>0x00213038</code>–<code>0x00219878</code></td><td><code>-O2 -G8</code></td><td class="align-right">15</td><td><strong>Race presentation:</strong> <code>race_base.cpp</code>, <code>race_festival.cpp</code>, <code>entry_list.cpp</code>, <code>race_entry.cpp</code>, <code>entry_sound.cpp</code>, <code>entry_factory.cpp</code>, <code>race_input.cpp</code>, <code>race_pause.cpp</code>, <code>course_loader.cpp</code>, <code>course_surface.cpp</code>, <code>texture_pool.cpp</code>, <code>course_background.cpp</code>, <code>background_quad.cpp</code>, <code>race_display.cpp</code>, <code>race_hud.cpp</code></td></tr>
+<tr><td><code>0x00219878</code>–<code>0x0022ec78</code></td><td><code>-O2 -G8</code></td><td class="align-right">45</td><td><strong>Simulation:</strong> fixed-point math, car setup, AI lines, drivetrain, tyres, suspension, collisions, timing, and race step</td></tr>
+<tr><td><code>0x0022ec78</code>–<code>0x0022fd5c</code></td><td><code>-O2 -G8</code></td><td class="align-right">7</td><td><strong>Cameras:</strong> <code>camera_base.cpp</code>, <code>race_camera.cpp</code>, <code>automobile_camera.cpp</code>, <code>course_camera.cpp</code>, <code>camera_switcher.cpp</code>, <code>simple_camera.cpp</code>, <code>menu_car_camera.cpp</code></td></tr>
+<tr><td><code>0x0022fd60</code>–<code>0x00232250</code></td><td><code>-O2 -G8</code></td><td class="align-right">5</td><td><strong>Sound driver:</strong> <code>sequencer.c</code>, <code>voice_update.c</code>, <code>sound_voice.S</code>, <code>sound_voice_params.cpp</code>, <code>bank_upload.c</code></td></tr>
+<tr><td><code>0x00232250</code>–<code>0x0023552c</code></td><td><code>-O2 -G8</code></td><td class="align-right">15</td><td><strong>Input, files, display, and models:</strong> <code>pad_manager.cpp</code>, <code>control.cpp</code>, <code>pad_port.cpp</code>, <code>font.cpp</code>, <code>unit_arena.cpp</code>, <code>volume_read.cpp</code>, <code>disc_read.cpp</code>, <code>volume_directory.cpp</code>, <code>display.cpp</code>, <code>background_surface.cpp</code>, <code>buffer_pool.cpp</code>, <code>car_model.cpp</code>, <code>model_submit.cpp</code>, <code>mesh_submit.cpp</code>, <code>material_callback.cpp</code></td></tr>
+<tr><td><code>0x00235530</code>–<code>0x0023b548</code></td><td><code>-O2 -G8</code></td><td class="align-right">7</td><td><strong>Movie player and race particles:</strong> <code>tmpmpeg.cpp</code>, <code>display_mpeg_path2.cpp</code>, <code>display_mpeg_path3.cpp</code>, <code>cdvd_stream.cpp</code>, <code>movie_demux.c</code>, <code>movie_audio_transfer.c</code>, <code>videodec.c</code> (tail holds race particles and lens flares)</td></tr>
+<tr><td><code>0x0023b710</code>–<code>0x00246464</code></td><td><code>-O2 -G8</code></td><td class="align-right">34</td><td><strong>Graphics library:</strong> <code>pglu_sprites.c</code>, <code>pglu_textures.c</code>, 31 <code>pgl_*.c</code> units, and <code>pglu_vu0.S</code></td></tr>
+<tr><td><code>0x00246468</code>–<code>0x00247a0c</code></td><td><code>-O2 -G8</code></td><td class="align-right">4</td><td><strong>Polyphony runtime (<code>pdistd</code>):</strong> <code>allocator.cpp</code>, <code>print_format.cpp</code>, <code>sprintf.cpp</code>, <code>vsprintf.cpp</code></td></tr>
+<tr><td><code>0x00247a10</code>–<code>0x0025225c</code></td><td><code>-O2 -G8</code></td><td class="align-right">12</td><td><strong>SDK 1.4.4 device libraries:</strong> <code>libpad.c</code>, <code>cdvd_rpc.c</code>, <code>mpeg_stream.c</code>–<code>mpeg_picture.c</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libmpeg/mm.s"><code>src/lib/libmpeg/mm.s</code></a>, <code>libipu.c</code>, <code>sound_rpc.c</code>, <code>sound_command.c</code></td></tr>
+<tr><td><code>0x00252260</code>–<code>0x00253f88</code></td><td><code>-O2 -G0</code></td><td class="align-right">15</td><td><strong><code>libm</code>:</strong> <code>fdlibm</code> single-precision math</td></tr>
+<tr><td><code>0x00253f88</code>–<code>0x00259dec</code></td><td><code>-O2 -G0</code></td><td class="align-right">15</td><td><strong><code>libgcc</code>:</strong> 64-bit integer, soft-float, exception unwinding, <code>operator new</code>/<code>delete</code>, and RTTI</td></tr>
+<tr><td><code>0x00259df0</code>–<code>0x00260534</code></td><td><code>-O2 -G0</code></td><td class="align-right">37</td><td><strong><code>libc</code>:</strong> <code>newlib</code> stdio, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/malloc.c#L26"><code>malloc</code></a>/<code>dtoa</code>, reentrancy stubs, R5900 string/memory assembly, and two <code>libm</code> units</td></tr>
+<tr><td><code>0x00260540</code>–<code>0x00264e2c</code></td><td><code>-O2 -G0</code></td><td class="align-right">8</td><td><strong>SDK 1.4.4 kernel tail:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libkernl/klib.s"><code>src/lib/libkernl/klib.s</code></a>, <code>sif_cache.s</code>, <code>kernel_runtime.c</code>, <code>kernel_io.c</code>, <code>sif_command.c</code>, <code>sif_dispatch.c</code>, <code>sif_rpc.c</code>, <code>file_rpc.c</code></td></tr>
+<tr><td><code>0x00264e30</code>–<code>0x0026627c</code></td><td><code>-O2 -G0</code></td><td class="align-right">6</td><td>Five remaining <code>libgcc</code> arithmetic units and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/machine/strncpy.s"><code>src/lib/libc/machine/strncpy.s</code></a></td></tr>
+</tbody>
+</table>
+</div>
+<p>The 45 C++ simulation units partition by role:</p>
+<ul>
+<li><strong>Fixed-point arithmetic and curves:</strong> <code>axis_q12.cpp</code>, <code>distance_approx.cpp</code>, <code>curve_table.cpp</code>, <code>curve_short.cpp</code>, <code>curve_pair.cpp</code> (core fixed-point helpers stand at the start of <code>car_setup.cpp</code>).</li>
+<li><strong>Specification conversion:</strong> <code>model_setup.cpp</code>, <code>car_setup.cpp</code>, <code>engine_performance.cpp</code>, <code>transmission.cpp</code>, <code>gear_ratios.cpp</code>, <code>tire_dimensions.cpp</code>, <code>feedback_curve.cpp</code>, <code>vehicle_settings.cpp</code>, <code>vehicle_init.cpp</code>.</li>
+<li><strong>AI lines and driving aids:</strong> <code>enemy_line.cpp</code>, <code>ai_line_control.cpp</code>, <code>ai_driver.cpp</code>, <code>steering_assist.cpp</code>, <code>gear_shift.cpp</code>, <code>wheel_slip.cpp</code>, <code>wheel_contact_gain.cpp</code>.</li>
+<li><strong>Forces, suspension, and motion:</strong> <code>aero.cpp</code>, <code>engine_limits.cpp</code>, <code>differential.cpp</code>, <code>drivetrain.cpp</code>, <code>wheel_direction.cpp</code>, <code>tire_response.cpp</code>, <code>suspension.cpp</code>, <code>body_corners.cpp</code>, <code>wheel_offsets.cpp</code>, <code>wheel_magnitude.cpp</code>, <code>wheel_motion.cpp</code>, <code>suspension_motion.cpp</code>.</li>
+<li><strong>Feedback, collisions, and race step:</strong> <code>steering_feedback.cpp</code>, <code>angle_step.cpp</code>, <code>car_proximity.cpp</code>, <code>course_sweep.cpp</code>, <code>collision_grid.cpp</code>, <code>collision_step.cpp</code>, <code>lap_time.cpp</code>, <code>race_gaps.cpp</code>, <code>race_order.cpp</code>, <code>race_timing.cpp</code>, <code>race_step.cpp</code>, and <code>vehicle_stubs.cpp</code> (four constant-zero rule queries).</li>
+</ul>
+<h2 id="data-layout">Data layout</h2>
+<p>Every initialized and zero-initialized data object lives in its owning translation unit; linker-ordered <code>SHN_COMMON</code>
+symbols (all 69 RTTI descriptors, <code>errno</code>, <code>gPglContext</code>, and <code>gPglDisplay</code>) are placed directly by
+the linker via <code>commons_order</code>, <code>common_clamp_align_to_size</code>, and <code>small_common_limit</code> declared under
+<code>config/gt2000/</code>.</p>
+<p><strong><code>.data</code></strong> (interleaved with the folded <code>.eh_frame</code> tables):</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Start</th><th>Owner</th><th>Content</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x00266300</code></td><td>linker (<code>[toolchain.owned_link.collect2]</code>)</td><td>Static constructor, destructor, and <code>.eh_frame</code> pointer tables</td></tr>
+<tr><td><code>0x002667a8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/dma_buffers.cpp"><code>src/app/dma_buffers.cpp</code></a></td><td>16-byte <code>DmaPacketBuffers</code> (<code>g_dmaPacketBuffers</code>; the two 2 MiB backing buffers live in <code>.bss</code>)</td></tr>
+<tr><td><code>0x00266988</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/sound_banks.cpp"><code>src/app/sound_banks.cpp</code></a></td><td>Sound bank paths and state descriptors</td></tr>
+<tr><td><code>0x00266bc8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp"><code>src/menu/top_menu.cpp</code></a></td><td><code>g_menuObjectHeap</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/pdistd.h#L10"><code>pdistd::Allocator</code></a>)</td></tr>
+<tr><td><code>0x002693b8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp"><code>src/menu/showroom.cpp</code></a></td><td><code>g_menuShowroom</code> (1,304 bytes) and showroom light vectors</td></tr>
+<tr><td><code>0x00269b48</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_movie.cpp"><code>src/menu/menu_movie.cpp</code></a></td><td><code>g_menuMovie</code> state</td></tr>
+<tr><td><code>0x00269e48</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_drawables.cpp"><code>src/menu/menu_drawables.cpp</code></a></td><td><code>g_menuShapeDrawers</code> member-function descriptors</td></tr>
+<tr><td><code>0x0026a640</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_object.cpp"><code>src/menu/menu_object.cpp</code></a></td><td><code>g_menuObjectRoot</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/gt2k_menu.h#L98"><code>gt2k_menu::ObjectRoot</code></a>)</td></tr>
+<tr><td><code>0x0026aa90</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_script.cpp"><code>src/menu/menu_script.cpp</code></a></td><td><code>kMenuScriptHandlers</code> (24 × 8-byte member-function descriptors)</td></tr>
+<tr><td><code>0x0026af20</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_stub.cpp"><code>src/menu/menu_stub.cpp</code></a></td><td><code>g_menuRenderState</code></td></tr>
+<tr><td><code>0x0026b1f0</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp"><code>src/race/course_loader.cpp</code></a></td><td><code>g_courseArena</code> (<code>UnitArena&lt;64&gt;</code>)</td></tr>
+<tr><td><code>0x0026b4f8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp"><code>src/race/course_surface.cpp</code></a></td><td><code>g_mountCameras</code> camera-mount table</td></tr>
+<tr><td><code>0x0026c268</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp"><code>src/race/race_input.cpp</code></a></td><td><code>g_emptyRaceInputRecord</code> (12 zero bytes for exhausted replay reads)</td></tr>
+<tr><td><code>0x0026c708</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_pause.cpp"><code>src/race/race_pause.cpp</code></a></td><td>Pause-menu geometry and text positions</td></tr>
+<tr><td><code>0x0026c890</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_festival.cpp"><code>src/race/race_festival.cpp</code></a></td><td>Race scene lighting vectors</td></tr>
+<tr><td><code>0x0026ccf0</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/background_quad.cpp"><code>src/race/background_quad.cpp</code></a></td><td>Environment-map face geometry (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/environment_map_data.inc"><code>include/race/environment_map_data.inc</code></a>)</td></tr>
+<tr><td><code>0x0026dbd0</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/hud/race_hud.cpp"><code>src/hud/race_hud.cpp</code></a></td><td>Tachometer face, position strip (<code>g_positionPixels</code>), and HUD vertices (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/hud/race_hud_data.inc"><code>include/hud/race_hud_data.inc</code></a>)</td></tr>
+<tr><td><code>0x0028e108</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/feedback_curve.cpp"><code>src/physics/feedback_curve.cpp</code></a></td><td>Environment surface, air, and wall constants</td></tr>
+<tr><td><code>0x0028e880</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line_names.cpp"><code>src/ai/enemy_line_names.cpp</code></a></td><td><code>g_courseLineNames</code></td></tr>
+<tr><td><code>0x0028e8b8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp"><code>src/ai/enemy_line.cpp</code></a></td><td><code>g_courseLineFallbackOrder</code></td></tr>
+<tr><td><code>0x0028eb50</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/steering_feedback.cpp"><code>src/physics/steering_feedback.cpp</code></a></td><td>Tire sound and smoke tables</td></tr>
+<tr><td><code>0x0028f000</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/gear_ratios.cpp"><code>src/physics/gear_ratios.cpp</code></a></td><td>Gear spacing ratios</td></tr>
+<tr><td><code>0x0028f12c</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/default_race_settings.cpp"><code>src/physics/default_race_settings.cpp</code></a></td><td><code>g_defaultRaceSettings</code> (starts at <code>0x0028f130</code>, four bytes into the unit)</td></tr>
+<tr><td><code>0x0028f188</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_settings.cpp"><code>src/physics/vehicle_settings.cpp</code></a></td><td>AI driver parameter presets</td></tr>
+<tr><td><code>0x0028f318</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_driver.cpp"><code>src/ai/ai_driver.cpp</code></a></td><td>AI steering and pedal response tables</td></tr>
+<tr><td><code>0x002910c8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp"><code>src/race/race_step.cpp</code></a></td><td><code>g_raceCarSpecs</code> (14 × 448 bytes), <code>g_sineTable</code>, and <code>g_cosineTable</code> (22,656 bytes total)</td></tr>
+<tr><td><code>0x00297408</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sequencer.c"><code>src/sound/sequencer.c</code></a></td><td><code>g_soundVoiceState</code>, <code>g_sequencer</code>, and <code>g_soundSineTable</code></td></tr>
+<tr><td><code>0x0029a500</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/bank_upload.c"><code>src/sound/bank_upload.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/pad_manager.cpp"><code>src/system/pad_manager.cpp</code></a></td><td>SPU2 common mixer attributes (<code>g_soundCommonAttributes</code>) and controller manager state (<code>g_controllerManager</code>, <code>g_idleControl</code>)</td></tr>
+<tr><td><code>0x0029ab10</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/font.cpp"><code>src/graphics/font.cpp</code></a></td><td><code>g_gameFont</code></td></tr>
+<tr><td><code>0x0029b418</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/car_model.cpp"><code>src/graphics/car_model.cpp</code></a></td><td><code>g_carColorCounts</code>, <code>g_carDefaultColors</code>, and brake-light emission</td></tr>
+<tr><td><code>0x0029b7f8</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/mesh_submit.cpp"><code>src/graphics/mesh_submit.cpp</code></a></td><td>Reflection highlight diffuse colour</td></tr>
+<tr><td><code>0x0029bc28</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/tmpmpeg.cpp"><code>src/movie/tmpmpeg.cpp</code></a></td><td><code>g_mpegVoBuf</code>, <code>g_mpegVideoDec</code>, and <code>g_mpegAudioDec</code></td></tr>
+<tr><td><code>0x0029c630</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>, <code>pgl_*.c</code>, <code>pglu_vu0.S</code></td><td><code>gPgluState</code>, encrypted <code>gVu1Microcode</code>, DMA channel pointers, Taylor sine coefficients, and GS register tables</td></tr>
+<tr><td><code>0x0029ef58</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libpad/libpad.c"><code>src/sdk/libpad/libpad.c</code></a>, <code>cdvd_rpc.c</code>, <code>mpeg_*.c</code>, <code>libipu.c</code>, <code>sound_rpc.c</code></td><td><code>libpad</code>, <code>libcdvd</code>, <code>libmpeg</code>, <code>libipu</code>, and sound/stream RPC client state</td></tr>
+<tr><td><code>0x002a0cd0</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/reent/impure.c"><code>src/lib/libc/reent/impure.c</code></a></td><td><code>newlib</code> <code>_impure_ptr</code> state</td></tr>
+<tr><td><code>0x002a1430</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/kernel_runtime.c"><code>src/sdk/libkernl/kernel_runtime.c</code></a></td><td><code>gLibkernlVersion</code> (<code>&quot;PsIIlibkernl144&quot;</code>) and <code>libkernl</code> runtime flags</td></tr>
+</tbody>
+</table>
+</div>
+<p>All <code>.data</code>, <code>.rodata</code>, <code>.lit4</code>, <code>.sdata</code>, <code>.sbss</code>, <code>.bss</code>, and <code>SHN_COMMON</code> storage, C++ virtual tables, RTTI type
+descriptors and names, and global constructors live directly inside their owning C/C++ translation units, alongside
+five standalone domain data/frame/microcode units (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line_names.cpp"><code>src/ai/enemy_line_names.cpp</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/default_race_settings.cpp"><code>src/physics/default_race_settings.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/pad_stick_response.cpp"><code>src/system/pad_stick_response.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/allocator_frames.cpp"><code>src/system/allocator_frames.cpp</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu0_microcode.vsm"><code>src/graphics/pgl/vu0_microcode.vsm</code></a>). No synthetic <code>src/data/</code> files remain.</p>
+<h2 id="unit-boundary-evidence">Unit boundary evidence</h2>
+<ul>
+<li><strong>C++ <code>.eh_frame</code> tables:</strong> each C++ translation unit emits one CIE and one FDE range in <code>.data</code>, fixing exact start and end boundaries for 116 game units and 7 runtime units.</li>
+<li><strong>Runtime archives:</strong> <code>newlib</code>, <code>libgcc</code>, <code>libm</code>, and <code>libkernl</code> boundaries match the object members of the period Sony EB-S8220 and Runtime Library archives.</li>
+<li><strong>Embedded filenames:</strong> assertions and diagnostics name <code>tmpmpeg.cxx</code>, <code>videodec.c</code>, and <code>vsprintf.cxx</code>.</li>
+<li><strong>Inferred C and assembly seams:</strong> unit boundaries inside the sound driver (<code>0x0022fd60</code>–<code>0x00232250</code>), movie player C units, PGL/PGLU (<code>0x0023785c</code>–<code>0x00246464</code>), and SDK device modules (<code>0x00247a10</code>–<code>0x0025225c</code>) follow call graphs, data placement order, and inter-unit alignment.</li>
+</ul>
+<h2 id="code-lineage">Code lineage</h2>
+<p>Direct structural correspondences link the vehicle physics, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a>, sector timing, and 24-voice sound allocator
+(<code>sound_voice.S</code>) to the PlayStation release of <em>Gran Turismo 2</em> (1999); see <a href="findings.html">findings.md</a> for the two
+verified code-level matches.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="../index.html">&larr; Title page</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="formats.html">2. File formats &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

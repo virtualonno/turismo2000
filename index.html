@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gran Turismo 2000 | matching decompilation and disassembly | PlayStation 2</title>
+<meta name="description" content="Gran Turismo 2000 (PS2, 2000) 100% matching decompilation and disassembly: PAPX_902.03 and all 6 disc IOP IRX modules byte-exact">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Gran Turismo 2000 | matching decompilation and disassembly | PlayStation 2">
+<meta property="og:description" content="Gran Turismo 2000 (PS2, 2000) 100% matching decompilation and disassembly: PAPX_902.03 and all 6 disc IOP IRX modules byte-exact">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Gran Turismo 2000 | matching decompilation and disassembly | PlayStation 2">
+<meta name="twitter:description" content="Gran Turismo 2000 (PS2, 2000) 100% matching decompilation and disassembly: PAPX_902.03 and all 6 disc IOP IRX modules byte-exact">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"SoftwareSourceCode","name":"Gran Turismo 2000 | matching decompilation and disassembly | PlayStation 2","description":"Gran Turismo 2000 (PS2, 2000) 100% matching decompilation and disassembly: PAPX_902.03 and all 6 disc IOP IRX modules byte-exact","url":"https://virtualonno.github.io/turismo2000/","codeRepository":"https://github.com/virtualonno/turismo2000","image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","keywords":"gran-turismo-2000, gt2000, gran-turismo, decomp, decompilation, matching-decompilation, reverse-engineering, playstation-2, ps2, emotion-engine, r5900, mips, cpp, c, game-preservation","dateModified":"2027-01-01T20:06:14Z"},{"@type":"WebSite","name":"Gran Turismo 2000 | matching decompilation and disassembly | PlayStation 2","url":"https://virtualonno.github.io/turismo2000/"}]}</script>
+<link rel="stylesheet" href="book/style.css">
+</head>
+<body>
+<main class="page">
+<header class="maketitle">
+<h1 id="turismo-2000">Gran Turismo 2000 (Taikenban)</h1>
+<p class="doc-subtitle">Matching decompilation and disassembly &middot; PlayStation 2 &middot; 2027-01-01</p>
+<p class="doc-repo"><a href="https://github.com/virtualonno/turismo2000">github.com/virtualonno/turismo2000</a></p>
+<p class="doc-edition"><a href="book/complete.html">Single-page / print edition</a></p>
+</header>
+<section class="doc-preamble prose">
+<p>A matching decompilation and disassembly of <strong>Gran Turismo 2000</strong> (<em>グランツーリスモ2000</em>, Polyphony Digital / Sony Computer Entertainment) for PlayStation 2. This is the Japanese PlayStation Festival 2000 Taikenban from February 2000. The source rebuilds all seven executable images on the disc — the Emotion Engine main executable (<code>PAPX_902.03</code>), Polyphony Digital’s custom IOP CD audio streaming module (<code>CDSTREAM.IRX</code>), and all five Sony SDK 1.4.4 IOP drivers (<code>SIO2MAN.IRX</code>, <code>PADMAN.IRX</code>, <code>LIBSD.IRX</code>, <code>SDRDRV.IRX</code>, and <code>RSPU2DRV.IRX</code>) — in C++, C, and R5900/VU0 assembly.</p>
+</section>
+<nav class="toc" aria-label="Table of contents">
+<h2 id="contents">Contents</h2>
+<p class="toc-part">Reference</p>
+<ol class="toc-list">
+<li><a href="book/program-map.html"><span class="toc-title">Program map</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">1</span></a></li>
+<li><a href="book/formats.html"><span class="toc-title">File formats</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">2</span></a></li>
+<li><a href="book/history.html"><span class="toc-title">Executables and IOP drivers</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">3</span></a></li>
+</ol>
+<p class="toc-part">Systems</p>
+<p class="toc-subpart">Platform and runtime</p>
+<ol class="toc-list">
+<li><a href="book/systems--boot-and-memory.html"><span class="toc-title">Boot and memory</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">4</span></a></li>
+<li><a href="book/systems--iop-and-rpc.html"><span class="toc-title">IOP and RPC</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">5</span></a></li>
+<li><a href="book/systems--disc-and-volume.html"><span class="toc-title">Disc and volume</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">6</span></a></li>
+<li><a href="book/systems--display.html"><span class="toc-title">Display and DMA</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">7</span></a></li>
+<li><a href="book/systems--controllers.html"><span class="toc-title">Controllers</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">8</span></a></li>
+<li><a href="book/systems--text-and-formatting.html"><span class="toc-title">Text and formatting</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">9</span></a></li>
+</ol>
+<p class="toc-subpart">Menu and presentation</p>
+<ol class="toc-list">
+<li><a href="book/systems--menu-flow.html"><span class="toc-title">Menu flow</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">10</span></a></li>
+<li><a href="book/systems--menu-objects-and-scripts.html"><span class="toc-title">Menu objects and scripts</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">11</span></a></li>
+<li><a href="book/systems--showroom.html"><span class="toc-title">Showroom</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">12</span></a></li>
+<li><a href="book/systems--renderer.html"><span class="toc-title">3D renderer</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">13</span></a></li>
+<li><a href="book/systems--meshes-and-reflections.html"><span class="toc-title">Meshes and reflections</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">14</span></a></li>
+<li><a href="book/systems--race-effects.html"><span class="toc-title">Race effects</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">15</span></a></li>
+<li><a href="book/systems--race-hud.html"><span class="toc-title">Race HUD</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">16</span></a></li>
+</ol>
+<p class="toc-subpart">Race and simulation</p>
+<ol class="toc-list">
+<li><a href="book/systems--festival-and-replay.html"><span class="toc-title">Festival and replay</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">17</span></a></li>
+<li><a href="book/systems--timing-and-order.html"><span class="toc-title">Timing and order</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">18</span></a></li>
+<li><a href="book/systems--car-setup.html"><span class="toc-title">Car setup</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">19</span></a></li>
+<li><a href="book/systems--drivetrain-and-grip.html"><span class="toc-title">Drivetrain and grip</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">20</span></a></li>
+<li><a href="book/systems--body-motion-and-feedback.html"><span class="toc-title">Body motion and feedback</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">21</span></a></li>
+<li><a href="book/systems--course-and-surface.html"><span class="toc-title">Course and surface</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">22</span></a></li>
+<li><a href="book/systems--collisions-and-proximity.html"><span class="toc-title">Collisions and proximity</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">23</span></a></li>
+<li><a href="book/systems--driver-lines-and-recovery.html"><span class="toc-title">Driver lines and recovery</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">24</span></a></li>
+<li><a href="book/systems--cameras.html"><span class="toc-title">Cameras</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">25</span></a></li>
+</ol>
+<p class="toc-subpart">Sound and moving pictures</p>
+<ol class="toc-list">
+<li><a href="book/systems--sound.html"><span class="toc-title">Sound</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">26</span></a></li>
+<li><a href="book/systems--banks-sequencer-and-stream.html"><span class="toc-title">Banks, sequencer, and stream</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">27</span></a></li>
+<li><a href="book/systems--movie-player.html"><span class="toc-title">Movie player</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">28</span></a></li>
+<li><a href="book/systems--mpeg-and-ipu.html"><span class="toc-title">MPEG and IPU</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">29</span></a></li>
+<li><a href="book/systems--movie-display.html"><span class="toc-title">Movie display</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">30</span></a></li>
+</ol>
+<p class="toc-part">Investigations and findings</p>
+<ol class="toc-list">
+<li><a href="book/findings.html"><span class="toc-title">Preservation findings</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">31</span></a></li>
+</ol>
+<p class="toc-part">Appendices</p>
+<ol class="toc-list">
+<li><a href="book/building.html"><span class="toc-title">Building and toolchain</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">A</span></a></li>
+<li><a href="book/names.html"><span class="toc-title">Naming conventions and provenance</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">B</span></a></li>
+<li><a href="book/assembly.html"><span class="toc-title">Assembly</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">C</span></a></li>
+<li><a href="book/kept-constructs.html"><span class="toc-title">Kept compiler constructs</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">D</span></a></li>
+<li><a href="book/glossary.html"><span class="toc-title">Glossary and naming rules</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">E</span></a></li>
+</ol>
+<p class="toc-part">Index</p>
+<ol class="toc-list">
+<li><a href="book/index-symbols.html"><span class="toc-title">Symbol index</span><span class="toc-dots" aria-hidden="true"></span><span class="toc-num">Idx</span></a></li>
+</ol>
+</nav>
+<section class="verification-ledger prose" aria-label="Verification">
+<h2>Verification</h2>
+<div class="table-wrap">
+<table>
+<thead><tr><th>Axis</th><th>Status</th><th>Measured scope</th></tr></thead>
+<tbody>
+<tr><td>Source matching</td><td class="ledger-status">verified</td><td>2,945 / 2,945 routines; 559,388 / 559,388 code bytes exact</td></tr>
+<tr><td>Linked-image parity</td><td class="ledger-status">verified</td><td>7 / 7 executables; 954,078 / 954,078 bytes identical</td></tr>
+<tr><td>Runtime parity</td><td class="ledger-status">verified</td><td>2 / 2 declared scenarios match retail in lockstep (1,489 steps compared)</td></tr>
+<tr><td>Symbol naming</td><td class="ledger-status">partial</td><td>2,893 / 2,945 routines; 924 / 933 data; 517 / 530 types named</td></tr>
+</tbody>
+</table>
+</div>
+</section>
+<section class="figures" aria-label="Figures">
+<figure class="plate">
+<a href="assets/progress.png"><img src="assets/progress.png" alt="Matching progress" loading="eager"></a>
+<figcaption><strong>Figure 1:</strong> Matching progress.</figcaption>
+</figure>
+<figure class="plate">
+<a href="assets/naming.png"><img src="assets/naming.png" alt="Symbol naming" loading="lazy"></a>
+<figcaption><strong>Figure 2:</strong> Symbol naming.</figcaption>
+</figure>
+</section>
+<article class="prose doc-body">
+<h2 id="source-composition-and-verification">Source composition and verification</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Measure</th><th>Result</th></tr>
+</thead>
+<tbody>
+<tr><td>Compiled C/C++ source units</td><td><code>482/497</code> (<code>97.0%</code>): 118 EE <code>.c</code>, 238 IOP <code>.c</code> across all six <code>.IRX</code> modules, 6 <code>.cc</code>, 120 <code>.cpp</code></td></tr>
+<tr><td>Retained game <code>.S</code> units</td><td><code>3/497</code>: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S"><code>src/app/crt0.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S"><code>src/sound/sound_voice.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S"><code>src/graphics/pgl/pglu_vu0.S</code></a></td></tr>
+<tr><td>Standard-library/runtime <code>.s</code> units</td><td><code>11/497</code>: 8 <code>libc</code>, 2 <code>libkernl</code>, 1 <code>libmpeg</code> unit (<code>0</code> IOP <code>.s</code> units)</td></tr>
+<tr><td>VU microcode assembly (<code>.vsm</code>)</td><td><code>1/497</code> linked unit (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu0_microcode.vsm"><code>src/graphics/pgl/vu0_microcode.vsm</code></a>, 61 pairs) + <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu1_microcode.vsm"><code>src/graphics/pgl/vu1_microcode.vsm</code></a> (1,147 pairs, assembled into generated <code>vu1_microcode_data.inc</code>); synthetic <code>src/data/</code> files: <code>0</code></td></tr>
+<tr><td>Hardware intrinsic boundary</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_vu0.h"><code>include/system/ee_vu0.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h"><code>include/system/ee_fpu.h</code></a> (including <code>cvt.w.s</code> helpers), <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_cpu.h"><code>include/system/ee_cpu.h</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_mmi.h"><code>include/system/ee_mmi.h</code></a>; <code>1</code> owner-reviewed <code>%F</code> inline-assembly block in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp"><code>src/system/print_format.cpp</code></a> documented in <a href="book/assembly.html">Assembly</a> (<code>0</code> unwrapped hardware, IOP, or linker-alias <code>__asm__</code> lines in C/C++ units)</td></tr>
+</tbody>
+</table>
+</div>
+<p>All seven disc executables (954,078 bytes across 2,945 routines) relink <strong>100% byte-exactly</strong> from source (<code>0</code> archive members, <code>0</code> differing bytes): <code>PAPX_902.03</code> (737,888 bytes from 259 EE objects), <code>CDSTREAM.IRX</code> (5,945 bytes, 1 IOP object), <code>SIO2MAN.IRX</code> (8,317 bytes, 1 IOP object), <code>LIBSD.IRX</code> (23,037 bytes, 17 IOP objects), <code>PADMAN.IRX</code> (39,429 bytes, 14 IOP objects), <code>SDRDRV.IRX</code> (6,201 bytes, 4 IOP objects), and <code>RSPU2DRV.IRX</code> (133,261 bytes, 201 IOP objects). A 256-byte relocation shift check passes on all seven executables with all relocations resolved. The rebuilt and retail <code>PAPX_902.03</code> executables also agree across both runtime lockstep scenarios (<code>2/2</code> equal, <code>1,489</code> steps, <code>1,207 / 2,269</code> live EE routines exercised across <code>8/8</code> disc files): <code>497</code> frames of <code>boot_title_japan</code> (cold boot to the title screen) and <code>992</code> frames of <code>tokyo_race_3d_japan</code> (cold boot through menus into live Tokyo R246 3D racing with acceleration, analog steering sweeps, braking, and active 3D rendering; a full multi-lap finish and standalone IOP emulation parity remain outside this suite).</p>
+<ul>
+<li>Disc serial: <code>PAPX-90203</code></li>
+<li><code>PAPX_902.03</code> SHA-256: <code>c9d86b21f27bb9d3fe6ccec4d75c41a7b4300c6163a66116ec24c64aabbc4949</code></li>
+<li><code>CDSTREAM.IRX</code> SHA-256: <code>7331d5442d93c40f6b230c572cc7070d18bbd12b3ff5b2ec433b2011f375c917</code></li>
+<li><code>SIO2MAN.IRX</code> SHA-256: <code>20817a0c28152d0339eb1ba9e6fefc369c8a1933ec57dfae27bf8cdfaf86ea72</code></li>
+<li><code>LIBSD.IRX</code> SHA-256: <code>9a2a3e969541cb38c60ab0c92a407e78528e214d26cb4d8fad76abc2a624c8b4</code></li>
+<li><code>PADMAN.IRX</code> SHA-256: <code>26994f512c4d4cd5e458a4d15dd672191ccc5f4735ead5891542252a3de72eb3</code></li>
+<li><code>SDRDRV.IRX</code> SHA-256: <code>6c43b8eaf0dcb706847968b8200aeda4e71dc38ae56f91e9b36498c1ba69695d</code></li>
+<li><code>RSPU2DRV.IRX</code> SHA-256: <code>774bcaf9bc6cca6712310363a7de63be31eed1ef120cb1a8ebc9e88aaebd58f2</code></li>
+</ul>
+<p>The EE game source is organized by domain under <code>src/app/</code>, <code>src/menu/</code>, <code>src/race/</code>, <code>src/hud/</code>, <code>src/physics/</code>, <code>src/ai/</code>, <code>src/camera/</code>, <code>src/sound/</code>, <code>src/movie/</code>, <code>src/graphics/</code>, and <code>src/system/</code>, with reconstructed Sony EE SDK 1.4.4 C modules under <code>src/sdk/</code> and upstream GNU/Sony runtime code under <code>src/lib/</code>. All six IOP modules live under <code>src/iop/</code> (<code>src/iop/cdstream/</code> for Polyphony Digital’s custom CD streamer and <code>src/iop/sdk/{sio2man,libsd,padman,sdrdrv,rspu2drv,libsnd2,libspu2}/</code> for the five Sony SDK 1.4.4 drivers) against clean-room headers in <code>include/iop/</code>. Target-specific EE hardware intrinsics (including the 41 <code>cvt.w.s</code> float-to-integer conversions) stay in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_vu0.h"><code>include/system/ee_vu0.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h"><code>include/system/ee_fpu.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_cpu.h"><code>include/system/ee_cpu.h</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_mmi.h"><code>include/system/ee_mmi.h</code></a>, leaving <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp"><code>src/system/print_format.cpp</code></a>’s single owner-reviewed <code>%F</code> widening block as the only <code>__asm__</code> statement in C/C++ source (documented with binary witnesses in <a href="book/assembly.html">Assembly</a>).</p>
+<p>Matching proves the output bytes, not the original source text or every name. The disc archive (<code>GT2K.VOL</code>), MPEG-2 <code>.PSS</code> movies, streamed race audio (<code>RACE.PCM</code>), and Sony’s IOP ROM replacement image (<code>IOPRP144.IMG</code>) remain on the original media. Run <code>sh build.sh --help</code> (and see <a href="book/building.html">Build and verification</a> and <code>config/gt2000/</code>) for standalone reproduction using the required period tools and external Sony SDK headers, and <a href="book/assembly.html">Assembly</a> for the provenance class and binary witness of every assembly unit. <code>.github/workflows/verify.yml</code> publishes the committed objdiff match report from verified local builds without compiling in CI.</p>
+<h2 id="technical-book--documentation">Technical Book &amp; Documentation</h2>
+<p>The book follows the frame thread from boot through the menu and race loops, with complete chapters covering the graphics, simulation, sound, and movie subsystems.</p>
+<ul>
+<li><a href="book/program-map.html">Program map</a></li>
+<li><a href="book/history.html">Executables and IOP drivers</a></li>
+<li><a href="book/building.html">Build and verification</a></li>
+<li><a href="book/formats.html">File formats</a></li>
+<li><a href="book/glossary.html">Glossary</a></li>
+<li><a href="book/findings.html">Preservation findings</a></li>
+<li><a href="book/names.html">Names and evidence</a></li>
+<li><a href="book/assembly.html">Assembly</a></li>
+<li><a href="book/kept-constructs.html">Compiler constructs</a></li>
+</ul>
+<h3 id="subsystem-chapters">Subsystem chapters</h3>
+<ul>
+<li><a href="book/systems--banks-sequencer-and-stream.html">Banks, sequencer, and stream</a></li>
+<li><a href="book/systems--body-motion-and-feedback.html">Body motion and feedback</a></li>
+<li><a href="book/systems--boot-and-memory.html">Boot and memory</a></li>
+<li><a href="book/systems--cameras.html">Cameras</a></li>
+<li><a href="book/systems--car-setup.html">Car setup</a></li>
+<li><a href="book/systems--collisions-and-proximity.html">Collisions and proximity</a></li>
+<li><a href="book/systems--controllers.html">Controllers</a></li>
+<li><a href="book/systems--course-and-surface.html">Course and surface</a></li>
+<li><a href="book/systems--disc-and-volume.html">Disc and volume</a></li>
+<li><a href="book/systems--display.html">Display and DMA</a></li>
+<li><a href="book/systems--driver-lines-and-recovery.html">Driver lines and recovery</a></li>
+<li><a href="book/systems--drivetrain-and-grip.html">Drivetrain and grip</a></li>
+<li><a href="book/systems--festival-and-replay.html">Festival and replay</a></li>
+<li><a href="book/systems--iop-and-rpc.html">IOP and RPC</a></li>
+<li><a href="book/systems--menu-flow.html">Menu flow</a></li>
+<li><a href="book/systems--menu-objects-and-scripts.html">Menu objects and scripts</a></li>
+<li><a href="book/systems--meshes-and-reflections.html">Meshes and reflections</a></li>
+<li><a href="book/systems--movie-display.html">Movie display</a></li>
+<li><a href="book/systems--movie-player.html">Movie player</a></li>
+<li><a href="book/systems--mpeg-and-ipu.html">MPEG and IPU</a></li>
+<li><a href="book/systems--race-effects.html">Race effects</a></li>
+<li><a href="book/systems--race-hud.html">Race HUD</a></li>
+<li><a href="book/systems--renderer.html">The renderer</a></li>
+<li><a href="book/systems--showroom.html">Showroom</a></li>
+<li><a href="book/systems--sound.html">Sound</a></li>
+<li><a href="book/systems--text-and-formatting.html">Text and formatting</a></li>
+<li><a href="book/systems--timing-and-order.html">Timing and order</a></li>
+</ul>
+<h2 id="licence">Licence</h2>
+<p>Original software: <strong>Gran Turismo 2000</strong> © 2000 Sony Computer Entertainment, developed by Polyphony Digital. No retail disc images, executables, Sony SDK archives, or compiler binaries are in this repository; original software and Sony&#39;s PlayStation SDK remain their respective owners&#39;.</p>
+<p>The material authored here (reconstructed source text, names, comments, documentation, and build configuration) is licensed under both the Viral Public License (<a href="https://github.com/virtualonno/turismo2000/blob/master/LICENSE-VPL">LICENSE-VPL</a>) and the Source Seppuku License (<a href="https://github.com/virtualonno/turismo2000/blob/master/LICENSE-SSL">LICENSE-SSL</a>). That grant covers only what is authored here; the original software and Sony&#39;s PlayStation SDK remain their respective owners&#39;.</p>
+</article>
+</main>
+</body>
+</html>

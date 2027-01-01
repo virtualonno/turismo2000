@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Assembly | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="PAPX_902.03 contains all 15 non-C/C++ linked source units in the repository: three game .S units, eleven standard-library/runtime .s units, and one VU0...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/assembly.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/assembly.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Assembly | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="PAPX_902.03 contains all 15 non-C/C++ linked source units in the repository: three game .S units, eleven standard-library/runtime .s units, and one VU0...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Assembly | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="PAPX_902.03 contains all 15 non-C/C++ linked source units in the repository: three game .S units, eleven standard-library/runtime .s units, and one VU0...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Assembly","description":"PAPX_902.03 contains all 15 non-C/C++ linked source units in the repository: three game .S units, eleven standard-library/runtime .s units, and one VU0...","url":"https://virtualonno.github.io/turismo2000/book/assembly.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Assembly","item":"https://virtualonno.github.io/turismo2000/book/assembly.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix C. Assembly</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix C</p>
+<h1 id="assembly">Assembly</h1>
+</header>
+<section class="chapter-lead">
+<p><code>PAPX_902.03</code> contains all 15 non-C/C++ linked source units in the repository: three game <code>.S</code> units, eleven
+standard-library/runtime <code>.s</code> units, and one VU0 <code>.vsm</code> microcode unit (plus the VU1 <code>.vsm</code> microcode source assembled
+into a generated include for <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>). The other 244 of 259 EE source units (<code>94.2%</code>: 118
+<code>.c</code>, 6 <code>.cc</code>, 120 <code>.cpp</code>) and all 238 IOP source units across the six <code>.IRX</code> modules (<code>0</code> IOP <code>.s</code> files, <code>0</code> IOP
+inline <code>__asm__</code>) are compiled C or C++ (<code>482/497</code> = <code>97.0%</code> across the full disc). The game inventory below classifies
+every retained non-library assembly unit by provenance; a matching byte stream alone does not prove that its original
+source was assembly.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#game-assembly-units-3-units">Game assembly units (3 units)</a></li>
+<li><a href="#standard-libraryruntime-assembly-11-units">Standard-library/runtime assembly (11 units)</a></li>
+<li><a href="#vector-unit-microcode-assembly-vsm">Vector Unit microcode assembly (.vsm)</a></li>
+<li><a href="#hardware-intrinsic-boundary">Hardware intrinsic boundary</a></li>
+<li><a href="#inline-assembly-where-c-has-a-syntax">Inline assembly where C has a syntax</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;C.&quot;;">
+<h2 id="game-assembly-units-3-units">Game assembly units (3 units)</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Unit</th><th>Category</th><th>Binary role and witness</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S"><code>src/app/crt0.S</code></a></td><td><code>abi_trampoline_or_crt</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S#L24"><code>_start</code></a> clears the 16-byte <code>.sbss</code>/<code>.bss</code> span, performs <code>SetupThread</code> and <code>SetupHeap</code> syscalls before entering <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L78"><code>main()</code></a>, then provides <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S#L82"><code>_exit</code></a> and <code>_root</code>; range <code>0x00200000</code>–<code>0x002000c0</code>.</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S"><code>src/sound/sound_voice.S</code></a></td><td><code>handwritten_asm_proven</code></td><td>The 24-voice driver (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S#L68"><code>allocateSoundVoice()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S#L177"><code>detachVoiceHandle()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S#L208"><code>stopSoundVoice()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S#L238"><code>startSoundVoice()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S#L279"><code>setVoicePitch()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S#L312"><code>setVoicePriority()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S#L342"><code>setVoiceVolume()</code></a>) retains the PlayStation R3000A load-delay <code>nop</code> schedule of Polyphony Digital&#39;s PS1 <em>Gran Turismo 2</em> resident voice driver and computes the widened 44-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L69"><code>SoundVoice</code></a> stride as <code>(4i + i) * 8 + 4i</code> in <code>$at</code>; range <code>0x00231b3c</code>–<code>0x00231ef8</code> (<a href="findings.html">findings.md</a>).</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S"><code>src/graphics/pgl/pglu_vu0.S</code></a></td><td><code>handwritten_asm_proven</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L258"><code>pgluMultMatrix()</code></a> (<code>0x002457dc</code>) branches into the middle of <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L244"><code>pgluMultiplyVuMatrix()</code></a> (<code>0x002457c4</code>), <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L463"><code>pgluTransformVector()</code></a> (<code>0x00245a20</code>) branches backward into shared setup before its own entry point, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L320"><code>pgluScaleInverseY()</code></a> (<code>0x0024589c</code>) falls directly through into <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L332"><code>pgluScale()</code></a> (<code>0x002458b0</code>), <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L44"><code>pgluSinCosDegrees()</code></a> returns sine and cosine in VU0 registers, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L495"><code>pgluTransformReflectionTexCoords()</code></a> loops with trapping <code>addi</code>, and the active 4×4 matrix persists in VU0 <code>vf28</code>–<code>vf31</code>; range <code>0x0024555c</code>–<code>0x00245c18</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S"><code>src/app/crt0.S</code></a> is an ABI/CRT startup unit, not a game algorithm. The two <code>handwritten_asm_proven</code> game units carry
+binary witnesses that ordinary <code>ee-gcc 2.9</code> C/C++ does not express as a single routine: cross-entry control flow,
+persistent VU0 coprocessor register state, trapping <code>addi</code> loops, and retained R3000A load-delay scheduling. All three
+game <code>.S</code> units use <code>#include &lt;regdef.h&gt;</code> with named GPRs (<code>0</code> numeric GPR operands). No game unit is classified as
+<code>compiler_unresolved</code>.</p>
+<h2 id="standard-libraryruntime-assembly-11-units">Standard-library/runtime assembly (11 units)</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Library area</th><th>Units</th><th>Provenance</th></tr>
+</thead>
+<tbody>
+<tr><td><code>src/lib/libc/machine/</code></td><td><code>memchr.s</code>, <code>memcpy.s</code>, <code>memmove.s</code>, <code>memset.s</code>, <code>strcmp.s</code>, <code>strcpy.s</code>, <code>strlen.s</code>, <code>strncpy.s</code></td><td><code>newlib</code> R5900 16-byte quadword string and memory routines.</td></tr>
+<tr><td><code>src/lib/libkernl/</code></td><td><code>klib.s</code>, <code>sif_cache.s</code></td><td>EE kernel syscall stubs and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libkernl/sif_cache.s#L11"><code>sceSifWriteBackDCache</code></a>.</td></tr>
+<tr><td><code>src/lib/libmpeg/</code></td><td><code>mm.s</code></td><td>MMI/VU0 MPEG-2 motion-compensation predictors (8 luma, 8 chroma) and macroblock copy/add writers (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libmpeg/mm.s#L1010"><code>_copyRefImage</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libmpeg/mm.s#L979"><code>_copyAddRefImage</code></a>).</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="vector-unit-microcode-assembly-vsm">Vector Unit microcode assembly (<code>.vsm</code>)</h2>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu0_microcode.vsm"><code>src/graphics/pgl/vu0_microcode.vsm</code></a> (<code>.rdata</code>, <code>0x002b1900</code>–<code>0x002b1ae8</code>, 488 bytes, 61 instruction pairs) defines the VU0 microcode uploaded at startup by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L701"><code>pglInit()</code></a> (<code>vu0_mult_matrix</code>, <code>vu0_reflect_texcoord</code>, <code>vu0_atan</code>, and <code>vu0_atan_ratio</code>).</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu1_microcode.vsm"><code>src/graphics/pgl/vu1_microcode.vsm</code></a> (<code>.data</code> via generated <code>vu1_microcode_data.inc</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>, <code>0x0029c680</code>–<code>0x0029ea58</code>, 9,176 bytes, 1,147 instruction pairs) defines the VU1 transform, directional lighting, reflection UV, specular highlight, strip draw, backface/frontface culling, and 6-plane Sutherland–Hodgman clipping pipeline; the build applies the LCG byte XOR (<code>seed = 0x32277070</code>, <code>mul = 0x5d588b65</code>, <code>add = 1</code>) that <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_color.c#L74"><code>pglDecodeMicrocode()</code></a> inverts at boot.</li>
+</ul>
+<p>Neither file is an EE code unit or a synthetic <code>src/data/</code> split.</p>
+<h2 id="hardware-intrinsic-boundary">Hardware intrinsic boundary</h2>
+<p>VU0 macro-mode operations, hardware FPU instructions (<code>max.s</code>, <code>min.s</code>, <code>sqrt.s</code>, <code>rsqrt.s</code>, <code>cvt.w.s</code>, <code>mfc1</code>,
+<code>mtc1</code>), CPU-control instructions, 128-bit MMI operations, and cache/synchronization instructions are confined to four
+narrow headers: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_vu0.h"><code>include/system/ee_vu0.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h"><code>include/system/ee_fpu.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_cpu.h"><code>include/system/ee_cpu.h</code></a>, and
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_mmi.h"><code>include/system/ee_mmi.h</code></a> (leaving zero raw inline <code>__asm__</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl_context.h"><code>include/graphics/pgl_context.h</code></a>). Across all 482
+compiled EE and IOP C/C++ translation units (<code>src/**/*.c</code>, <code>src/**/*.cc</code>, <code>src/**/*.cpp</code>), zero files carry unwrapped hardware
+inline assembly, file-scope <code>.eh_frame</code> aliases, or library/SDK symbol-alias <code>__asm__</code> directives; the sole remaining
+<code>__asm__</code> statement in C/C++ source is the owner-reviewed <code>%F</code> float-to-double widening block in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L197"><code>formatToTarget()</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp"><code>src/system/print_format.cpp</code></a>) documented below:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Instructions</th><th>Defining headers and primary callers</th></tr>
+</thead>
+<tbody>
+<tr><td><code>max.s</code>, <code>min.s</code>, <code>sqrt.s</code>, <code>rsqrt.s</code>, <code>cvt.w.s</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h"><code>include/system/ee_fpu.h</code></a> (including <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h#L36"><code>fourthRoot()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_drawables.cpp"><code>src/menu/menu_drawables.cpp</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h#L59"><code>eeFloatToInt()</code></a> / <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h#L51"><code>eeConvertFloatToWord()</code></a> across the 14 PGL and festival routines that emit all 41 <code>cvt.w.s</code> conversions in <code>PAPX_902.03</code>; <code>ee-gcc 2.9-ee-990721</code> disables <code>fix_truncsfsi2</code> and lowers plain <code>(int)x</code> casts to <code>fptosi</code>).</td></tr>
+<tr><td>VU0 macro-mode (<code>lqc2</code>, <code>qmtc2</code>, <code>vmadd</code>, <code>vclipw</code>, <code>vmove</code>, <code>vlqi</code>, etc.) and 128-bit MMI (<code>pextlw</code>, <code>pcpyld</code>, <code>ppacb</code>, etc.)</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_vu0.h"><code>include/system/ee_vu0.h</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_mmi.h"><code>include/system/ee_mmi.h</code></a>; called by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl_context.h"><code>include/graphics/pgl_context.h</code></a>, <code>src/graphics/pgl/pgl_*.c</code>, <code>src/graphics/pgl/pglu_*.c</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/mesh_submit.cpp"><code>src/graphics/mesh_submit.cpp</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c"><code>src/movie/videodec.c</code></a>.</td></tr>
+<tr><td><code>mfc1</code>, <code>mtc1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_fpu.h"><code>include/system/ee_fpu.h</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_mmi.h"><code>include/system/ee_mmi.h</code></a> for bitwise float/integer transfers (e.g., <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp"><code>src/race/race_step.cpp</code></a>).</td></tr>
+<tr><td><code>di</code>, <code>ei</code>, <code>mfc0</code></td><td>Sony SDK <code>DI</code>/<code>EI</code> macros and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_cpu.h"><code>include/system/ee_cpu.h</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/allocator.cpp"><code>src/system/allocator.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_path.c"><code>src/graphics/pgl/pgl_path.c</code></a>).</td></tr>
+<tr><td><code>sync</code>, <code>sync.l</code>, <code>cache</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_cpu.h"><code>include/system/ee_cpu.h</code></a> before DMA chains (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c"><code>src/graphics/pgl/pgl_dma.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_end_frame.c"><code>src/graphics/pgl/pgl_end_frame.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_motion.c"><code>src/sdk/libmpeg/mpeg_motion.c</code></a>) and in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/kernel_io.c"><code>src/sdk/libkernl/kernel_io.c</code></a>.</td></tr>
+<tr><td><code>pref</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_cpu.h"><code>include/system/ee_cpu.h</code></a> in triangle and wall scan loops (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp"><code>src/race/course_surface.cpp</code></a>).</td></tr>
+<tr><td><code>mfpc</code>, <code>mtpc</code>, <code>mtps</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_cpu.h"><code>include/system/ee_cpu.h</code></a> for EE performance counters in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>.</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="inline-assembly-where-c-has-a-syntax">Inline assembly where C has a syntax</h2>
+<p>One routine retains evidenced inline assembly directly in C/C++ source where standard C has an expression syntax
+(backed by an owner-reviewed binary witness):</p>
+<h3 id="float-to-double-f-in-formattotarget">Float to double: <code>%F</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L197"><code>formatToTarget()</code></a></h3>
+<p>The <code>%F</code> branch of <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L197"><code>formatToTarget()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp"><code>src/system/print_format.cpp</code></a>) widens a 32-bit float bit pattern to IEEE-754
+double bits using one 12-instruction inline assembly block at <code>[0x00247278, 0x002472a8)</code>. That it was hand-written
+inline assembly in the original source is <strong>inferred, not proven</strong>:</p>
+<ul>
+<li><strong>Schedule order:</strong> prior exhaustive trials compiled all 69,816 dependency-respecting instruction orderings of the block (including surrounding load/copy instructions), producing 14 distinct compiler schedules, all placing <code>lui 0x7fe0</code> before <code>dsll</code> by 29. <code>PAPX_902.03</code> has <code>dsll</code> first; a single inline-assembly statement prevents post-allocation reordering.</li>
+<li><strong>Constant synthesis:</strong> both exponent biases (<code>0x380</code>, <code>0xc80</code>) build with <code>li</code> followed by <code>dsll32</code> by 20 rather than the compiler&#39;s folded <code>ori</code> + <code>dsll32</code> by 14 or 16 (used by 197 of 202 shift-built 64-bit constants in <code>.text</code>).</li>
+<li><strong>Register assignment:</strong> with five early-clobber scratch operands and no fixed register names, the block receives the exact registers of <code>PAPX_902.03</code> while the surrounding 880 instructions compile identically.</li>
+</ul>
+<p>What remains open: an eliminated branch could also have constrained scheduling (a loop boundary would have 8-byte
+aligned <code>0x002472ac</code>, which is not aligned), and the exact statement boundaries and operand ordering are inferred. No
+tested plain C++ form reproduced the block; the closest plain C++ trial left five of the routine&#39;s 892 instructions
+different.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="names.html">&larr; B. Naming conventions and provenance</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="kept-constructs.html">D. Kept compiler constructs &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

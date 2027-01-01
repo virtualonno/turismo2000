@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MPEG and IPU | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="MPEG-2 video decoding combines Sony&#39;s libmpeg (src/sdk/libmpeg/mpeg_stream.c, mpeg_sequence.c, mpeg_picture.c, mpeg_slice.c, mpeg_motion.c, mpeg_dma.c...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--mpeg-and-ipu.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--mpeg-and-ipu.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="MPEG and IPU | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="MPEG-2 video decoding combines Sony&#39;s libmpeg (src/sdk/libmpeg/mpeg_stream.c, mpeg_sequence.c, mpeg_picture.c, mpeg_slice.c, mpeg_motion.c, mpeg_dma.c...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="MPEG and IPU | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="MPEG-2 video decoding combines Sony&#39;s libmpeg (src/sdk/libmpeg/mpeg_stream.c, mpeg_sequence.c, mpeg_picture.c, mpeg_slice.c, mpeg_motion.c, mpeg_dma.c...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"MPEG and IPU","description":"MPEG-2 video decoding combines Sony's libmpeg (src/sdk/libmpeg/mpeg_stream.c, mpeg_sequence.c, mpeg_picture.c, mpeg_slice.c, mpeg_motion.c, mpeg_dma.c...","url":"https://virtualonno.github.io/turismo2000/book/systems--mpeg-and-ipu.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"MPEG and IPU","item":"https://virtualonno.github.io/turismo2000/book/systems--mpeg-and-ipu.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 29. MPEG and IPU</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 29</p>
+<h1 id="mpeg-and-ipu">MPEG and IPU</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;29.&quot;;">
+<p>MPEG-2 video decoding combines Sony&#39;s <code>libmpeg</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_stream.c"><code>src/sdk/libmpeg/mpeg_stream.c</code></a>, <code>mpeg_sequence.c</code>, <code>mpeg_picture.c</code>,
+<code>mpeg_slice.c</code>, <code>mpeg_motion.c</code>, <code>mpeg_dma.c</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libmpeg/mm.s"><code>src/lib/libmpeg/mm.s</code></a>), <code>libipu</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libipu/libipu.c"><code>src/sdk/libipu/libipu.c</code></a>), and the
+application&#39;s <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L63"><code>ViBuf</code></a> DMA ring controller in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c"><code>src/movie/videodec.c</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sdk/mpeg_decode.h"><code>include/sdk/mpeg_decode.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_hw_regs.h"><code>include/system/ee_hw_regs.h</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h"><code>include/movie/movie_decoder.h</code></a>). Two EE DMA channels feed the Image Processing Unit (IPU):
+channel 4 (<code>toIPU</code>, <code>D4_*</code>) streams 2,048-byte compressed video blocks into the IPU input FIFO, and channel 3
+(<code>fromIPU</code>, <code>D3_*</code>) reads decoded DCT blocks and CSC RGB output back out.</p>
+<h2 id="memory-architecture-input-ring-scratchpad-and-reference-frames">Memory architecture: input ring, scratchpad, and reference frames</h2>
+<ul>
+<li><strong>Compressed video ring (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L63"><code>ViBuf</code></a>):</strong> 256 blocks × 2,048 bytes (<code>524,288</code> bytes) paired with 257 uncached 16-byte DMA tags (<code>256</code> <code>VI_TAG_REF</code> tags plus a wraparound <code>VI_TAG_NEXT</code> tag at index <code>256</code> pointing back to tag <code>0</code>).</li>
+<li><strong>EE scratchpad layout (<code>0x70000000</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_stream.c#L768"><code>_clearOnce()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_stream.c"><code>src/sdk/libmpeg/mpeg_stream.c</code></a>):</strong> two double-buffered <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sdk/mpeg_decode.h#L172"><code>MpegScratchBuffer</code></a> structures (<code>MPEG_SCRATCH_BUFFERS</code> at <code>0x70000000</code>), each holding <code>4 × 4 × 384 + 384 × 2 = 6,912</code> bytes (<code>references</code> + <code>samples</code>), spanning <code>0x70000000</code>–<code>0x700035ff</code> (<code>0x3600</code> bytes). Immediately afterward, <code>gMpegPrediction</code> (<code>MPEG_SCRATCH_PREDICTION</code>) sits at <code>0x70003600</code> (384 halfwords). The 64-element reference DMA tag array <code>gMpegReferenceDmaTagBuffer</code> (pointed to by <code>gMpegReferenceDmaTags</code>) sits in main RAM <code>.bss</code> at <code>0x006e7700</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_sequence.c"><code>src/sdk/libmpeg/mpeg_sequence.c</code></a>).</li>
+<li><strong>Reference vs output macroblock size:</strong> internal YCbCr 4:2:0 reference frames use <code>MPEG_MACROBLOCK_SIZE = 384</code> bytes per 16×16 macroblock (256 luma + 64 Cb + 64 Cr), whereas final IPU colour-space-converted RGBA32 output macroblocks in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L53"><code>VoBuf</code></a> occupy <code>16 × 16 × 4 = 1,024</code> bytes.</li>
+</ul>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576.9 458" width="576.9" height="458" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 158.1 58 C 158.1 74 146.1 74 146.1 90" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 146.1 134 C 146.1 150 268.4 150 268.4 166" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 268.4 196 L 268.4 228" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 408.1 58 C 408.1 74 431.6 74 431.6 90" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 268.4 258 C 268.4 274 146.9 274 146.9 290" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 431.6 134 C 431.6 150 509.8 150 509.8 166 L 509.8 196 C 509.8 212 416.8 212 416.8 228 L 416.8 258 C 416.8 274 430 274 430 290" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 288.4 320 L 288.4 352" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 288.4 382 L 288.4 414" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="49.4" y="14" width="217.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="158.1" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="158.1">videoCallback() -&gt; viBufBeginPut()</tspan><tspan x="158.1" dy="15">[reserve dmaBlocks + 2]</tspan></text>
+<rect x="14" y="90" width="264.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="146.1" y="108.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="146.1">copy2area() to EE_UNCACHED(dest0/dest1)</tspan><tspan x="146.1" dy="15">-&gt; viBufEndPut()</tspan></text>
+<rect x="58.1" y="166" width="420.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="268.4" y="184.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="268.4">mpegNodata() -&gt; viBufAddDMA() [update D4 chain tags, start D4_CHCR]</tspan></text>
+<rect x="151.1" y="228" width="234.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="268.4" y="246.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="268.4">IPU hardware (D4 toIPU / D3 fromIPU)</tspan></text>
+<rect x="288.7" y="14" width="238.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="408.1" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="408.1">_clearOnce() -&gt; scratchpad 0x70000000</tspan><tspan x="408.1" dy="15">(2 x 6912 B) + prediction 0x70003600</tspan></text>
+<rect x="300.3" y="90" width="262.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="431.6" y="108.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="431.6">_initSeq() -&gt; _initRefImages() [3 buffers -&gt;</tspan><tspan x="431.6" dy="15">Frame, Top (+0), Bottom (+fieldMbs*384)]</tspan></text>
+<rect x="67.3" y="290" width="442.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="288.4" y="308.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="288.4">_pictureData0() -&gt; _slice0() -&gt; _decMB0() / _skipMB0() -&gt; _motionComp0()</tspan></text>
+<rect x="58" y="352" width="460.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="288.4" y="370.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="288.4">_doMC(current ^ 1) [mm.s predictors + _copyRefImage() / _copyAddRefImage()]</tspan></text>
+<rect x="146.8" y="414" width="283.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="288.4" y="432.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="288.4">IPU CSC -&gt; VoBuf 1024 B RGBA32 macroblocks</tspan></text>
+</svg>
+</div>
+</figure>
+<p>When <code>libmpeg</code> must load a default quantization matrix (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_sequence.c#L107"><code>_setDefaultQM()</code></a>) or suspend bitstream DMA, it dispatches
+<code>sceMpegCbStopDMA</code> / <code>sceMpegCbRestartDMA</code> -&gt; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L779"><code>viBufStopDMA()</code></a> / <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L801"><code>viBufRestartDMA()</code></a> (or <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c#L39"><code>_defStopDMA()</code></a> /
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c#L47"><code>_defRestartDMA()</code></a> -&gt; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libipu/libipu.c#L6"><code>sceIpuStopDMA()</code></a> / <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libipu/libipu.c#L26"><code>sceIpuRestartDMA()</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libipu/libipu.c"><code>src/sdk/libipu/libipu.c</code></a>), saving <code>D4_*</code>, <code>D3_*</code>,
+<code>IPU_BP</code>, and <code>IPU_CTRL</code> and rewinding <code>D4_MADR</code> by the buffered quadword count on restart.</p>
+<h2 id="worked-reference-dimension-and-vibuf-ring-traces">Worked reference-dimension and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L63"><code>ViBuf</code></a> ring traces</h2>
+<ol>
+<li>**Interlaced vs progressive macroblock rounding (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_sequence.c#L195"><code>_initSeq()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c#L8"><code>_initRefImages()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_sequence.c"><code>src/sdk/libmpeg/mpeg_sequence.c</code></a>,
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c"><code>src/sdk/libmpeg/mpeg_dma.c</code></a>):**</p>
+<ul>
+<li>For MPEG-2 interlaced 720×480 (<code>gMpegIsMpeg2 = 1</code>, <code>gMpegProgressiveSequence = 0</code>): <code>gMpegMbWidth = (720 + 15) / 16 = 45</code> columns; <code>gMpegMbHeight = 2 * ((480 + 31) / 32) = 2 * 15 = 30</code> rows (<code>gMpegFrameWidth = 720</code>, <code>gMpegFrameHeight = 480</code>). Each of the three reference buffers occupies <code>45 × 30 × 384 = 518,400</code> bytes. <code>forwardFrame</code> and <code>forwardTop</code> alias <code>EE_UNCACHED(buffer)</code>; <code>forwardBottom</code> adds <code>fieldMbs * 384 = (720 * 480 / 512) * 384 = 675 * 384 = 259,200</code> (<code>+0x3f480</code>) bytes before uncached conversion.</li>
+<li>At height <code>481</code>: interlaced MPEG-2 rounds <code>2 * ((481 + 31) / 32) = 32</code> macroblock rows (<code>512</code> lines), whereas a progressive sequence rounds <code>(481 + 15) / 16 = 31</code> macroblock rows (<code>496</code> lines).</li>
+</ul>
+</li>
+<li><strong><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L63"><code>ViBuf</code></a> free-space guard (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L701"><code>viBufBeginPut()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c"><code>src/movie/videodec.c</code></a>):</strong>
+<p><code>inFlightBlocks = buf-&gt;dmaBlocks + 2</code> (reserving two safety blocks beyond active DMA blocks) and
+<code>freeBytes = (buf-&gt;blocks - inFlightBlocks) * 2048 - buf-&gt;readBytes</code>:</p>
+<ul>
+<li>On an empty 256-block ring at <code>dmaStart = 0</code>, <code>dmaBlocks = 0</code>, <code>readBytes = 0</code>: <code>pos = 0</code>, <code>freeBytes = (256 - 2) * 2048 = 520,192</code> bytes (254 blocks, all contiguous in <code>len0</code>, with <code>len1 = 0</code>).</li>
+<li>With <code>dmaBlocks = 254</code> and <code>readBytes = 0</code>: <code>inFlightBlocks = 256</code>, yielding <code>freeBytes = 0</code> (<code>len0 = 0</code>, <code>len1 = 0</code>).</li>
+<li>Whenever <code>freeBytes &gt; buf-&gt;size - pos</code>, <code>dest0 = buf-&gt;data + pos</code> receives <code>len0 = buf-&gt;size - pos</code> up to the tail of the ring and <code>dest1 = buf-&gt;data</code> receives the wrapped remainder <code>len1 = freeBytes - (buf-&gt;size - pos)</code>.</li>
+</ul>
+</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c"><code>src/movie/videodec.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L651"><code>viBufCreate()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L670"><code>viBufReset()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L701"><code>viBufBeginPut()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L725"><code>viBufEndPut()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L733"><code>viBufAddDMA()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L779"><code>viBufStopDMA()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_stream.c"><code>src/sdk/libmpeg/mpeg_stream.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_stream.c#L768"><code>_clearOnce()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_sequence.c"><code>src/sdk/libmpeg/mpeg_sequence.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_sequence.c#L195"><code>_initSeq()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_sequence.c#L107"><code>_setDefaultQM()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_picture.c"><code>src/sdk/libmpeg/mpeg_picture.c</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_slice.c"><code>src/sdk/libmpeg/mpeg_slice.c</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_motion.c"><code>src/sdk/libmpeg/mpeg_motion.c</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c"><code>src/sdk/libmpeg/mpeg_dma.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c#L8"><code>_initRefImages()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c#L57"><code>_doMC()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c#L80"><code>_pictureData0()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_dma.c#L104"><code>_slice0()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libipu/libipu.c"><code>src/sdk/libipu/libipu.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libipu/libipu.c#L6"><code>sceIpuStopDMA()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libipu/libipu.c#L26"><code>sceIpuRestartDMA()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libmpeg/mm.s"><code>src/lib/libmpeg/mm.s</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sdk/mpeg_decode.h"><code>include/sdk/mpeg_decode.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_hw_regs.h"><code>include/system/ee_hw_regs.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h"><code>include/movie/movie_decoder.h</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--movie-player.html">&larr; 28. Movie player</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--movie-display.html">30. Movie display &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

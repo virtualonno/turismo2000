@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>3D renderer | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="PAPX_902.03 renders through Polyphony&#39;s OpenGL-style packet library, PGL (pglInit() prints verbatim PDI-GL Ver.1.01d,00111,16,2,2,Feb 14 2000,08:40:04,)...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--renderer.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--renderer.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="3D renderer | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="PAPX_902.03 renders through Polyphony&#39;s OpenGL-style packet library, PGL (pglInit() prints verbatim PDI-GL Ver.1.01d,00111,16,2,2,Feb 14 2000,08:40:04,)...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="3D renderer | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="PAPX_902.03 renders through Polyphony&#39;s OpenGL-style packet library, PGL (pglInit() prints verbatim PDI-GL Ver.1.01d,00111,16,2,2,Feb 14 2000,08:40:04,)...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"3D renderer","description":"PAPX_902.03 renders through Polyphony's OpenGL-style packet library, PGL (pglInit() prints verbatim PDI-GL Ver.1.01d,00111,16,2,2,Feb 14 2000,08:40:04,)...","url":"https://virtualonno.github.io/turismo2000/book/systems--renderer.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"3D renderer","item":"https://virtualonno.github.io/turismo2000/book/systems--renderer.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 13. 3D renderer</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 13</p>
+<h1 id="3d-renderer">3D renderer</h1>
+</header>
+<section class="chapter-lead">
+<p><code>PAPX_902.03</code> renders through Polyphony&#39;s OpenGL-style packet library, PGL (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L701"><code>pglInit()</code></a> prints verbatim
+<code>PDI-GL Ver.1.01d,00111,16,2,2,Feb 14 2000,08:40:04,</code>), layered with PGLU helpers (<code>src/graphics/pgl/pgl_*.c</code>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_sprites.c"><code>src/graphics/pgl/pglu_sprites.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S"><code>src/graphics/pgl/pglu_vu0.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl.h"><code>include/graphics/pgl.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu.h"><code>include/graphics/pglu.h</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl_context.h"><code>include/graphics/pgl_context.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl_display_state.h"><code>include/graphics/pgl_display_state.h</code></a>). Calls do not draw immediately; they append DMA tags and GS
+register packets to the active 2 MiB EE display-list buffer, executed asynchronously on VIF1 (<code>0x10009000</code>, DMA
+channel 1) and GIF (<code>0x1000a000</code>, DMA channel 2).</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#hardware-layout-vu0-vu1-and-ee-packet-buffers">Hardware layout: VU0, VU1, and EE packet buffers</a></li>
+<li><a href="#boot-microcode-decode-and-upload">Boot microcode decode and upload</a></li>
+<li><a href="#dual-paths-and-interrupt-rendezvous">Dual paths and interrupt rendezvous</a></li>
+<li><a href="#registers-strips-and-vu1-entry-points">Registers, strips, and VU1 entry points</a></li>
+<li><a href="#bounded-non-active-paths">Bounded non-active paths</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;13.&quot;;">
+<h2 id="hardware-layout-vu0-vu1-and-ee-packet-buffers">Hardware layout: VU0, VU1, and EE packet buffers</h2>
+<ul>
+<li><strong>VU0 persistent state:</strong> <code>pglu_vu0.S</code> keeps the active 4×4 matrix in <code>vf28</code>–<code>vf31</code> across calls and stores viewport scale (<code>PGL_VU0_SCALE</code>), offset (<code>PGL_VU0_OFFSET</code>), limits (<code>PGL_VU0_LIMITS</code>), clip scale (<code>PGL_VU0_CLIP_SCALE</code>), saved modelview/projection/texture matrices (quadwords 4–15), and matrix stacks (<code>PGL_VU0_MODELVIEW_STACK</code> depth 16, <code>PGL_VU0_PROJECTION_STACK</code> depth 2, <code>PGL_VU0_TEXTURE_STACK</code>) in VU0 data memory. <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L463"><code>pgluUpdateMatrix()</code></a> multiplies projection × modelview into <code>vf24</code>–<code>vf27</code>.</li>
+<li><strong>VU1 double-buffered data memory (2 × 428 quadwords):</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_frame.c#L45"><code>pglNewFrame()</code></a> sets <code>BASE = 0</code> and <code>OFFSET = 428</code>. Each 428-quadword half maps <code>0–63</code> vertices (<code>PGL_VU_VERTICES</code>), <code>64–127</code> texture coordinates (<code>PGL_VU_TEXCOORDS</code>), <code>128–191</code> colours/normals (<code>PGL_VU_COLORS</code>), <code>192</code> GIF strip tag (<code>PGL_VU_STRIP_TAG</code>), <code>193–200</code> transform + viewport vectors (<code>PGL_VU_TRANSFORM</code>), <code>201–209</code> lights or reflection matrix (<code>PGL_VU_LIGHTING</code>), <code>210–224</code> register writes (<code>PGL_VU_REGISTERS</code>), and <code>225+</code> GS output buffer.</li>
+<li><strong>Bidirectional EE packet buffer:</strong> inside each 2 MiB buffer (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_frame.c#L31"><code>pglDMABuffer()</code></a>), DMA packets grow upward from <code>ctx-&gt;packet</code> while transient scratch allocations (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_allocate_packet.c#L4"><code>pglAllocatePacket()</code></a>, CPU-lit strip colours/UVs, and unconsumed FRAME/XYOFFSET notes) grow downward from <code>ctx-&gt;packetEnd</code>. Four routines check for collision and print <code>&quot;DMA buffer exhausted&quot;</code>.</li>
+</ul>
+<h2 id="boot-microcode-decode-and-upload">Boot microcode decode and upload</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L701"><code>pglInit()</code></a> resets the GS (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L865"><code>pglResetGraph()</code></a>), initializes VIF0 (<code>0x10008000</code>), VIF1 (<code>0x10009000</code>), and GIF
+(<code>0x1000a000</code>) via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L93"><code>pglInitDma()</code></a>, decodes the encrypted VU1 table <code>gVu1Microcode</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>,
+assembled from <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu1_microcode.vsm"><code>src/graphics/pgl/vu1_microcode.vsm</code></a> into generated <code>vu1_microcode_data.inc</code>, 9,176 bytes) in place with
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_color.c#L74"><code>pglDecodeMicrocode()</code></a>, installs <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L769"><code>pglVBlankHandler()</code></a> on both VBlank and VIF1 interrupts, and
+uploads both microcode programs via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L196"><code>pglUploadVuProgram()</code></a>:</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 418.9 334" width="418.9" height="334" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 209.5 44 L 209.5 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 209.5 106 L 209.5 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 209.5 168 L 209.5 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 209.5 244 L 209.5 276" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="68.3" y="14" width="282.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="209.5" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="209.5">pglInit() [print Ver.1.01d, Feb 14 2000,08:40:04]</tspan></text>
+<rect x="14" y="76" width="390.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="209.5" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="209.5">pglInitDma() [VIF0 0x10008000, VIF1 0x10009000, GIF 0x1000a000]</tspan></text>
+<rect x="74.3" y="138" width="270.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="209.5" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="209.5">pglDecodeMicrocode(gVu1Microcode, 9176 B)</tspan></text>
+<rect x="31.3" y="200" width="356.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="209.5" y="218.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="209.5">pglUploadVuProgram(VU0, 0, 488 B) -&gt; eeSyncMemory() -&gt;</tspan><tspan x="209.5" dy="15">FlushCache(0) -&gt; pglSendDmaChain(0) -&gt; __pglDMASync(0)</tspan></text>
+<rect x="33.1" y="276" width="352.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="209.5" y="294.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="209.5">pglUploadVuProgram(VU1, 0, 9176 B) -&gt; eeSyncMemory() -&gt;</tspan><tspan x="209.5" dy="15">FlushCache(0) -&gt; pglSendDmaChain(1) -&gt; __pglDMASync(1)</tspan></text>
+</svg>
+</div>
+</figure>
+<h3 id="worked-microcode-upload-boundary-trace">Worked microcode upload boundary trace</h3>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L196"><code>pglUploadVuProgram()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c"><code>src/graphics/pgl/pgl_dma.c</code></a>) computes <code>count = ((size + 15) &gt;&gt; 4) * 2</code> 8-byte instruction slots,
+splitting into chunks of at most 256 slots (<code>PGL_VIF_MPG</code> encodes 256 as <code>(256 &amp; 255) = 0</code>) with <code>PGL_DMA_REF | (n &gt;&gt; 1)</code>:</p>
+<ul>
+<li><strong>VU1 (<code>size = 9176</code> bytes = 1,147 instructions):</strong> <code>((9176 + 15) &gt;&gt; 4) * 2 = 574 * 2 = 1148</code> transfer slots (rounding up by one slot to align to 16-byte DMA quadwords, not an extra authored instruction). The chain emits four 256-slot <code>MPG</code> tags (<code>QWC = 128</code> each, count field <code>0</code>, addresses <code>0, 256, 512, 768</code>), one 124-slot <code>MPG</code> tag (<code>QWC = 62</code>, address <code>1024</code>), and one <code>PGL_DMA_END</code> tag.</li>
+<li><strong>VU0 (<code>size = 488</code> bytes = 61 instruction pairs in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu0_microcode.vsm"><code>src/graphics/pgl/vu0_microcode.vsm</code></a>):</strong> <code>((488 + 15) &gt;&gt; 4) * 2 = 62</code> transfer slots (<code>QWC = 31</code>), emitted as one <code>MPG</code> tag at address <code>0</code> plus <code>PGL_DMA_END</code>.</li>
+</ul>
+<h2 id="dual-paths-and-interrupt-rendezvous">Dual paths and interrupt rendezvous</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_path.c#L12"><code>pglPath()</code></a> switches mid-frame between <code>PGL_VIF_PATH</code> (0, VIF1/VU1, GS context 1) and <code>PGL_GIF_PATH</code> (1, GIF, GS
+context 2) inside one packet buffer, linking prior segments with <code>NEXT</code> tags. To prevent VIF1 from drawing with an
+in-flight GIF texture upload, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/buffer_pool.cpp#L52"><code>TransientTextureBuffers::upload()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/buffer_pool.cpp"><code>src/graphics/buffer_pool.cpp</code></a>) emits
+<code>pglAppendInterruptTag(PGL_PATH_SIGNAL | PGL_PATH_WAIT)</code> on both paths:</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 690.5 471" width="690.5" height="471" role="img" aria-label="Sequence diagram">
+<defs>
+<marker id="tikz-arr-1" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-1" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<line x1="95.6" y1="46" x2="95.6" y2="425" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<line x1="325.6" y1="46" x2="325.6" y2="425" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<line x1="555.6" y1="46" x2="555.6" y2="425" stroke="#444444" stroke-width="0.75" stroke-dasharray="4,3"/>
+<rect x="24" y="14" width="143.2" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="95.6" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="95.6">GIF Path (ch 2, ctx 2)</tspan></text>
+<rect x="24" y="425" width="143.2" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="95.6" y="444.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="95.6">GIF Path (ch 2, ctx 2)</tspan></text>
+<rect x="253.8" y="14" width="143.5" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="325.6" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="325.6">VIF1 Path (ch 1, ctx 1)</tspan></text>
+<rect x="253.8" y="425" width="143.5" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="325.6" y="444.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="325.6">VIF1 Path (ch 1, ctx 1)</tspan></text>
+<rect x="444.6" y="14" width="221.9" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="555.6" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="555.6">pglVBlankHandler / pglDmaHandler</tspan></text>
+<rect x="444.6" y="425" width="221.9" height="32" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="555.6" y="444.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="555.6">pglVBlankHandler / pglDmaHandler</tspan></text>
+<path d="M 95.6 98 L 129.6 98 L 129.6 116 L 97.6 116" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<text x="200.5" y="103.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="200.5">pgluAppendTextureUpload(</tspan><tspan x="200.5" dy="13">file-&gt;images)</tspan></text>
+<path d="M 325.6 145 L 359.6 145 L 359.6 163 L 327.6 163" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<text x="408.2" y="157.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="408.2">finish prior strips</tspan></text>
+<line x1="95.6" y1="192" x2="555.6" y2="192" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<text x="325.6" y="189.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="325.6">CNT + PGL_INTERRUPT | SIGNAL | WAIT -&gt; pglDmaHandler()</tspan></text>
+<line x1="325.6" y1="240" x2="555.6" y2="240" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<text x="440.6" y="224.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="440.6">VIF1 FLUSHA + PGL_INTERRUPT |</tspan><tspan x="440.6" dy="13">SIGNAL | WAIT -&gt; pglVBlankHandler()</tspan></text>
+<polygon points="473.9,262 630.3,262 637.3,269 637.3,339 473.9,339" fill="#ffffff" stroke="#000000" stroke-width="0.8"/>
+<polyline points="630.3,262 630.3,269 637.3,269" fill="none" stroke="#000000" stroke-width="0.8"/>
+<text x="555.6" y="277.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="555.6">gifCount / vifCount signed</tspan><tspan x="555.6" dy="13">counters let either path arrive</tspan><tspan x="555.6" dy="13">first; arriving second resumes</tspan><tspan x="555.6" dy="13">the paused channel (D2_CHCR</tspan><tspan x="555.6" dy="13">STR or EE_VIF1_RESUME)</tspan></text>
+<path d="M 325.6 379 L 359.6 379 L 359.6 397 L 327.6 397" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-1)"/>
+<text x="435.8" y="384.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" fill="#000000"><tspan x="435.8">pglRequestTextureFlush() -&gt;</tspan><tspan x="435.8" dy="13">draw with uploaded texture</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Because <code>gPglDisplay.gifCount</code> and <code>gPglDisplay.vifCount</code> start at <code>0</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L174"><code>pglExecute()</code></a>, whichever path hits <code>WAIT</code>
+first decrements its counter to <code>-1</code> and pauses; when the partner hits <code>SIGNAL</code>, it increments that counter back to <code>0</code>
+and restarts the paused channel.</p>
+<h2 id="registers-strips-and-vu1-entry-points">Registers, strips, and VU1 entry points</h2>
+<p>State mutators update shadow GS registers in <code>gPglContext</code> and set bits in <code>ctx-&gt;dirty</code> (bits <code>0–12</code> context 1, <code>16–28</code>
+context 2, <code>32–41</code> shared). <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L514"><code>pgluFlushRegisters()</code></a> emits dirty registers directly ahead of rectangles/clears/text;
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_primitives.c#L343"><code>__pglUnpackFlush()</code></a> unpacks them into <code>PGL_VU_REGISTERS</code> so VU1 flushes them in sync with double-buffered strips.</p>
+<ul>
+<li><strong>Array strips (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_primitives.c#L147"><code>pglTriangleStrip()</code></a>):</strong> accept 3–64 vertices (used by menus, HUD, smoke); when lighting is enabled, the EE computes lit colours via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_lighting.c#L184"><code>pglLightVertices()</code></a>.</li>
+<li><strong>Pre-packed mesh strips (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L179"><code>pgluCallTstrip()</code></a> -&gt; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L257"><code>pgluDrawTstripList()</code></a>):</strong> emit one <code>PGL_DMA_REF</code> tag per strip that simultaneously unpacks strip $i$ while <code>MSCAL</code> runs strip $i - 1$, then flushes the final strip with <code>PGL_DMA_CNT</code>. Because VU1 double-buffers data, reflections and updated lights upload across two consecutive strips.</li>
+<li><strong>VU1 program selection (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L231"><code>pglSelectVuProgram()</code></a>):</strong> picks base address <code>PGL_VU_DRAW</code> (163, unclipped), <code>PGL_VU_DRAW_CLIPPED</code> (173), <code>PGL_VU_DRAW_FRONT</code> (183), or <code>PGL_VU_DRAW_BACK</code> (193). <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L257"><code>pgluDrawTstripList()</code></a> subtracts <code>1</code> (<code>PGL_VU_WITH_TRANSFORM</code>) when uploading a fresh transform, subtracts <code>5</code> (<code>PGL_VU_WITH_REGISTERS</code>) when flushing dirty GS registers, and adds <code>40</code> (<code>PGL_VU_WITH_SHADING</code>) with <code>ITOP</code> selecting <code>PGL_VU_SHADE_LIGHTS</code>, <code>PGL_VU_SHADE_REFLECTION</code>, or <code>PGL_VU_SHADE_HIGHLIGHT</code>.</li>
+</ul>
+<h2 id="bounded-non-active-paths">Bounded non-active paths</h2>
+<p>In the current source, no call site sets <code>gPgluState.primOverride</code> (so <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L225"><code>pgluCallMaskedStrip()</code></a> is only reached if that
+flag is nonzero), no call site passes <code>PGL_UNUSED_16</code> to any read test (only stored via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_enable.c#L7"><code>pglEnable()</code></a>/<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_disable.c#L4"><code>pglDisable()</code></a>),
+and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_frame.c#L22"><code>pglShadingMode()</code></a> stores arbitrary bytes (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_lighting.c#L332"><code>__pglShading()</code></a> handles <code>0</code> and <code>4</code> like the named modes and prints
+<code>&quot;Sorry, Not yet implemented.&quot;</code> for <code>1</code>). For scene and car mesh submission layered above PGL, see
+<a href="systems--meshes-and-reflections.html">meshes and reflections</a>.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c"><code>src/graphics/pgl/pgl_dma.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L93"><code>pglInitDma()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L174"><code>pglExecute()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L196"><code>pglUploadVuProgram()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L231"><code>pglSelectVuProgram()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_dma.c#L128"><code>__pglDMASync()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_path.c"><code>src/graphics/pgl/pgl_path.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_path.c#L12"><code>pglPath()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_path.c#L49"><code>pglAppendInterruptTag()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L701"><code>pglInit()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L769"><code>pglVBlankHandler()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L814"><code>pglDmaHandler()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L257"><code>pgluDrawTstripList()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L463"><code>pgluUpdateMatrix()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_color.c"><code>src/graphics/pgl/pgl_color.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_transform.c"><code>src/graphics/pgl/pgl_transform.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_primitives.c"><code>src/graphics/pgl/pgl_primitives.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_lighting.c"><code>src/graphics/pgl/pgl_lighting.c</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S"><code>src/graphics/pgl/pglu_vu0.S</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/buffer_pool.cpp"><code>src/graphics/buffer_pool.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/buffer_pool.cpp#L52"><code>TransientTextureBuffers::upload()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl.h"><code>include/graphics/pgl.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl_context.h"><code>include/graphics/pgl_context.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pgl_display_state.h"><code>include/graphics/pgl_display_state.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu0_microcode.vsm"><code>src/graphics/pgl/vu0_microcode.vsm</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu1_microcode.vsm"><code>src/graphics/pgl/vu1_microcode.vsm</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--showroom.html">&larr; 12. Showroom</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--meshes-and-reflections.html">14. Meshes and reflections &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Car setup | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="Fourteen 448-byte CarSpec rows sit at 0x002910c8 as g_raceCarSpecs (src/race/race_step.cpp via include/race/car_specs_data.inc, 22,656 bytes total...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--car-setup.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--car-setup.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Car setup | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="Fourteen 448-byte CarSpec rows sit at 0x002910c8 as g_raceCarSpecs (src/race/race_step.cpp via include/race/car_specs_data.inc, 22,656 bytes total...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Car setup | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="Fourteen 448-byte CarSpec rows sit at 0x002910c8 as g_raceCarSpecs (src/race/race_step.cpp via include/race/car_specs_data.inc, 22,656 bytes total...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Car setup","description":"Fourteen 448-byte CarSpec rows sit at 0x002910c8 as g_raceCarSpecs (src/race/race_step.cpp via include/race/car_specs_data.inc, 22,656 bytes total...","url":"https://virtualonno.github.io/turismo2000/book/systems--car-setup.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Car setup","item":"https://virtualonno.github.io/turismo2000/book/systems--car-setup.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 19. Car setup</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 19</p>
+<h1 id="car-setup">Car setup</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;19.&quot;;">
+<p>Fourteen 448-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_spec.h#L51"><code>CarSpec</code></a> rows sit at <code>0x002910c8</code> as <code>g_raceCarSpecs</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp"><code>src/race/race_step.cpp</code></a> via
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/car_specs_data.inc"><code>include/race/car_specs_data.inc</code></a>, 22,656 bytes total with the following 4,096-entry <code>short</code> <code>g_sineTable</code> and
+<code>g_cosineTable</code>). Before racing or entering the showroom, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp#L339"><code>buildCarPhysicsFromSpec()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp"><code>src/physics/car_setup.cpp</code></a>)
+converts compact datasheet integers into Q12/Q16 runtime parameters inside <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_physics.h#L135"><code>CarPhysics</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_spec.h"><code>include/physics/car_spec.h</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_setup.h"><code>include/physics/car_setup.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_physics.h"><code>include/physics/car_physics.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/fixed_point.h"><code>include/physics/fixed_point.h</code></a>).</p>
+<h2 id="two-callers-and-fixed-point-representation-rules">Two callers and fixed-point representation rules</h2>
+<ul>
+<li><strong>Race startup:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L57"><code>initializeRaceSimulation()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp"><code>src/race/race_step.cpp</code></a>) populates <code>g_sineTable</code> and <code>g_cosineTable</code> once (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libm/sf_sin.c#L22"><code>sinf</code></a>/<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libm/sf_cos.c#L24"><code>cosf</code></a> × 4,096), picks spec index <code>2 * i + variant</code> for an input-bound car or <code>2 * i</code> for AI entries (selecting at most <code>{0, 1, 2, 4, 6, 8, 10}</code>, see <a href="findings.html">findings.md</a>), and calls <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_init.cpp#L327"><code>initializeRaceVehicle()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_init.cpp"><code>src/physics/vehicle_init.cpp</code></a>) -&gt; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp#L339"><code>buildCarPhysicsFromSpec()</code></a>.</li>
+<li><strong>Showroom startup:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L14"><code>MenuShowroom::initialize()</code></a> calls <code>buildCarPhysicsForModel(&amp;physics, 0)</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/model_setup.cpp"><code>src/physics/model_setup.cpp</code></a>), which reads even row <code>2 * model</code> (<code>g_raceCarSpecs[0]</code>) and invokes <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp#L339"><code>buildCarPhysicsFromSpec()</code></a> directly without initializing a race.</li>
+</ul>
+<p>The simulation uses four distinct numeric scales: Q12 metres / tonnes / kN (<code>4096 = 1.0</code>), Q16 course line distance and
+time step (<code>65536 = 1.0</code>), Q12 full turns (<code>0x1000 = 360°</code>, <code>DEGREES(d)</code>), and explicit 64-bit wide products
+(<code>mulShiftWide&lt;N&gt;()</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp#L6"><code>fixedMulQ12()</code></a>) versus 32-bit products (<code>mulShift&lt;N&gt;()</code>) in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/fixed_point.h"><code>include/physics/fixed_point.h</code></a> and
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp"><code>src/physics/car_setup.cpp</code></a>.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 719.4 450.5" width="719.4" height="450.5" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 264.4 115.5 C 264.4 137.5 339.7 137.5 339.7 159.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 455 115.5 C 455 137.5 534.9 137.5 534.9 159.5 L 534.9 189.5 C 534.9 205.5 416.5 205.5 416.5 221.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 339.7 189.5 C 339.7 205.5 302.9 205.5 302.9 221.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 302.9 251.5 C 302.9 267.5 154.4 267.5 154.4 283.5 L 154.4 298.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 359.7 251.5 C 359.7 267.5 384.7 267.5 384.7 283.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 416.5 251.5 C 416.5 267.5 590 267.5 590 283.5 L 590 291" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 331.3 251.5 C 331.3 267.5 14 267.5 14 283.5 L 14 357.5 C 14 367.5 243.1 367.5 243.1 377.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 388.1 251.5 C 388.1 267.5 705.4 267.5 705.4 283.5 L 705.4 383 C 705.4 384 464.9 384 464.9 385" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="210.8" y="71.5" width="297.8" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="359.7" y="89.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="359.7">g_raceCarSpecs + g_sineTable/g_cosineTable</tspan><tspan x="359.7" dy="15">(0x002910c8: 14 x 448 B CarSpec + sin/cos tables)</tspan></text>
+<rect x="175.5" y="159.5" width="328.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="339.7" y="178.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="339.7">initializeRaceVehicle() -&gt; buildCarPhysicsFromSpec()</tspan></text>
+<rect x="270.9" y="221.5" width="177.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="359.7" y="240.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="359.7">buildCarPhysicsFromSpec()</tspan></text>
+<rect x="36" y="298.5" width="236.9" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="154.4" y="316.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="154.4">buildEngineCurve()</tspan><tspan x="154.4" dy="15">[src/physics/engine_performance.cpp]</tspan></text>
+<rect x="294.9" y="283.5" width="179.8" height="74" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="384.7" y="301.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="384.7">buildTransmissionData() -&gt;</tspan><tspan x="384.7" dy="15">calculateTireDimensions() +</tspan><tspan x="384.7" dy="15">resolveDrivetrainSettings()</tspan><tspan x="384.7" dy="15">+ calculateGearRatios()</tspan></text>
+<rect x="496.6" y="291" width="186.8" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="590" y="309.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="590">initializeAxleSuspension() -&gt;</tspan><tspan x="590" dy="15">pitchGains (axleDistances),</tspan><tspan x="590" dy="15">rollGains (halfTracks)</tspan></text>
+<rect x="148.8" y="377.5" width="188.4" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="243.1" y="395.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="243.1">buildTireSlipGripCurves() /</tspan><tspan x="243.1" dy="15">buildTireLoadCamberCurves()</tspan><tspan x="243.1" dy="15">-&gt; CurveShort / CurvePair</tspan></text>
+<rect x="359.3" y="385" width="211.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="464.9" y="403.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="464.9">loadEnvironmentSettings()</tspan><tspan x="464.9" dy="15">[src/physics/feedback_curve.cpp]</tspan></text>
+<rect x="226.3" y="122.5" width="151.5" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="302" y="134.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="302">initializeRaceSimulation()</tspan><tspan x="302" dy="13">-&gt; spec 2*i [+variant]</tspan></text>
+<rect x="414.6" y="22" width="160.6" height="43" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="494.9" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="494.9">MenuShowroom::initialize()</tspan><tspan x="494.9" dy="13">-&gt;</tspan><tspan x="494.9" dy="13">buildCarPhysicsForModel(0)</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="worked-tyre-dimension-and-curve-interpolation-traces">Worked tyre-dimension and curve-interpolation traces</h2>
+<ol>
+<li><strong>Row 0 (<code>&quot;m2g6n&quot;</code>) tyre dimensions (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/tire_dimensions.cpp#L4"><code>calculateTireDimensions()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/tire_dimensions.cpp"><code>src/physics/tire_dimensions.cpp</code></a>):</strong> row 0 specifies
+<p><code>tireWidths = {22, 22}</code>, <code>tireAspects = {9, 9}</code>, and <code>rimDiameters = {17, 17}</code>. Axle <code>0</code> reads index <code>0</code>; any
+nonzero <code>axle</code> reads index <code>1</code>. Computing in exact truncating integer arithmetic:</p>
+<ul>
+<li>Tyre section width: <code>((22 * 10 + 5) &lt;&lt; 12) / 1000 = (225 * 4096) / 1000 = 921600 / 1000 = 921</code> Q12 m (0.22485 m).</li>
+<li>Sidewall height: <code>921 * 9 / 20 = 8289 / 20 = 414</code> Q12 m.</li>
+<li>Rim radius: <code>17 * 254 * 4096 / 20000 = 17686528 / 20000 = 884</code> Q12 m.</li>
+<li>Total wheel radius: <code>414 + 884 = 1298</code> Q12 m (0.31689 m).</li>
+</ul>
+</li>
+<li><strong>Piecewise-linear table lookup (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_short.cpp#L5"><code>interpolateCurve()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_short.cpp"><code>src/physics/curve_short.cpp</code></a>):</strong> given a two-point <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/fixed_point.h#L10"><code>CurveShort</code></a>
+<p>with <code>x = {0, 4}</code> and <code>y = {10, 1}</code>:</p>
+<ul>
+<li><code>value = -1 &lt;= x[0]</code>: clamps immediately and returns <code>y[0] = 10</code>.</li>
+<li><code>value = 2</code>: lies in <code>[0, 4]</code>, returning <code>10 + trunc((2 - 0) * (1 - 10) / (4 - 0)) = 10 + trunc(-18 / 4) = 10 - 4 = 6</code>.</li>
+<li><code>value = 4 &gt;= x[last]</code>: clamps immediately and returns <code>y[last] = 1</code>.</li>
+</ul>
+</li>
+</ol>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_pair.cpp"><code>src/physics/curve_pair.cpp</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_pair.cpp#L5"><code>interpolateCurvePair()</code></a>) evaluates paired longitudinal/lateral grip tables simultaneously
+using the same clamping and truncating division; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_table.cpp"><code>src/physics/curve_table.cpp</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_table.cpp#L5"><code>interpolateIntCurve()</code></a>) provides the
+32-bit variant used for rolling resistance and aerodynamic curves.</p>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/model_setup.cpp"><code>src/physics/model_setup.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/model_setup.cpp#L4"><code>buildCarPhysicsForModel()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp"><code>src/physics/car_setup.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp#L339"><code>buildCarPhysicsFromSpec()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp#L232"><code>buildTireSlipGripCurves()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/car_setup.cpp#L291"><code>buildTireLoadCamberCurves()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_performance.cpp"><code>src/physics/engine_performance.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_performance.cpp#L121"><code>buildEngineCurve()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/transmission.cpp"><code>src/physics/transmission.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/transmission.cpp#L54"><code>buildTransmissionData()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/gear_ratios.cpp"><code>src/physics/gear_ratios.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/gear_ratios.cpp#L5"><code>calculateGearRatios()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/tire_dimensions.cpp"><code>src/physics/tire_dimensions.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/tire_dimensions.cpp#L4"><code>calculateTireDimensions()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/tire_dimensions.cpp#L24"><code>resolveDrivetrainSettings()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_init.cpp"><code>src/physics/vehicle_init.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_init.cpp#L327"><code>initializeRaceVehicle()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_short.cpp"><code>src/physics/curve_short.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_short.cpp#L5"><code>interpolateCurve()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_pair.cpp"><code>src/physics/curve_pair.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_pair.cpp#L5"><code>interpolateCurvePair()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_table.cpp"><code>src/physics/curve_table.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/curve_table.cpp#L5"><code>interpolateIntCurve()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/feedback_curve.cpp"><code>src/physics/feedback_curve.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/feedback_curve.cpp#L4"><code>loadEnvironmentSettings()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_spec.h"><code>include/physics/car_spec.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_setup.h"><code>include/physics/car_setup.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_physics.h"><code>include/physics/car_physics.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/fixed_point.h"><code>include/physics/fixed_point.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/environment.h"><code>include/physics/environment.h</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp"><code>src/race/race_step.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/car_specs_data.inc"><code>include/race/car_specs_data.inc</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--timing-and-order.html">&larr; 18. Timing and order</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--drivetrain-and-grip.html">20. Drivetrain and grip &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

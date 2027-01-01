@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Course and surface | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="A loaded track occupies one contiguous 64-byte-aligned block of COURSE_SIZE = 0x788000 bytes inside g_courseArena (UnitArena&lt;64&gt;...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--course-and-surface.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--course-and-surface.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Course and surface | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="A loaded track occupies one contiguous 64-byte-aligned block of COURSE_SIZE = 0x788000 bytes inside g_courseArena (UnitArena&lt;64&gt;...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Course and surface | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="A loaded track occupies one contiguous 64-byte-aligned block of COURSE_SIZE = 0x788000 bytes inside g_courseArena (UnitArena&lt;64&gt;...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Course and surface","description":"A loaded track occupies one contiguous 64-byte-aligned block of COURSE_SIZE = 0x788000 bytes inside g_courseArena (UnitArena\u003c64\u003e...","url":"https://virtualonno.github.io/turismo2000/book/systems--course-and-surface.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Course and surface","item":"https://virtualonno.github.io/turismo2000/book/systems--course-and-surface.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 22. Course and surface</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 22</p>
+<h1 id="course-and-surface">Course and surface</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;22.&quot;;">
+<p>A loaded track occupies <strong>one contiguous 64-byte-aligned block</strong> of <code>COURSE_SIZE = 0x788000</code> bytes inside
+<code>g_courseArena</code> (<code>UnitArena&lt;64&gt;</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp"><code>src/race/course_loader.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/unit_arena.cpp"><code>src/system/unit_arena.cpp</code></a>), not three independent heap
+allocations. <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp#L66"><code>RaceCourse::load()</code></a> partitions that single block into the render scene, collision/camera course data, and
+AI lines, skipping the load altogether when <code>scene != 0</code> so replays reuse the already-loaded course without re-reading
+<code>GT2K.VOL</code>.</p>
+<h2 id="contiguous-arena-layout-and-relocation">Contiguous arena layout and relocation</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset in course unit</th><th class="align-right">Capacity (B)</th><th>Source archive path</th><th>Structure and relocator</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+0x000000</code></td><td class="align-right"><code>0x700000</code> (7,340,032)</td><td><code>seattle</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L43"><code>CourseScene</code></a> -&gt; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/model_submit.cpp#L88"><code>relocateCourseScene()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/model_submit.cpp"><code>src/graphics/model_submit.cpp</code></a>)</td></tr>
+<tr><td><code>+0x700000</code></td><td class="align-right"><code>0x080000</code> (524,288)</td><td><code>oldcourse/seattle.crs</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a> -&gt; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L82"><code>relocateCourse()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp"><code>src/race/course_surface.cpp</code></a>)</td></tr>
+<tr><td><code>+0x780000</code></td><td class="align-right"><code>0x008000</code> (32,768)</td><td><code>oldcourse/seattle.ene</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a> -&gt; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L192"><code>initializeEnemyLines()</code></a> (called in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L57"><code>initializeRaceSimulation()</code></a>)</td></tr>
+<tr><td><code>+0x788000</code></td><td class="align-right">end of unit</td><td>—</td><td>Arena backing is <code>0x788080</code> B (+128 B alignment headroom)</td></tr>
+</tbody>
+</table>
+</div>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 647.4 545" width="647.4" height="545" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 323.7 44 L 323.7 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 323.7 122 C 323.7 144 225.1 144 225.1 166" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 323.7 122 C 323.7 144 458.7 144 458.7 166" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 458.7 196 C 458.7 212 323.7 212 323.7 228" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 323.7 258 L 323.7 290" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 187.3 320 C 187.3 336 172.1 336 172.1 352 L 172.1 366.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 460.1 320 C 460.1 336 492.8 336 492.8 352" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 323.7 469 L 323.7 501" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="96.1" y="14" width="455.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="323.7" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="323.7">initializeCourseArena() -&gt; malloc(0x788080) -&gt; g_courseArena UnitArena&lt;64&gt;</tspan></text>
+<polygon points="323.7,76 466.5,99 323.7,122 180.9,99" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="323.7" y="102.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="323.7">RaceCourse::load(): scene == 0?</tspan></text>
+<rect x="101.1" y="166" width="248" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="225.1" y="184.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="225.1">keep scene, course, enemyLines in place</tspan></text>
+<rect x="371.1" y="166" width="175.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="458.7" y="184.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="458.7">allocate 0x788000 B at base</tspan></text>
+<rect x="134.6" y="228" width="378.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="323.7" y="246.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="323.7">+0x000000: loadVolumeFile(&#39;seattle&#39;) -&gt; relocateCourseScene()</tspan></text>
+<rect x="110.6" y="290" width="426.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="323.7" y="308.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="323.7">+0x700000: loadVolumeFile(&#39;oldcourse/seattle.crs&#39;) -&gt; relocateCourse()</tspan></text>
+<rect x="14" y="366.5" width="316.2" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="172.1" y="385.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="172.1">+0x780000: loadVolumeFile(&#39;oldcourse/seattle.ene&#39;)</tspan></text>
+<rect x="352.2" y="352" width="281.2" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="492.8" y="370.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="492.8">relocateCourse(): walk sections[N] -&gt;</tspan><tspan x="492.8" dy="15">paired walls (getWallListEnd) + surface</tspan><tspan x="492.8" dy="15">(getSurfaceListEnd) -&gt; relocateCameraShots()</tspan></text>
+<rect x="241.3" y="439" width="164.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="323.7" y="457.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="323.7">after demo, quit, or replay</tspan></text>
+<rect x="105.9" y="501" width="435.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="323.7" y="519.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="323.7">shutdownCourseArena() -&gt; RaceCourse::unload() -&gt; free(releaseMemory())</tspan></text>
+<rect x="225.8" y="135.5" width="97.2" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="274.4" y="147.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="274.4">no (replay reuse)</tspan></text>
+<rect x="377.2" y="135.5" width="28" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="391.2" y="147.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="391.2">yes</tspan></text>
+</svg>
+</div>
+</figure>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L82"><code>relocateCourse()</code></a> requires no stored offsets in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a>: starting immediately after <code>sections[sectionCount]</code>, it
+writes each section&#39;s <code>walls</code> pointer, advances via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L72"><code>getWallListEnd()</code></a>, writes <code>surface</code>, advances via
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L77"><code>getSurfaceListEnd()</code></a>, and finally assigns <code>course-&gt;cameraShots</code> and runs <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L60"><code>relocateCameraShots()</code></a>, walking variable-size
+fixed, mount, linear-path, and curved-path shots via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L41"><code>getCameraShotEnd()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L9"><code>getCameraPathEnd()</code></a>.</p>
+<h2 id="section-plane-walk-and-surface-triangle-queries">Section plane walk and surface triangle queries</h2>
+<ul>
+<li><strong>Nearest section and plane walk (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L131"><code>findNearestCourseSection()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L99"><code>resolveCourseSection()</code></a>):</strong> scans all <code>sections[0..sectionCount-1]</code> for the minimum horizontal squared distance <code>(dx^2 + dz^2)</code>, then walks forward across <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_script.cpp#L36"><code>next</code></a> planes while <code>dot(p - planePoint, planeNormal) &gt;= 0.0f</code> until the first plane ahead (<code>dot &lt; 0.0f</code>), then walks backward across <code>previous</code> planes while <code>dot &lt;= 0.0f</code> until strictly past the starting plane (<code>dot &gt; 0.0f</code>).</li>
+<li><strong>Surface queries (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L191"><code>queryCourseSurface()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L223"><code>querySectionSurface()</code></a>):</strong> converts Q16 <code>(x, y, z)</code> to metres, resolves the section, tests every triangle in <code>sections[index].surface</code> (issuing <code>eePrefetchLoad(surface-&gt;triangles[i + 1])</code> on each iteration), and checks one <code>previous</code> and one <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_script.cpp#L36"><code>next</code></a> neighbour if no triangle hits. Triangles accept either winding and solve the 3D plane equation for <code>query-&gt;height</code> (stored as Q16 metres), returning <code>COURSE_SURFACE_NONE</code> on miss.</li>
+<li><strong>Lap distance interpolation (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L149"><code>interpolateCourseDistance()</code></a>):</strong> projects the query onto the start and end planes of its resolved section, weights by <code>a-&gt;outScale</code> and <code>a-&gt;inScale</code> (<code>t = u / (u + v)</code>), and wraps both the section span and final distance into <code>[0, course-&gt;length]</code>.</li>
+</ul>
+<h2 id="worked-relocation-and-section-walk-traces">Worked relocation and section-walk traces</h2>
+<ol>
+<li><strong>Header and section offset calculation:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a> places <code>sections[0]</code> at byte offset <code>448</code> (<code>0x1c0</code>), with <code>sizeof(CourseSection) = 64</code> bytes. For <code>sectionCount = 2</code>, the first <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L39"><code>CourseWallList</code></a> (<code>sections[0].walls</code>) begins at <code>448 + 2 * 64 = 576</code> (<code>0x240</code>).</li>
+<li><strong>Local plane-walk tie-breaking (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L99"><code>resolveCourseSection()</code></a>):</strong> consider three successive parallel section planes at
+<p><code>x = 0</code>, <code>x = 10</code>, and <code>x = 20</code> with unit normals <code>(+1, 0, 0)</code>, starting at section <code>0</code> (<code>x = 0</code>):</p>
+<ul>
+<li>Query <code>x = 10</code>: forward loop tests next section <code>1</code> (<code>x = 10</code>, <code>dot = 0.0f</code>, not <code>&lt; 0</code>, advances to <code>1</code>), then tests section <code>2</code> (<code>x = 20</code>, <code>dot = -10.0f &lt; 0</code>, breaks at <code>1</code>). Backward loop tests section <code>1</code> (<code>dot = 0.0f</code>, not <code>&gt; 0</code>, retreats to <code>0</code>), then tests section <code>0</code> (<code>dot = +10.0f &gt; 0</code>, breaks), returning section <code>0</code>.</li>
+<li>Query <code>x = 11</code>: forward loop advances to <code>1</code> (<code>dot = +1.0f</code>), stops before <code>2</code> (<code>dot = -9.0f</code>), and backward loop stops immediately at <code>1</code> (<code>dot = +1.0f &gt; 0</code>), returning section <code>1</code>.</li>
+</ul>
+</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp"><code>src/race/course_loader.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp#L18"><code>initializeCourseArena()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp#L24"><code>shutdownCourseArena()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp#L66"><code>RaceCourse::load()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_loader.cpp#L59"><code>RaceCourse::unload()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp"><code>src/race/course_surface.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L82"><code>relocateCourse()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L72"><code>getWallListEnd()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L77"><code>getSurfaceListEnd()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L60"><code>relocateCameraShots()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L99"><code>resolveCourseSection()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L131"><code>findNearestCourseSection()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L149"><code>interpolateCourseDistance()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L191"><code>queryCourseSurface()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L223"><code>querySectionSurface()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/unit_arena.cpp"><code>src/system/unit_arena.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/model_submit.cpp"><code>src/graphics/model_submit.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/model_submit.cpp#L88"><code>relocateCourseScene()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp"><code>src/app/main.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h"><code>include/race/course.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/unit_arena.h"><code>include/system/unit_arena.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h"><code>include/graphics/mesh.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h"><code>include/ai/enemy_lines.h</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--body-motion-and-feedback.html">&larr; 21. Body motion and feedback</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--collisions-and-proximity.html">23. Collisions and proximity &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drivetrain and grip | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="Each vehicle&#39;s longitudinal and yaw dynamics execute inside updateVehicleControlsAndForces() (src/physics/suspension_motion.cpp), operating at 0x1000...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--drivetrain-and-grip.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--drivetrain-and-grip.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Drivetrain and grip | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="Each vehicle&#39;s longitudinal and yaw dynamics execute inside updateVehicleControlsAndForces() (src/physics/suspension_motion.cpp), operating at 0x1000...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Drivetrain and grip | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="Each vehicle&#39;s longitudinal and yaw dynamics execute inside updateVehicleControlsAndForces() (src/physics/suspension_motion.cpp), operating at 0x1000...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Drivetrain and grip","description":"Each vehicle's longitudinal and yaw dynamics execute inside updateVehicleControlsAndForces() (src/physics/suspension_motion.cpp), operating at 0x1000...","url":"https://virtualonno.github.io/turismo2000/book/systems--drivetrain-and-grip.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Drivetrain and grip","item":"https://virtualonno.github.io/turismo2000/book/systems--drivetrain-and-grip.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 20. Drivetrain and grip</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 20</p>
+<h1 id="drivetrain-and-grip">Drivetrain and grip</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;20.&quot;;">
+<p>Each vehicle&#39;s longitudinal and yaw dynamics execute inside <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/suspension_motion.cpp#L19"><code>updateVehicleControlsAndForces()</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/suspension_motion.cpp"><code>src/physics/suspension_motion.cpp</code></a>), operating at <code>0x1000</code> (4,096) full control demand, <code>KMH = 1138</code> Q12 m/s, and
+nominal <code>timeStep = FRAME_TIME = 1092</code> Q16 s. The pipeline cleanly separates aerodynamic/grip preparation, driver input
+or AI control, wheel-slip evaluation, drivetrain torque routing, and body velocity integration across
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/tire_response.cpp"><code>src/physics/tire_response.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/aero.cpp"><code>src/physics/aero.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_limits.cpp"><code>src/physics/engine_limits.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/differential.cpp"><code>src/physics/differential.cpp</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp"><code>src/physics/drivetrain.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/gear_shift.cpp"><code>src/ai/gear_shift.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/steering_assist.cpp"><code>src/ai/steering_assist.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/wheel_slip.cpp"><code>src/physics/wheel_slip.cpp</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/wheel_contact_gain.cpp"><code>src/physics/wheel_contact_gain.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/wheel_direction.cpp"><code>src/physics/wheel_direction.cpp</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_driver.cpp"><code>src/ai/ai_driver.cpp</code></a>.</p>
+<h2 id="per-step-force-and-drivetrain-pipeline">Per-step force and drivetrain pipeline</h2>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 496.6 624" width="496.6" height="624" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 248.3 58 L 248.3 90" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.3 120 L 248.3 152" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.3 196 L 248.3 228" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.3 258 L 248.3 290" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.3 320 L 248.3 352" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.3 396 L 248.3 428" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.3 472 L 248.3 504" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 248.3 548 L 248.3 580" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="76" y="14" width="344.6" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">prepareVehicleStep(): updateVehicleTimeStep() -&gt; engine</tspan><tspan x="248.3" dy="15">torque/drag -&gt; aero drag/downforce -&gt; wheel contact grip</tspan></text>
+<rect x="44.4" y="90" width="407.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="108.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">updateVehicleControls(): player RaceInput::read() or updateAiDriver()</tspan></text>
+<rect x="108.8" y="152" width="279" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="170.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">updateVehicleForces(): wheel steer directions</tspan><tspan x="248.3" dy="15">-&gt; longitudinal slip -&gt; steering/traction aids</tspan></text>
+<rect x="146.1" y="228" width="204.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="246.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">updateDrivetrainAndTireForces()</tspan></text>
+<rect x="14" y="290" width="468.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="308.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">prepareWheelDrives() -&gt; updateRollingResistance() -&gt; evaluateTireSlipCurves()</tspan></text>
+<rect x="77.2" y="352" width="342.2" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="370.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">computeLongitudinalTireForces() -&gt;</tspan><tspan x="248.3" dy="15">computeLateralForces() -&gt; integrateLongitudinalMotion()</tspan></text>
+<rect x="48.2" y="428" width="400.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="446.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">computeWheelReactionForces() -&gt; applySteeringBiasedLsdTorque()</tspan><tspan x="248.3" dy="15">-&gt; updateAxleDriveTorques() -&gt; updateWheelDifferentials()</tspan></text>
+<rect x="60.4" y="504" width="375.7" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="522.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">updateEngineSpeed() -&gt; applyNextGear() -&gt;</tspan><tspan x="248.3" dy="15">updateYawAndLateralAcceleration() -&gt; integrateBodyVelocity()</tspan></text>
+<rect x="92.2" y="580" width="312.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="248.3" y="598.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="248.3">computeMotionDelta() [feeds updateCarCollisions()]</tspan></text>
+</svg>
+</div>
+</figure>
+<ul>
+<li><strong>Grip vs longitudinal brake projection:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L215"><code>evaluateTireSlipCurves()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L230"><code>computeLongitudinalTireForces()</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L420"><code>computeLateralForces()</code></a> produce independent per-wheel <code>drivingForce</code>, <code>brakingForce</code>, and <code>lateralForce</code> values. During <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L342"><code>integrateLongitudinalMotion()</code></a>, however, the nonzero-speed braking loop subtracts <code>mulShift&lt;12&gt;(drives[i].sine, wheels[0].lateralForce)</code> for all four wheels <code>i = 0..3</code> instead of indexing <code>wheels[i].lateralForce</code> (<a href="findings.html">findings.md</a>). <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L443"><code>updateYawAndLateralAcceleration()</code></a> separately reads each wheel&#39;s own <code>wheels[i].lateralForce</code> when summing lateral force and yaw moment (clamping <code>yawVelocity</code> to <code>±MAXIMUM_YAW_VELOCITY = ±(1 &lt;&lt; 19)</code>).</li>
+<li><strong>Standstill clamp (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L486"><code>integrateBodyVelocity()</code></a>):</strong> when grounded, speed lies within <code>(-KMH, +KMH)</code>, all four wheels have zero <code>slipStrength</code>, and any wheel carries <code>WHEEL_BRAKING</code>, the integrator zeroes horizontal velocity, yaw rate, drive force, and accelerations so the car holds stationary under braking.</li>
+<li><strong>Differentials (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/differential.cpp"><code>src/physics/differential.cpp</code></a>):</strong> routes engine output across <code>DRIVE_FRONT</code>, <code>DRIVE_REAR</code>, <code>DRIVE_ALL</code>, viscous, clutch, controlled, and locking centre/axle differentials (<code>0x7fffffff</code> sentinel for locked coupling).</li>
+</ul>
+<h2 id="worked-rev-limiter-and-gear-selection-boundary-traces">Worked rev-limiter and gear-selection boundary traces</h2>
+<ol>
+<li><strong>Rev-limiter hysteresis (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_limits.cpp#L5"><code>computeThrottleOutput()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_limits.cpp"><code>src/physics/engine_limits.cpp</code></a>):</strong> suppose
+<p><code>engine-&gt;maximumRpm = 7700</code>, <code>engineTorque = 100</code>, <code>engineDrag = 20</code>, <code>throttle = 4096</code>, and <code>revLimiterActive = 0</code>:</p>
+<ul>
+<li>At <code>rpm = 7700</code> (<code>&gt;= maximumRpm</code>): <code>revLimiterActive</code> latches to <code>1</code>, <code>output</code> stays <code>0</code>, and the function returns <code>0 - 20 = -20</code> (engine braking only).</li>
+<li>At <code>rpm = 7200</code> (<code>7200 &lt; 7700 - 500</code> is <code>7200 &lt; 7200</code>, false): <code>revLimiterActive</code> stays <code>1</code>, still returning <code>-20</code>.</li>
+<li>At <code>rpm = 7199</code> (<code>7199 &lt; 7200</code>, true): <code>revLimiterActive</code> clears to <code>0</code>, <code>output = (4096 * (100 + 20)) &gt;&gt; 12 = 120</code>, and the function returns <code>120 - 20 = 100</code>.</li>
+</ul>
+</li>
+<li><strong>Speed-based gear selection (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/gear_shift.cpp#L8"><code>selectGearForSpeed()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/gear_shift.cpp"><code>src/ai/gear_shift.cpp</code></a>):</strong>
+<ul>
+<li>Negative speed (<code>speed &lt; 0</code>) returns <code>0</code> (reverse) <strong>before</strong> checking <code>gears-&gt;gearCount</code>.</li>
+<li>Nonnegative speed (<code>speed &gt;= 0</code>) with <code>gears-&gt;gearCount &lt; 3</code> returns <code>1</code> directly.</li>
+<li>For 3 or more gears, the loop scans <code>i = 1..gearCount-1</code> against <code>limit = ((long)RPM(redlineRpm - 500) &lt;&lt; 12) / wheelRatios[i]</code>, returning the first <code>i</code> where <code>speed &lt; limit</code> or <code>gearCount</code> at the top end.</li>
+</ul>
+</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/tire_response.cpp"><code>src/physics/tire_response.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/aero.cpp"><code>src/physics/aero.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_limits.cpp"><code>src/physics/engine_limits.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_limits.cpp#L5"><code>computeThrottleOutput()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/engine_limits.cpp#L22"><code>computeEngineOutput()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/differential.cpp"><code>src/physics/differential.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp"><code>src/physics/drivetrain.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L557"><code>updateDrivetrainAndTireForces()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L420"><code>computeLateralForces()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L342"><code>integrateLongitudinalMotion()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L443"><code>updateYawAndLateralAcceleration()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/drivetrain.cpp#L486"><code>integrateBodyVelocity()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/gear_shift.cpp"><code>src/ai/gear_shift.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/gear_shift.cpp#L8"><code>selectGearForSpeed()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/gear_shift.cpp#L141"><code>determineNextGear()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/steering_assist.cpp"><code>src/ai/steering_assist.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/wheel_slip.cpp"><code>src/physics/wheel_slip.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/wheel_contact_gain.cpp"><code>src/physics/wheel_contact_gain.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/wheel_direction.cpp"><code>src/physics/wheel_direction.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_driver.cpp"><code>src/ai/ai_driver.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_state.h"><code>include/physics/car_state.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_simulation.h"><code>include/physics/car_simulation.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_physics.h"><code>include/physics/car_physics.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/fixed_point.h"><code>include/physics/fixed_point.h</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--car-setup.html">&larr; 19. Car setup</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--body-motion-and-feedback.html">21. Body motion and feedback &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

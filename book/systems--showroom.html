@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Showroom | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="The 3D car rotating behind the menu is owned by the 1,304-byte global g_menuShowroom (0x002693b8 in src/menu/showroom.cpp), driven by gt2k_menu::Model...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--showroom.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--showroom.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Showroom | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="The 3D car rotating behind the menu is owned by the 1,304-byte global g_menuShowroom (0x002693b8 in src/menu/showroom.cpp), driven by gt2k_menu::Model...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Showroom | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="The 3D car rotating behind the menu is owned by the 1,304-byte global g_menuShowroom (0x002693b8 in src/menu/showroom.cpp), driven by gt2k_menu::Model...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Showroom","description":"The 3D car rotating behind the menu is owned by the 1,304-byte global g_menuShowroom (0x002693b8 in src/menu/showroom.cpp), driven by gt2k_menu::Model...","url":"https://virtualonno.github.io/turismo2000/book/systems--showroom.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Showroom","item":"https://virtualonno.github.io/turismo2000/book/systems--showroom.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 12. Showroom</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 12</p>
+<h1 id="showroom">Showroom</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;12.&quot;;">
+<p>The 3D car rotating behind the menu is owned by the 1,304-byte global <code>g_menuShowroom</code> (<code>0x002693b8</code> in
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp"><code>src/menu/showroom.cpp</code></a>), driven by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_model.h#L11"><code>gt2k_menu::Model</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_model.cpp"><code>src/menu/menu_model.cpp</code></a>) and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/camera/menu_car_camera.h#L9"><code>MenuCarCamera</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/camera/menu_car_camera.cpp"><code>src/camera/menu_car_camera.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/camera/simple_camera.cpp"><code>src/camera/simple_camera.cpp</code></a>). Every frame <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L139"><code>MenuShowroom::draw()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp"><code>src/menu/showroom.cpp</code></a>)
+uploads a 256×256 16-bit reflection map (<code>menu/sphere.raw</code>, 131,072 bytes) into a transient <code>PGL_PSMCT16</code> surface,
+allocates a <code>PGL_PSMZ24</code> depth buffer and optional <code>PGL_PSMCT32</code> offscreen colour buffer (<code>blended != 0</code>), renders the
+car body, shadow, and four wheels, and composites the result onto the menu frame buffer.</p>
+<h2 id="initialization-update-and-draw-flow">Initialization, update, and draw flow</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L14"><code>MenuShowroom::initialize()</code></a> calls <code>buildCarPhysicsForModel(&amp;physics, 0)</code> (selecting row 0 of <code>g_raceCarSpecs</code>), sets
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/camera/menu_car_camera.h#L9"><code>MenuCarCamera</code></a> to angles <code>(5.0, 270.0, 0.0)</code>, position <code>(0.0, 0.0, 3.5)</code>, frustum <code>(-320, 320, -224, 224, 0.1, 1000.0, 640.0)</code>,
+and orbit spin <code>-0.2</code> degrees per tick. On the menu scene graph, <code>TaikenSequence</code> creates two <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_model.h#L11"><code>Model</code></a> nodes: one for
+the upright car (<code>params[2] &lt;= 0.0f</code>) and one for the floor reflection (<code>params[2] &gt; 0.0f</code>).</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 540.4 677" width="540.4" height="677" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 270.2 44 L 270.2 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 164 L 270.2 196" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 240 L 270.2 272" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 318 C 270.2 340 88.8 340 88.8 362 L 88.8 369.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 318 C 270.2 340 278.2 340 278.2 362" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 318 C 270.2 340 459.6 340 459.6 362 L 459.6 376.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 88.8 413.5 L 88.8 421 C 88.8 437 165.1 437 165.1 453" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 278.2 421 C 278.2 437 270.2 437 270.2 453" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 459.6 406.5 L 459.6 421 C 459.6 437 375.3 437 375.3 453" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 497 L 270.2 529" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 575 C 270.2 597 158.2 597 158.2 619 L 158.2 626" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 270.2 575 C 270.2 597 425.4 597 425.4 619" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="141.6" y="14" width="257.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="270.2" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="270.2">Model::update() -&gt; Transitive&lt;1&gt;::update()</tspan></text>
+<rect x="44.8" y="76" width="450.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="270.2" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="270.2">MenuShowroom::updateCamera() -&gt; MenuCarCamera::update(&amp;g_idleControl)</tspan></text>
+<rect x="136.5" y="134" width="267.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="270.2" y="152.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="270.2">Model::draw() [read colors[0], params[0..2]]</tspan></text>
+<rect x="129.5" y="196" width="281.4" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="270.2" y="214.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="270.2">MenuShowroom::draw() [select car 0, color,</tspan><tspan x="270.2" dy="15">Lit/Dark, upload 256x256 PSMCT16 reflection]</tspan></text>
+<polygon points="270.2,272 342.1,295 270.2,318 198.3,295" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="270.2" y="298.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="270.2">antialias == 0?</tspan></text>
+<rect x="20.2" y="369.5" width="137.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="88.8" y="387.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="88.8">pglField(CURRENT)</tspan><tspan x="88.8" dy="15">-&gt; drawCar() [1 pass]</tspan></text>
+<rect x="179.4" y="362" width="197.7" height="59" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="278.2" y="380.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="278.2">alloc firstPass -&gt; drawCar()</tspan><tspan x="278.2" dy="15">(accum 0.5) -&gt; pglOffsetY(0.25)</tspan><tspan x="278.2" dy="15">-&gt; drawCar() (accum 0.5)</tspan></text>
+<rect x="399.1" y="376.5" width="121.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="459.6" y="395.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="459.6">drawCar() [1 pass]</tspan></text>
+<rect x="105.9" y="453" width="328.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="270.2" y="471.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="270.2">drawCar(): !mirrored -&gt; shadow + PGL_BACK; mirrored</tspan><tspan x="270.2" dy="15">-&gt; scale(1,-1,1) + PGL_FRONT -&gt; body + 4 wheels</tspan></text>
+<polygon points="270.2,529 335.6,552 270.2,575 204.8,552" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="270.2" y="555.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="270.2">blended != 0?</tspan></text>
+<rect x="14" y="626" width="288.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="158.2" y="644.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="158.2">PGL_BLEND_ALPHA (1.0) nearest blit to screen</tspan></text>
+<rect x="324.3" y="619" width="202.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="425.4" y="637.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="425.4">PGL_BLEND_ADD_FIXED</tspan><tspan x="425.4" dy="15">(0.125) x blurSamples jitter blits</tspan></text>
+<rect x="165.5" y="331.5" width="28" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="179.5" y="343.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="179.5">yes</tspan></text>
+<rect x="206" y="331.5" width="136.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="274.2" y="343.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="274.2">no, blended &amp;&amp; !mirrored</tspan></text>
+<rect x="355.5" y="339.2" width="134.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="422.8" y="351.1" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="422.8">no, mirrored or !blended</tspan></text>
+<rect x="184.9" y="588.5" width="58.6" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="214.2" y="600.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="214.2">!mirrored</tspan></text>
+<rect x="320.5" y="588.5" width="54.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="347.8" y="600.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="347.8">mirrored</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="pass-selection-lights-and-wheel-transforms">Pass selection, lights, and wheel transforms</h2>
+<ul>
+<li><strong><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_model.cpp#L18"><code>Model::draw()</code></a> parameter binding:</strong> copies <code>colors[0]</code> into <code>blendColor</code>; if <code>params[0] &gt; 0.0f || params[1] &gt; 0.0f</code>, calls <code>setBlur(params[0], params[1])</code>, otherwise resets <code>blurSamples = 1</code>; sets <code>mirrored = (params[2] &gt; 0.0f)</code>.</li>
+<li><strong>Antialiasing and brake lights:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1452"><code>TaikenSequence::update()</code></a> sets <code>antialias = 0</code> when <code>BUTTON_SELECT</code> is held (<code>1</code> otherwise) and <code>brakeLights = 1</code> when any shoulder button (<code>0x000f</code>) is held (<code>CarModel::Lit</code> vs <code>CarModel::Dark</code>). When <code>antialias != 0</code>, <code>blended != 0</code>, and <code>!mirrored</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L139"><code>MenuShowroom::draw()</code></a> allocates <code>firstPass</code>, copies the current frame buffer into it, draws the car twice (second pass offset by <code>pglOffsetY(0.25f)</code>), and accumulates each pass with weight <code>0.5f</code>. A mirrored pass never enters that two-draw branch.</li>
+<li><strong>Lighting and culling:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L59"><code>MenuShowroom::applyLights()</code></a> loads upright key/fill vectors (<code>g_menuShowroomKeyLight</code>, <code>g_menuShowroomFillLight</code>) for <code>!mirrored</code> and inverted reflection lights (<code>g_menuReflectionKeyLight</code>, <code>g_menuReflectionFillLight</code>) for <code>mirrored</code>. <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L80"><code>drawCar()</code></a> translates <code>(0, -0.5, 0)</code> and then draws the shadow at <code>y = -0.175</code> with <code>PGL_BACK</code> when upright; when mirrored, it skips the shadow, applies an additional <code>(0, -0.35, 0)</code> translation, scales <code>(1, -1, 1)</code>, and switches to <code>PGL_FRONT</code>.</li>
+</ul>
+<h3 id="worked-pass-and-wheel-index-trace">Worked pass and wheel-index trace</h3>
+<ol>
+<li><strong>Blended composite boundary:</strong> for a <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_model.h#L11"><code>Model</code></a> node with <code>params = {0.0f, 0.0f, 1.0f}</code>, <code>params[0]</code> and <code>params[1]</code> are nonpositive so <code>blurSamples = 1</code>, and <code>params[2] &gt; 0.0f</code> sets <code>mirrored = 1</code>. Even with <code>antialias = 1</code>, the branch skips the two-pass accumulation, executes one mirrored <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L80"><code>drawCar()</code></a>, and composites with <code>pglBlendFunc(PGL_BLEND_ADD_FIXED, 0.125f)</code> once at <code>offsets[0]</code> (the local 8-tap offset table in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L139"><code>MenuShowroom::draw()</code></a>). For <code>params[2] = 0.0f</code> with <code>blended = 1</code> and <code>antialias = 1</code>, it executes the two half-weight passes and composites with <code>PGL_BLEND_ALPHA</code>.</li>
+<li><strong>Wheel index 3 (right rear) transform:</strong> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L80"><code>drawCar()</code></a>, <code>axle = i &gt;&gt; 1 = 1</code> (rear) and <code>side = i &amp; 1 = 1</code> (odd, right). Translation places the wheel at <code>(+halfTracks[1], rideOffset - restLength, +wheelbase / 2) / 4096.0f</code>. Toe and camber undergo the double angle conversion documented in <a href="findings.html">findings.md</a>: <code>toe * 6.283185307f / 4096.0f</code> converts Q12 turns to radians before passing into degree-taking <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S#L375"><code>pgluRotateY()</code></a>, which scales again by <code>0.017453292f</code> ($\pi / 180$). Because <code>side == 1</code>, <code>+ 180.0f</code> is added <strong>after</strong> the first conversion, so the 180-degree wheel flip retains full degree scale while toe and camber shrink by $\pi / 180$.</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_model.cpp"><code>src/menu/menu_model.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_model.cpp#L12"><code>Model::update()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_model.cpp#L18"><code>Model::draw()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/camera/menu_car_camera.cpp"><code>src/camera/menu_car_camera.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/camera/menu_car_camera.cpp#L6"><code>MenuCarCamera::update()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/camera/simple_camera.cpp"><code>src/camera/simple_camera.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp"><code>src/menu/showroom.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L14"><code>MenuShowroom::initialize()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L59"><code>MenuShowroom::applyLights()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L80"><code>MenuShowroom::drawCar()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp#L139"><code>MenuShowroom::draw()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp"><code>src/menu/taiken_sequence.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1452"><code>TaikenSequence::update()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_showroom.h"><code>include/menu/menu_showroom.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_widgets.h"><code>include/menu/menu_widgets.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/camera/camera.h"><code>include/camera/camera.h</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/showroom.cpp"><code>src/menu/showroom.cpp</code></a>, <code>g_menuShowroom</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--menu-objects-and-scripts.html">&larr; 11. Menu objects and scripts</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--renderer.html">13. 3D renderer &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

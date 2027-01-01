@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Driver lines and recovery | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="Computer-controlled cars follow pre-authored splines loaded from oldcourse/seattle.ene into EnemyLines (include/ai/enemy_lines.h): seven line slots...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--driver-lines-and-recovery.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--driver-lines-and-recovery.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Driver lines and recovery | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="Computer-controlled cars follow pre-authored splines loaded from oldcourse/seattle.ene into EnemyLines (include/ai/enemy_lines.h): seven line slots...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Driver lines and recovery | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="Computer-controlled cars follow pre-authored splines loaded from oldcourse/seattle.ene into EnemyLines (include/ai/enemy_lines.h): seven line slots...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Driver lines and recovery","description":"Computer-controlled cars follow pre-authored splines loaded from oldcourse/seattle.ene into EnemyLines (include/ai/enemy_lines.h): seven line slots...","url":"https://virtualonno.github.io/turismo2000/book/systems--driver-lines-and-recovery.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Driver lines and recovery","item":"https://virtualonno.github.io/turismo2000/book/systems--driver-lines-and-recovery.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 24. Driver lines and recovery</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 24</p>
+<h1 id="driver-lines-and-recovery">Driver lines and recovery</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;24.&quot;;">
+<p>Computer-controlled cars follow pre-authored splines loaded from <code>oldcourse/seattle.ene</code> into <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a>
+(<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h"><code>include/ai/enemy_lines.h</code></a>): seven line slots (<code>LINE_KINDS = 7</code>) of 40-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L25"><code>EnemyLinePoint</code></a> records indexed in Q16
+course distance, backed by the fallback preference table <code>g_courseLineFallbackOrder</code> (<code>0x0028e8b8</code> in
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp"><code>src/ai/enemy_line.cpp</code></a>). <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp"><code>src/ai/enemy_line.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_settings.cpp"><code>src/physics/vehicle_settings.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_driver.cpp"><code>src/ai/ai_driver.cpp</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp"><code>src/ai/ai_line_control.cpp</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/vehicle_stubs.cpp"><code>src/race/vehicle_stubs.cpp</code></a> convert, select, and track these lines.</p>
+<h2 id="initialization-fallback-order-and-control-pipeline">Initialization, fallback order, and control pipeline</h2>
+<p>During <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L57"><code>initializeRaceSimulation()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L192"><code>initializeEnemyLines()</code></a> negates a positive <code>lines-&gt;version</code> once, walks
+<code>g_courseLineInitializationOrder</code>, relocates non-pit byte offsets, negates <code>x</code> and <code>y</code>, adds <code>2048</code> (180 degrees) to
+<code>heading</code>, traces track sections (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L36"><code>traceCourseLineSegmentSection()</code></a>), and samples surface height/slope
+(<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L113"><code>sampleCourseLineSurface()</code></a>). Both <code>LINE_PIT_IN</code> and <code>LINE_PIT_STOP</code> execute <code>continue</code> before relocation or point
+conversion (<a href="findings.html">findings.md</a>). <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L370"><code>selectAvailableCourseLine()</code></a> walks <code>g_courseLineFallbackOrder[line]</code> to
+pick the first non-null slot.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 714.5 593" width="714.5" height="593" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 307.5 116 C 307.5 138 207.3 138 207.3 160" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 406.9 116 C 406.9 138 426.8 138 426.8 160" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 426.8 190 C 426.8 206 357.2 206 357.2 222" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.2 252 L 357.2 284" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.2 330 C 357.2 352 58.5 352 58.5 374 L 58.5 381" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.2 330 C 357.2 352 176.1 352 176.1 374 L 176.1 381" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.2 330 C 357.2 352 298.2 352 298.2 374 L 298.2 381" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.2 330 C 357.2 352 420.2 352 420.2 374 L 420.2 381" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 357.2 330 C 357.2 352 596.9 352 596.9 374" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 58.5 411 L 58.5 418 C 58.5 434 232.9 434 232.9 450" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 176.1 411 L 176.1 418 C 176.1 434 295.1 434 295.1 450" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 298.2 411 L 298.2 418 C 298.2 434 357.2 434 357.2 450" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 420.2 411 L 419.4 450" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 596.9 418 C 596.9 434 481.6 434 481.6 450" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="190.6" y="14" width="333.3" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="357.2" y="32.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="357.2">initializeEnemyLines(): negate version &gt; 0 -&gt; relocate &amp;</tspan><tspan x="357.2" dy="15">flip non-pit slots (skip LINE_PIT_IN, LINE_PIT_STOP)</tspan></text>
+<rect x="279.5" y="86" width="155.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="357.2" y="104.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="357.2">updateVehicleControls()</tspan></text>
+<rect x="148.7" y="160" width="117.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="207.3" y="178.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="207.3">RaceInput::read()</tspan></text>
+<rect x="287.8" y="160" width="277.9" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="426.8" y="178.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="426.8">updateAiDriver() -&gt; updateAiDrivingControls()</tspan></text>
+<rect x="156.7" y="222" width="401.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="357.2" y="240.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="357.2">updateAiBrakingAndThrottleScale() -&gt; segment speed &amp; passing rule</tspan></text>
+<polygon points="357.2,284 482.9,307 357.2,330 231.6,307" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="357.2" y="310.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="357.2">lookahead selection (Q16 m)</tspan></text>
+<rect x="14" y="381" width="89.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="58.5" y="399.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="58.5">5 &lt;&lt; 16 (5 m)</tspan></text>
+<rect x="125.1" y="381" width="102.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="176.1" y="399.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="176.1">20 &lt;&lt; 16 (20 m)</tspan></text>
+<rect x="249.2" y="381" width="98" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="298.2" y="399.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="298.2">10 &lt;&lt; 16 (10 m)</tspan></text>
+<rect x="369.2" y="381" width="102.1" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="420.2" y="399.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="420.2">40 &lt;&lt; 16 (40 m)</tspan></text>
+<rect x="493.3" y="374" width="207.2" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="596.9" y="392.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="596.9">interpolateLookahead(aiSettings,</tspan><tspan x="596.9" dy="15">car-&gt;speed)</tspan></text>
+<rect x="163" y="450" width="388.5" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="357.2" y="468.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="357.2">computeLookaheadVector() -&gt; target heading (ATAN2_Q12_BY_PI)</tspan><tspan x="357.2" dy="15">-&gt; signed angle error -&gt; steer &amp; recovery FSM</tspan></text>
+<rect x="236.2" y="129.5" width="42.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="257.4" y="141.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="257.4">player</tspan></text>
+<rect x="358.1" y="129.5" width="117.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="416.9" y="141.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="416.9">AI or AI drivingMode</tspan></text>
+<rect x="136.5" y="343.5" width="142.8" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="207.9" y="355.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="207.9">AI_MODE_PIT_SERVICE</tspan></text>
+<rect x="206.8" y="507" width="119.7" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="266.7" y="518.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="266.7">AI_MODE_PIT_EXIT</tspan><tspan x="266.7" dy="13">&amp;&amp; shortLookahead</tspan></text>
+<rect x="253.2" y="541" width="149" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="327.7" y="552.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="327.7">recoveryState ==</tspan><tspan x="327.7" dy="13">RECOVERY_BACKWARDS</tspan></text>
+<rect x="314.2" y="337" width="149" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="388.7" y="348.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="388.7">recoveryState &gt;</tspan><tspan x="388.7" dy="13">RECOVERY_BACKWARDS</tspan></text>
+<rect x="473.7" y="345.3" width="46.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="496.8" y="357.2" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="496.8">normal</tspan></text>
+</svg>
+</div>
+</figure>
+<h2 id="passing-recovery-and-pit-branches-in-code">Passing, recovery, and pit branches in code</h2>
+<ul>
+<li><strong>Lookahead interpolation (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L554"><code>computeLookaheadVector()</code></a>):</strong> queries <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L159"><code>interpolateCourseLinePosition()</code></a> (or <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L236"><code>interpolatePitLinePosition()</code></a> on <code>LINE_PIT_STOP</code>) at <code>car-&gt;linePosition + offset</code>, extending <code>offset</code> by <code>0x10000</code> (1 m) up to nine times if the sampled point lies closer than 5 m (<code>5 &lt;&lt; 12</code>).</li>
+<li><strong>Recovery state machine (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L629"><code>updateAiDrivingControls()</code></a>):</strong> tracks <code>RECOVERY_NONE</code>, <code>RECOVERY_BACKWARDS</code>, and <code>RECOVERY_FORWARDS</code>. In normal driving, heading error <code>&gt; DEGREES(80)</code> triggers <code>RECOVERY_FORWARDS</code>, while front-corner wall contact (<code>wallContactMask == CONTACT_FRONT_CORNERS</code>) triggers <code>RECOVERY_BACKWARDS</code>. Backwards recovery clears to <code>RECOVERY_NONE</code> when <code>error &lt; DEGREES(10)</code> and <code>speed &gt; 30 * KMH</code>, transitions to <code>RECOVERY_FORWARDS</code> at lower speed or rear-corner contact, and adjusts the drive/reverse angle threshold dynamically between 10° and 60°.</li>
+<li><strong>Passing and pit code scope:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L629"><code>updateAiDrivingControls()</code></a> contains line-switch branches (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L389"><code>selectLeftPassingLine()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L397"><code>selectRightPassingLine()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L405"><code>selectReturnLine()</code></a>, governed by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L222"><code>arePassingSidesSwapped()</code></a> on <code>LINE_EMERGENCY</code>) and pit-service / pit-exit speed rules (<code>AI_MODE_PIT_ENTRY</code>, <code>AI_MODE_PIT_SERVICE</code>, <code>AI_MODE_PIT_EXIT</code>). These branches exist in compiled code; because <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L192"><code>initializeEnemyLines()</code></a> skips both pit slots and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L487"><code>isDistanceInPitLane()</code></a> always returns <code>0</code>, their presence is not evidence that the demo executes a pit stop.</li>
+</ul>
+<h2 id="worked-lookahead-boundary-trace">Worked lookahead boundary trace</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L47"><code>interpolateLookahead()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp"><code>src/ai/ai_line_control.cpp</code></a>) computes <code>t = ((long)lookaheadScale * speed) &gt;&gt; 12</code>, clamps
+to <code>[0, 4096]</code>, and linearly interpolates between <code>minimumLookahead</code> and <code>maximumLookahead</code> (both Q16 metres). With
+<code>minimumLookahead = 10 &lt;&lt; 16</code> (10 m), <code>maximumLookahead = 30 &lt;&lt; 16</code> (30 m), and <code>lookaheadScale = 2048</code>:</p>
+<ol>
+<li><code>speed &lt;= 0</code>: returns <code>minimumLookahead</code> (<code>10 m</code>) immediately.</li>
+<li><code>speed = 4096</code>: <code>t = (2048 * 4096) &gt;&gt; 12 = 2048</code> (0.5), returning <code>10 + 0.5 * (30 - 10) = 20 m</code>.</li>
+<li><code>speed = 8192</code>: <code>t = (2048 * 8192) &gt;&gt; 12 = 4096 &gt;= 4096</code>, saturating at <code>maximumLookahead</code> (<code>30 m</code>).</li>
+<li><strong>Override priority in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L629"><code>updateAiDrivingControls()</code></a>:</strong> <code>AI_MODE_PIT_SERVICE</code> takes precedence and forces <code>5 m</code> even if <code>recoveryState</code> is set; otherwise <code>RECOVERY_BACKWARDS</code> forces <code>10 m</code> and <code>RECOVERY_FORWARDS</code> forces <code>40 m</code> before <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L47"><code>interpolateLookahead()</code></a> is reached.</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp"><code>src/ai/enemy_line.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L192"><code>initializeEnemyLines()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L370"><code>selectAvailableCourseLine()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_settings.cpp"><code>src/physics/vehicle_settings.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/vehicle_settings.cpp#L4"><code>loadAiDriverSettings()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_driver.cpp"><code>src/ai/ai_driver.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L962"><code>updateAiDriver()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp"><code>src/ai/ai_line_control.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L47"><code>interpolateLookahead()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L554"><code>computeLookaheadVector()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L301"><code>updateAiBrakingAndThrottleScale()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L629"><code>updateAiDrivingControls()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L429"><code>setCarDrivingMode()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/vehicle_stubs.cpp"><code>src/race/vehicle_stubs.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h"><code>include/ai/enemy_lines.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_state.h"><code>include/physics/car_state.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_physics.h"><code>include/physics/car_physics.h</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp"><code>src/ai/enemy_line.cpp</code></a>, <code>g_courseLineFallbackOrder</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--collisions-and-proximity.html">&larr; 23. Collisions and proximity</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--cameras.html">25. Cameras &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

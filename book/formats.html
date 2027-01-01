@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>File formats | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="This repository rebuilds only PAPX_902.03; external disc files, GT2K.VOL archives, .PSS movie streams, RACE.PCM, and IOP images remain on the reader&#39;s own...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/formats.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/formats.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="File formats | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="This repository rebuilds only PAPX_902.03; external disc files, GT2K.VOL archives, .PSS movie streams, RACE.PCM, and IOP images remain on the reader&#39;s own...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="File formats | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="This repository rebuilds only PAPX_902.03; external disc files, GT2K.VOL archives, .PSS movie streams, RACE.PCM, and IOP images remain on the reader&#39;s own...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"File formats","description":"This repository rebuilds only PAPX_902.03; external disc files, GT2K.VOL archives, .PSS movie streams, RACE.PCM, and IOP images remain on the reader's own...","url":"https://virtualonno.github.io/turismo2000/book/formats.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Reference"},{"@type":"ListItem","position":3,"name":"File formats","item":"https://virtualonno.github.io/turismo2000/book/formats.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 2. File formats</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 2</p>
+<h1 id="file-formats">File formats</h1>
+</header>
+<section class="chapter-lead">
+<p>This repository rebuilds only <code>PAPX_902.03</code>; external disc files, <code>GT2K.VOL</code> archives, <code>.PSS</code> movie streams,
+<code>RACE.PCM</code>, and IOP images remain on the reader&#39;s own disc. Every format description below comes from the Emotion
+Engine reader, relocator, and decoder code in <code>src/</code> and <code>include/</code>. For runtime loading lifecycles and buffer
+ownership, see <a href="systems--disc-and-volume.html">disc and volume</a>, <a href="systems--course-and-surface.html">course and surface</a>,
+<a href="systems--banks-sequencer-and-stream.html">banks, sequencer, and stream</a>, and <a href="systems--movie-player.html">movie player</a>.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#disc-root-files">Disc root files</a></li>
+<li><a href="#archive-container-gt2kvol">Archive container: GT2K.VOL</a></li>
+<li><a href="#pointer-relocation-conventions">Pointer relocation conventions</a></li>
+<li><a href="#texture-banks-texfile">Texture banks: TexFile</a></li>
+<li><a href="#models-and-scenes-mesh-carmodelarchive-coursescene">Models and scenes: Mesh, CarModelArchive, CourseScene</a></li>
+<li><a href="#course-geometry-and-ai-paths-coursedata-and-enemylines">Course geometry and AI paths: CourseData and EnemyLines</a></li>
+<li><a href="#sound-banks-and-sequences">Sound banks and sequences</a></li>
+<li><a href="#movie-streams-pss">Movie streams: .PSS</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;2.&quot;;">
+<h2 id="disc-root-files">Disc root files</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/disc_read.cpp#L28"><code>findDiscFile()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/disc_read.cpp"><code>src/system/disc_read.cpp</code></a>) and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L26"><code>loadIopModule()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp"><code>src/app/main.cpp</code></a>) uppercase paths, prepend <code>\</code>,
+and append <code>;1</code> before querying <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libcdvd/cdvd_rpc.c#L268"><code>sceCdSearchFile()</code></a> or <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/file_rpc.c#L478"><code>sceSifLoadModule()</code></a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Disc path</th><th>EE reader</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><code>\IOPRP144.IMG;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp"><code>src/app/main.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L54"><code>initializeIop()</code></a></td><td>Sony SDK 1.4.4 IOP reboot image</td></tr>
+<tr><td><code>\SIO2MAN.IRX;1</code>, <code>\PADMAN.IRX;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp"><code>src/app/main.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L26"><code>loadIopModule()</code></a></td><td>IOP controller drivers</td></tr>
+<tr><td><code>\RSPU2DRV.IRX;1</code>, <code>\LIBSD.IRX;1</code>, <code>\SDRDRV.IRX;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp"><code>src/app/main.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L26"><code>loadIopModule()</code></a></td><td>IOP SPU2 and sound drivers</td></tr>
+<tr><td><code>\CDSTREAM.IRX;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp"><code>src/app/main.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L26"><code>loadIopModule()</code></a></td><td>IOP disc PCM streaming driver</td></tr>
+<tr><td><code>\GT2K.VOL;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/volume_directory.cpp"><code>src/system/volume_directory.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/volume_directory.cpp#L12"><code>openVolume()</code></a></td><td>Uncompressed sector-aligned game archive</td></tr>
+<tr><td><code>\RACE.PCM;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/sound_banks.cpp"><code>src/app/sound_banks.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/sound_banks.cpp#L93"><code>playRaceMusic()</code></a></td><td>Streamed race music; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libsdr/sound_rpc.c#L286"><code>openCdStream()</code></a> requests <code>file.size - 38400</code> bytes</td></tr>
+<tr><td><code>\MOVIE\GT2K45.PSS;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/attract_movie.cpp"><code>src/menu/attract_movie.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/attract_movie.cpp#L7"><code>playAttractMovie()</code></a></td><td>Startup MPEG-2 program stream with PCM audio</td></tr>
+<tr><td><code>\MOVIE\TOPBG45.PSS;1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp"><code>src/menu/taiken_sequence.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1088"><code>TaikenSequence::initialize()</code></a></td><td>Looping menu background MPEG-2 stream without audio</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="archive-container-gt2kvol">Archive container: <code>GT2K.VOL</code></h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/volume_directory.cpp#L12"><code>openVolume()</code></a> reads the first two 2,048-byte sectors (4,096 bytes) of <code>GT2K.VOL</code> into <code>g_volumeDirectory</code>
+(<code>0x006e31d0</code>). Entries are variable-length, tightly packed, and end at a zero name-length byte:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset</th><th class="align-right">Size (B)</th><th>Field</th><th>Encoding</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+0</code></td><td class="align-right">1</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L167"><code>length</code></a></td><td>Name byte length; <code>0</code> terminates the directory</td></tr>
+<tr><td><code>+1</code></td><td class="align-right"><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L167"><code>length</code></a></td><td><code>name</code></td><td>Relative archive path (e.g., <code>sound/menu.seq</code>), no explicit NUL byte</td></tr>
+<tr><td><code>+1 + length</code></td><td class="align-right">4</td><td><code>sectorOffset</code></td><td>Big-endian sector offset from <code>g_volumeSector</code></td></tr>
+<tr><td><code>+5 + length</code></td><td class="align-right">4</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/allocator.cpp#L14"><code>size</code></a></td><td>Big-endian byte length</td></tr>
+</tbody>
+</table>
+</div>
+<p>Worked directory entry: bytes <code>01 61 00 00 00 03 00 00 08 01</code> at <code>g_volumeSector = 100</code> encode <code>length = 1</code>, name
+<code>&quot;a&quot;</code>, <code>sectorOffset = 3</code> (absolute LBA 103), and <code>size = 2049</code> bytes. <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/volume_directory.cpp#L20"><code>compareVolumeName()</code></a> compares <code>length + 1</code>
+bytes, relying on the leading zero byte of <code>sectorOffset</code> (<code>0x00</code>) to match the NUL terminator of the caller&#39;s string;
+that is an assumption of the comparison routine, not a verified inventory of every sector offset on disc. <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/volume_read.cpp#L6"><code>loadVolumeFile()</code></a>
+always reads <code>ceil(size / 2048)</code> whole sectors (2 sectors for 2,049 bytes, 1 sector for 2,048 bytes). When <code>dst == 0</code>
+and <code>size == 0</code>, it allocates <code>sectors * 2048</code> bytes (4,096 bytes for a 2,049-byte file), so allocation capacity can
+exceed file length; passing a nonzero <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/allocator.cpp#L14"><code>size</code></a> sets only the <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/malloc.c#L26"><code>malloc()</code></a> capacity and never reduces the sector count read.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Archive path</th><th>Record type</th><th>Contents</th></tr>
+</thead>
+<tbody>
+<tr><td><code>opening/logo.img</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a></td><td>Two opening logo textures</td></tr>
+<tr><td><code>menu/texture.img</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a></td><td>Menu UI textures</td></tr>
+<tr><td><code>menu/sphere.raw</code></td><td>Raw pixels</td><td>256×256 16-bit (<code>PSMCT16</code>, 131,072 bytes) showroom reflection image</td></tr>
+<tr><td><code>font.dat</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/game_font.h#L9"><code>FontFile</code></a></td><td>Five-size bitmap font table and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a></td></tr>
+<tr><td><code>car.dat</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/car_model.cpp#L13"><code>CarModelArchive</code></a></td><td>Six cars × three LOD pairs (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L34"><code>Mesh</code></a> + <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a>)</td></tr>
+<tr><td><code>seattle</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L43"><code>CourseScene</code></a></td><td>Course, sky, background, reflection-environment, and extra meshes + 256×256 reflection overlay</td></tr>
+<tr><td><code>oldcourse/seattle.crs</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a></td><td>Start grid, sections, wall/surface lists, and camera shots</td></tr>
+<tr><td><code>oldcourse/seattle.ene</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a></td><td>Seven AI path slots</td></tr>
+<tr><td><code>sound/se01.ins</code>, <code>sound/sys.ins</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L168"><code>SoundInstBank</code></a></td><td>Effect and system instrument banks</td></tr>
+<tr><td><code>sound/menu.ins</code>, <code>sound/menu.seq</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L168"><code>SoundInstBank</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L263"><code>SeqBank</code></a></td><td>Menu music instruments and 16-track sequences</td></tr>
+<tr><td><code>sound/21201.es</code> and 5 more</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L185"><code>EngineSoundBank</code></a></td><td>Engine RPM loop banks for the six car slots</td></tr>
+<tr><td><code>sound/21201_n0.es</code> and 5 more</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L185"><code>EngineSoundBank</code></a></td><td>Exhaust RPM loop banks for the six car slots</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="pointer-relocation-conventions">Pointer relocation conventions</h2>
+<p>Three relocation mechanisms appear across loaded files:</p>
+<ul>
+<li><strong>Base-delta pointer patching (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_scalar.h#L33"><code>RELOCATE</code></a> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/ee_scalar.h"><code>include/system/ee_scalar.h</code></a>):</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/game_font.h#L9"><code>FontFile</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L34"><code>Mesh</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L43"><code>CourseScene</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/car_model.h#L8"><code>CarModelFile</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L168"><code>SoundInstBank</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L185"><code>EngineSoundBank</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L263"><code>SeqBank</code></a> store a <code>base</code> address. On load, <code>delta = current - base</code> is added to every internal pointer and <code>base</code> is updated to <code>current</code>, making repeated calls idempotent. The outermost <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/car_model.cpp#L13"><code>CarModelArchive</code></a> header in <code>car.dat</code> updates its six child pointers without updating <code>g_carModels-&gt;base</code>.</li>
+<li><strong>Sequential walk without stored pointers (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L82"><code>relocateCourse()</code></a>):</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a> packs sections, paired wall/surface lists, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L116"><code>CameraShotList</code></a> back to back; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L82"><code>relocateCourse()</code></a> walks exact record lengths and writes live pointers into each section and shot slot.</li>
+<li><strong>Byte-offset conversion (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L192"><code>initializeEnemyLines()</code></a>):</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a> stores byte offsets in <code>lines[0..6]</code> and a positive <code>version</code> field. On first use, <code>version</code> is negated to mark conversion, non-pit slots are converted to pointers, and their coordinates are negated (<code>x = -x</code>, <code>y = -y</code>, <code>heading += 2048</code>). <code>LINE_PIT_IN</code> and <code>LINE_PIT_STOP</code> hit <code>continue</code> before relocation or coordinate conversion (<a href="findings.html">findings.md</a>).</li>
+</ul>
+<h2 id="texture-banks-texfile">Texture banks: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a></h2>
+<p>Declared in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h"><code>include/graphics/pglu_texture.h</code></a> and relocated by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_sprites.c#L361"><code>pgluMapTexFile()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_sprites.c"><code>src/graphics/pgl/pglu_sprites.c</code></a>).</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset</th><th class="align-right">Size (B)</th><th>Field</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+0</code></td><td class="align-right">4</td><td><code>magic</code></td><td><code>&quot;UTex&quot;</code></td></tr>
+<tr><td><code>+4</code></td><td class="align-right">4</td><td><code>base</code></td><td>Relocation base address</td></tr>
+<tr><td><code>+8</code></td><td class="align-right">2</td><td><code>firstBlock</code></td><td>Base GS memory block (1 block = 64 32-bit words)</td></tr>
+<tr><td><code>+10</code></td><td class="align-right">2</td><td><code>blockCount</code></td><td>Total GS block span occupied by all uploads</td></tr>
+<tr><td><code>+12</code></td><td class="align-right">4</td><td><code>textureCount</code></td><td>Number of 40-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L8"><code>TexImage</code></a> descriptors</td></tr>
+<tr><td><code>+16</code></td><td class="align-right">4</td><td><code>unused</code></td><td>Four bytes unread by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_sprites.c#L361"><code>pgluMapTexFile()</code></a></td></tr>
+<tr><td><code>+20</code></td><td class="align-right">4</td><td><code>images</code></td><td>Pointer to linked list of <code>TexUpload</code> headers</td></tr>
+<tr><td><code>+24</code></td><td class="align-right"><code>40 × N</code></td><td><code>textures[]</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L8"><code>TexImage</code></a> register sets (<code>TEX0</code>, <code>TEX1</code>, <code>MIPTBP1</code>, <code>MIPTBP2</code>, <code>CLAMP</code>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Each <code>TexUpload</code> header occupies 16 bytes ahead of its raw pixel data:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset</th><th class="align-right">Size (B)</th><th>Field</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+0</code></td><td class="align-right">4</td><td><code>nextOffset</code></td><td>Byte stride to the next <code>TexUpload</code> header (<code>0</code> terminates the list without uploading)</td></tr>
+<tr><td><code>+4</code></td><td class="align-right">2</td><td><code>block</code></td><td>Destination GS block (64-word units)</td></tr>
+<tr><td><code>+6</code></td><td class="align-right">2</td><td><code>stride</code></td><td>Destination buffer width in 64-pixel units</td></tr>
+<tr><td><code>+8</code></td><td class="align-right">2</td><td><code>format</code></td><td>GS pixel storage format (e.g., <code>PGL_PSMCT32</code>, <code>PGL_PSMCT16</code>)</td></tr>
+<tr><td><code>+10</code></td><td class="align-right">2</td><td><code>width</code></td><td>Pixel width</td></tr>
+<tr><td><code>+12</code></td><td class="align-right">2</td><td><code>height</code></td><td>Pixel height</td></tr>
+<tr><td><code>+14</code></td><td class="align-right">2</td><td><code>pad</code></td><td>Alignment tail</td></tr>
+</tbody>
+</table>
+</div>
+<p>Worked remap example: calling <code>pgluRemapTextures(file, 0xd8000)</code> converts <code>0xd8000</code> words to block <code>0xd8000 &gt;&gt; 6 = 0x3600</code>,
+computes <code>delta = 0x3600 - file-&gt;firstBlock</code>, updates <code>file-&gt;firstBlock</code>, adds <code>delta</code> to <code>TEX0</code> base-block bits <code>0..13</code>
+in every <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L8"><code>TexImage</code></a> and to <code>upload-&gt;block</code> in every <code>TexUpload</code> header. <code>MIPTBP1</code> and <code>MIPTBP2</code> block fields are not
+adjusted.</p>
+<h2 id="models-and-scenes-mesh-carmodelarchive-coursescene">Models and scenes: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L34"><code>Mesh</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/car_model.cpp#L13"><code>CarModelArchive</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L43"><code>CourseScene</code></a></h2>
+<p>Declared in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h"><code>include/graphics/mesh.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu.h"><code>include/graphics/pglu.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h"><code>include/graphics/pglu_texture.h</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/car_model.h"><code>include/graphics/car_model.h</code></a>.</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L34"><code>Mesh</code></a> contains a <code>base</code> pointer, <code>parts[]</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L27"><code>MeshPart</code></a>, 128 bytes each), and <code>materials[]</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L35"><code>PgluMaterial</code></a>: four RGBA colour vectors, shininess, and optional highlight table pointer).</li>
+<li>Each <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L27"><code>MeshPart</code></a> stores up to six <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu.h#L61"><code>PgluTstripList</code></a> pointers (<code>MESH_SOLID</code>, <code>MESH_SOLID_DETAIL</code>, <code>MESH_BLENDED</code>, <code>MESH_REFLECTION</code>, <code>MESH_REFLECTION_LIGHT</code>, <code>MESH_OVERLAY</code>), a texture bank index, and eight 12-byte bounding-box corners (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L10"><code>MeshCorner</code></a>).</li>
+<li>Each <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu.h#L61"><code>PgluTstripList</code></a> has a 16-byte header (<code>count</code>, <code>vertices</code>, <code>primitives</code>, <code>flags</code>) followed by 8-byte strip records (<code>data</code> pointer, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/allocator.cpp#L14"><code>size</code></a> in quadwords, 16-bit <code>material</code> ID: bits <code>0..8</code> = 1-based texture index with <code>511</code> reserved for dynamic reflection, bits <code>9..15</code> = 1-based material index). Strip payloads are pre-packed VIF1/VU1 unpack streams.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/car_model.cpp#L13"><code>CarModelArchive</code></a> holds six <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/car_model.h#L8"><code>CarModelFile</code></a> entries, each containing three LOD pairs (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L34"><code>Mesh</code></a> + <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a>). Every car mesh orders parts as <code>(Body, Wheel, Shadow)</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/car_model.cpp#L147"><code>CarModel::drawWheel()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/car_model.cpp#L161"><code>CarModel::drawShadow()</code></a> return immediately when <code>level &gt;= 2</code>.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/mesh.h#L43"><code>CourseScene</code></a> holds five mesh slots (<code>course</code>, <code>sky</code>, <code>background</code>, <code>environment</code>, <code>extra</code>), four <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/graphics/pglu_texture.h#L25"><code>TexFile</code></a> pointers, and a pointer to a 256×256 <code>PSMCT16</code> reflection overlay (<code>reflectionImage</code>). <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/model_submit.cpp#L88"><code>relocateCourseScene()</code></a> relocates <code>extra</code> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/model_submit.cpp#L66"><code>drawCourseExtraMesh()</code></a> draws it, while <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/model_submit.cpp#L7"><code>drawCourseScene()</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_festival.cpp#L166"><code>RacePS2Festival::draw()</code></a> invoke only the sky, background, course, and environment helpers.</li>
+</ul>
+<h2 id="course-geometry-and-ai-paths-coursedata-and-enemylines">Course geometry and AI paths: <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a></h2>
+<p>Declared in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h"><code>include/race/course.h</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h"><code>include/ai/enemy_lines.h</code></a>. Course coordinates use metres with <code>+Y</code> up; simulation
+converts <code>(x, y, z)</code> to <code>(x, -z, y)</code> in Q12 metres.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a> offset</th><th class="align-right">Size (B)</th><th>Field</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+8</code></td><td class="align-right">4</td><td><code>cameraShots</code> pointer slot (populated by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L82"><code>relocateCourse()</code></a>)</td></tr>
+<tr><td><code>+92</code></td><td class="align-right">4</td><td><code>startHeading</code> (radians)</td></tr>
+<tr><td><code>+96</code></td><td class="align-right">288</td><td><code>startPositions[18]</code> (18 × 16-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L123"><code>CourseVector</code></a>)</td></tr>
+<tr><td><code>+384</code></td><td class="align-right">4</td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L167"><code>length</code></a> (lap length in metres)</td></tr>
+<tr><td><code>+388</code></td><td class="align-right">4</td><td><code>sectionCount</code></td></tr>
+<tr><td><code>+448</code></td><td class="align-right"><code>64 × N</code></td><td><code>sections[]</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L46"><code>CourseSection</code></a>)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Immediately after <code>sections[sectionCount]</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L125"><code>CourseData</code></a> stores <code>sectionCount</code> sequential <code>(CourseWallList, CourseSurface)</code>
+pairs (two-point wall segments and surface triangles carrying <code>surface</code> on vertex 0 and <code>material</code> on vertex 1),
+followed by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L116"><code>CameraShotList</code></a> containing fixed, mount, linear-path (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L59"><code>CameraPathPoint</code></a>, 16 bytes), and curved-path
+(<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/course.h#L65"><code>CameraPathCurve</code></a>, 56 bytes) shots.</p>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L44"><code>EnemyLines</code></a> stores <code>version</code>, <code>lineCount</code>, and seven slot offsets (<code>LINE_ATTACK</code>, <code>LINE_LEFT</code>, <code>LINE_RIGHT</code>,
+<code>LINE_PIT_IN</code>, <code>LINE_PIT_STOP</code>, <code>LINE_EMERGENCY</code>, and slot 6). Each <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/ai/enemy_lines.h#L25"><code>EnemyLinePoint</code></a> is 40 bytes holding world position,
+heading, curve flag, and turn radius; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/enemy_line.cpp#L192"><code>initializeEnemyLines()</code></a> populates section index, Q16 course distance, surface
+height, slope pitch/roll, and surface/material attributes for non-pit lines while bypassing <code>LINE_PIT_IN</code> and
+<code>LINE_PIT_STOP</code>.</p>
+<h2 id="sound-banks-and-sequences">Sound banks and sequences</h2>
+<p>Declared in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h"><code>include/sound/sound_driver.h</code></a>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Offset</th><th class="align-right">Size (B)</th><th>Field</th><th>Meaning</th></tr>
+</thead>
+<tbody>
+<tr><td><code>+0</code></td><td class="align-right">4</td><td><code>magic</code></td><td><code>&quot;INST&quot;</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L168"><code>SoundInstBank</code></a>) or <code>&quot;ENGN&quot;</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L185"><code>EngineSoundBank</code></a>)</td></tr>
+<tr><td><code>+4</code></td><td class="align-right">4</td><td><code>base</code></td><td>Relocation base address</td></tr>
+<tr><td><code>+8</code></td><td class="align-right">4</td><td><code>headerSize</code></td><td>Resident EE header size (only this prefix remains in EE RAM after upload)</td></tr>
+<tr><td><code>+12</code></td><td class="align-right">4</td><td><code>sampleBase</code></td><td>SPU2 RAM destination address</td></tr>
+<tr><td><code>+16</code></td><td class="align-right">4</td><td><code>sampleSize</code></td><td>ADPCM sample payload size in bytes</td></tr>
+<tr><td><code>+20</code></td><td class="align-right">4</td><td><code>sampleData</code></td><td>Pointer to ADPCM payload inside the loaded file</td></tr>
+<tr><td><code>+24</code></td><td class="align-right">varies</td><td>payload</td><td><code>INST</code>: sample and program tables; <code>ENGN</code>: two <code>(count, samples)</code> RPM loop lists</td></tr>
+</tbody>
+</table>
+</div>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L263"><code>SeqBank</code></a> begins with <code>&quot;SEQG&quot;</code>, <code>base</code>, and <code>count</code>, followed by 72-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/sound/sound_driver.h#L257"><code>SeqHeader</code></a> records (<code>volume</code>, <code>tempo</code> in
+microseconds per 480-tick quarter note, and 16 track pointers). Track events store big-endian 7-bit VLQ delta times
+after each command:</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Command byte</th><th>Arguments</th><th>Operation</th></tr>
+</thead>
+<tbody>
+<tr><td><code>0x80 | note</code></td><td>velocity (1 B), duration (VLQ)</td><td>Start note</td></tr>
+<tr><td><code>0x40 | hi</code></td><td>low byte (1 B)</td><td>Pitch bend (<code>((hi &lt;&lt; 8) | lo) - 8192</code>)</td></tr>
+<tr><td><code>0x20 | n</code></td><td>none</td><td>Start short loop (<code>n + 1</code> iterations)</td></tr>
+<tr><td><code>0x00</code></td><td>none</td><td>End of track</td></tr>
+<tr><td><code>0x01</code></td><td>count (1 B; <code>255</code> = infinite)</td><td>Start loop</td></tr>
+<tr><td><code>0x02</code></td><td>none</td><td>End loop</td></tr>
+<tr><td><code>0x03</code></td><td>program (1 B)</td><td>Select instrument program</td></tr>
+<tr><td><code>0x04</code></td><td>volume (1 B)</td><td>Set track volume via <code>g_soundVolumeCurve</code></td></tr>
+<tr><td><code>0x05</code></td><td>pan (1 B)</td><td>Set track pan</td></tr>
+<tr><td><code>0x06</code></td><td>tempo (3 B big-endian)</td><td>Set microseconds per quarter note</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="movie-streams-pss">Movie streams: <code>.PSS</code></h2>
+<p><code>.PSS</code> files are MPEG-2 program streams demultiplexed by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libmpeg/mpeg_stream.c#L157"><code>sceMpegDemuxPssRing()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/tmpmpeg.cpp"><code>src/movie/tmpmpeg.cpp</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/movie_demux.c"><code>src/movie/movie_demux.c</code></a>) into video stream <code>(0, 0)</code> and optional private PCM stream <code>(2, 0)</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Buffer</th><th class="align-right">Size (B)</th><th>Role</th></tr>
+</thead>
+<tbody>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L15"><code>ReadBuf</code></a></td><td class="align-right">327,680 (<code>0x50000</code>)</td><td>Ring filled by 32-sector (<code>65,536</code>-byte) <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libcdvd/cdvd_rpc.c#L877"><code>sceCdStRead()</code></a> calls</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L63"><code>ViBuf</code></a></td><td class="align-right">524,288 (<code>256 × 2,048</code>)</td><td>Compressed video ring fed to IPU via DMA channel 4</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L53"><code>VoBuf</code></a></td><td class="align-right">6,912,000 (<code>5 × 720 × 480 × 4</code>)</td><td>Five decoded RGBA32 pictures in column-major macroblock layout</td></tr>
+<tr><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L31"><code>AudioDec</code></a> EE ring</td><td class="align-right">49,152 (<code>0xc000</code>)</td><td>Demultiplexed PCM ring after stripping 4-byte PES sub-headers</td></tr>
+<tr><td>IOP audio ring</td><td class="align-right">24,576 (<code>0x6000</code>)</td><td>IOP SPU2 AutoDMA ring fed in 512-byte multiples</td></tr>
+</tbody>
+</table>
+</div>
+<p>Audio stream <code>(2, 0)</code> starts with a 40-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L21"><code>AudioHeader</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h"><code>include/movie/movie_decoder.h</code></a>): a 32-byte <code>&quot;SShd&quot;</code> chunk
+(header size, type, sample rate, channels, interleave, start/end block) followed by an 8-byte <code>&quot;SSbd&quot;</code> chunk and total
+PCM payload size. Raw PCM samples follow directly.</p>
+<p>Decoded pictures in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_decoder.h#L53"><code>VoBuf</code></a> are laid out as 16×16×4-byte (1,024-byte) RGBA macroblocks ordered column by column: for
+720×480 video, 45 columns of 30 macroblocks each (1,350 blocks = 1,382,400 bytes per picture). Foreground
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_player.h#L31"><code>displayMpegPath3</code></a> builds GIF DMA chains that transfer all 45×30 blocks (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/videodec.c#L489"><code>makeDisplayTags()</code></a>); background
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/movie/movie_player.h#L53"><code>displayMpegPath2</code></a> lets <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_movie.cpp#L29"><code>MenuMovie::upload()</code></a> advance through all 45×30 blocks at 1,024-byte stride while uploading
+only <code>40 × 14 = 560</code> blocks (573,440 bytes) for the 640×224 menu background.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="program-map.html">&larr; 1. Program map</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="history.html">3. Executables and IOP drivers &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

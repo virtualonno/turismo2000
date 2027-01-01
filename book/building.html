@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building and toolchain | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="Gran Turismo 2000 (Japan) (Taikenban) ships seven executables on retail demo disc PAPX-90203 (CD-ROM track .bin SHA-256...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/building.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/building.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Building and toolchain | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="Gran Turismo 2000 (Japan) (Taikenban) ships seven executables on retail demo disc PAPX-90203 (CD-ROM track .bin SHA-256...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building and toolchain | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="Gran Turismo 2000 (Japan) (Taikenban) ships seven executables on retail demo disc PAPX-90203 (CD-ROM track .bin SHA-256...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Building and toolchain","description":"Gran Turismo 2000 (Japan) (Taikenban) ships seven executables on retail demo disc PAPX-90203 (CD-ROM track .bin SHA-256...","url":"https://virtualonno.github.io/turismo2000/book/building.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Building and toolchain","item":"https://virtualonno.github.io/turismo2000/book/building.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix A. Building and toolchain</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix A</p>
+<h1 id="building-and-toolchain">Building and toolchain</h1>
+</header>
+<section class="chapter-lead">
+<p><em>Gran Turismo 2000 (Japan) (Taikenban)</em> ships seven executables on retail demo disc <code>PAPX-90203</code> (CD-ROM track <code>.bin</code>
+SHA-256 <code>65bf3f91d091652a19a041f87a752e935ca39a5f2f3bdcc0feb68644194c1e50</code>): the PlayStation 2 Emotion Engine ELF32
+executable (<code>PAPX_902.03</code>, 737,888 bytes) and six I/O Processor <code>ET_MIPS_IOP</code> drivers (<code>CDSTREAM.IRX</code>, <code>SIO2MAN.IRX</code>,
+<code>LIBSD.IRX</code>, <code>PADMAN.IRX</code>, <code>SDRDRV.IRX</code>, and <code>RSPU2DRV.IRX</code>, totalling 216,190 bytes; see <a href="history.html">history.md</a> for
+every digest). No disc images, executables, Sony PlayStation 2 SDK archives or headers, or third-party compiler
+binaries are committed in this repository. A standalone POSIX build script (<code>build.sh</code>) ships in the public repository
+to compile, assemble, link, and SHA-256-verify all seven executables using reader-supplied toolchain binaries and SDK
+headers (<code>EE_CC</code>, <code>EE_CXX</code>, <code>EE_AS</code>, <code>EE_LD</code>, <code>EE_STRIP</code>, <code>EE_KIT_HEADERS</code>, <code>EE_IOP_CC</code>, <code>EE_IOP_CPP</code>, <code>EE_IOP_CC1</code>,
+<code>EE_IOP_AS</code>, and optional <code>EE_KIT_LIBS</code>; run <code>sh build.sh --help</code>); <code>.github/workflows/verify.yml</code> publishes the
+committed objdiff match report exported from verified local builds without compiling proprietary SDK headers in CI.</p>
+</section>
+<nav class="chapter-toc" aria-label="Chapter contents">
+<p class="chapter-toc-title">Contents</p>
+<ol>
+<li><a href="#required-external-inputs">Required external inputs</a></li>
+<li><a href="#pinned-compiler-and-1999-backend-fixes">Pinned compiler and 1999 backend fixes</a></li>
+<li><a href="#per-domain-compilation-recipes">Per-domain compilation recipes</a></li>
+<li><a href="#linking-and-verification-procedure">Linking and verification procedure</a></li>
+<li><a href="#runtime-and-sdk-library-layout-srclib">Runtime and SDK library layout (src/lib/)</a></li>
+</ol>
+</nav>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;A.&quot;;">
+<h2 id="required-external-inputs">Required external inputs</h2>
+<p>Reproducing and verifying all seven executables requires five external inputs supplied by the reader:</p>
+<ol>
+<li>Original <code>PAPX_902.03</code> and the six <code>.IRX</code> modules (<code>CDSTREAM.IRX</code>, <code>SIO2MAN.IRX</code>, <code>LIBSD.IRX</code>, <code>PADMAN.IRX</code>, <code>SDRDRV.IRX</code>, <code>RSPU2DRV.IRX</code>) extracted from the reader&#39;s <code>PAPX-90203</code> disc for full-image SHA-256 comparison.</li>
+<li>Sony PlayStation 2 <code>EB-S8220</code> Release 0.5.0 Emotion Engine GNU C/C++ compiler (<code>ee-gcc 2.9-ee-990721</code>: <code>ee-cpp</code>, <code>cc1</code>, <code>cc1plus</code>) patched with the three 1999 Cygnus/Sony backend fixes documented below.</li>
+<li>Pinned Sony Emotion Engine GNU assembler <code>ee-as 2.9-ee-991111-01</code>.</li>
+<li>Sony PlayStation 2 Runtime Library 1.4.4 EE headers (<code>eekernel.h</code>, <code>eeregs.h</code>, <code>eetypes.h</code>, <code>libgraph.h</code>, <code>libpad.h</code>, <code>libcdvd.h</code>, <code>libmpeg.h</code>, <code>libipu.h</code>, <code>libsdr.h</code>, <code>librspu2.h</code>, <code>sif.h</code>, <code>sifrpc.h</code>, <code>sifdev.h</code>) plus standard <code>ee-gcc</code> / <code>newlib</code> C/C++ headers.</li>
+<li>Sony PlayStation 2 IOP GNU C compiler <code>iop-gcc 2.8.1</code> (<code>mipsel-scei-elfl</code>: <code>iop-gcc</code>, <code>cpp</code>, <code>cc1</code>, <code>iop-as</code>) for building all six <code>.IRX</code> modules (all IOP headers needed by <code>src/iop/</code> live cleanly in <code>include/iop/</code>).</li>
+</ol>
+<h2 id="pinned-compiler-and-1999-backend-fixes">Pinned compiler and 1999 backend fixes</h2>
+<p>All compiled EE C and C++ translation units target MIPS R5900 (<code>EABI64</code>, <code>ELF32-LSB</code>, <code>e_flags = 0x20924001</code>) using
+<code>ee-gcc 2.9-ee-990721</code> with three documented 1999 Sony/Cygnus fixes:</p>
+<ol>
+<li><strong>FDIV erratum workaround (<code>mips.md</code>):</strong> Sony&#39;s four-hunk machine-description patch from <code>BLDGCC_E.TXT</code> inserting two <code>nop</code> instructions before affected <code>div.s</code>, <code>sqrt.s</code>, and <code>rsqrt.s</code> patterns while preserving July <code>990721</code> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libgcc/fp-bit.inc#L1366"><code>float_to_si</code></a> library calls for C float-to-integer casts.</li>
+<li><strong>16 September 1999 register-mode scan fix (GCC MIPS backend <code>mips.c</code>):</strong> brackets the <code>mips_check_reg_mode</code> scan in <code>save_restore_insns</code> with <code>push_topmost_sequence</code> and <code>pop_topmost_sequence</code> (affects <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L57"><code>initializeRaceSimulation()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_material.c#L30"><code>pglApplyColorMaterial()</code></a>, and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pgl_material_float.c#L4"><code>pglMaterialfv()</code></a>).</li>
+<li><strong>4 November 1999 reload fix (<code>reload1.c</code>):</strong> updates <code>reload_reg_free_for_value_p</code> (affects <code>newlib</code> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/vfprintf.c"><code>src/lib/libc/stdio/vfprintf.c</code></a>).</li>
+</ol>
+<h2 id="per-domain-compilation-recipes">Per-domain compilation recipes</h2>
+<p>EE include search order places <code>include/</code> and <code>src/</code> ahead of the Sony EE/common SDK headers and <code>ee-gcc</code> / <code>newlib</code>
+headers; IOP include search order uses <code>include/</code>, <code>include/iop/gcc/</code>, and the owning <code>src/iop/</code> module directories.
+All 259 EE units and 238 IOP units link in the order summarized in <a href="program-map.html">program-map.md</a> and
+<a href="history.html">history.md</a> and declared under <code>config/gt2000/</code>.</p>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Domain</th><th class="align-right">Units</th><th>Compiler / tool</th><th>Flags</th><th>Per-unit exceptions</th></tr>
+</thead>
+<tbody>
+<tr><td>Game C++ (<code>src/{app,menu,race,hud,physics,ai,camera,sound,movie,graphics,system}/*.cpp</code>)</td><td class="align-right">120</td><td><code>ee-gcc 2.9-ee-990721</code> (<code>cc1plus</code>)</td><td><code>-O2 -G8</code></td><td>RTTI (<code>type_info</code>) and DWARF-2 <code>.eh_frame</code> enabled; GNU v2 8-byte non-thunk vtables (includes 4 standalone data/frame C++ units; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/vsprintf.cpp"><code>src/system/vsprintf.cpp</code></a> pins deterministic GCC 2.95 anonymous-namespace seeding <code>anon_seed = &quot;aUbw41&quot;</code> and <code>anon_source_path = &quot;../../vsprintf.cxx&quot;</code>).</td></tr>
+<tr><td>Game, PGL, and SDK device C (<code>src/{sound,movie,graphics/pgl,sdk/{libpad,libmpeg,libipu,libsdr}}/*.c</code>)</td><td class="align-right">49</td><td><code>ee-gcc 2.9-ee-990721</code> (<code>cc1</code>)</td><td><code>-O2 -G8</code></td><td>Sound driver, movie player C, PGL/PGLU, <code>libpad.c</code>, <code>mpeg_*.c</code>, <code>libipu.c</code>, <code>sound_rpc.c</code>, <code>sound_command.c</code>.</td></tr>
+<tr><td>SDK <code>libcdvd</code> and kernel tail C (<code>src/sdk/{libcdvd,libkernl}/*.c</code>)</td><td class="align-right">7</td><td><code>ee-gcc 2.9-ee-990721</code> (<code>cc1</code>)</td><td><code>-O2 -G0</code></td><td><code>cdvd_rpc.c</code>, <code>kernel_runtime.c</code>, <code>kernel_io.c</code>, <code>sif_command.c</code>, <code>sif_dispatch.c</code>, <code>sif_rpc.c</code>, <code>file_rpc.c</code>.</td></tr>
+<tr><td>C++ frame startup (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libgcc/crtbegin.c"><code>src/lib/libgcc/crtbegin.c</code></a>)</td><td class="align-right">1</td><td><code>ee-gcc 2.9-ee-990721</code> (<code>cc1</code>)</td><td><code>-O1 -G8 -fno-omit-frame-pointer</code></td><td>Registers <code>.eh_frame</code> tables before static constructors run.</td></tr>
+<tr><td>Runtime C (<code>src/lib/libc/</code>, <code>libm/</code>, <code>libgcc/</code>)</td><td class="align-right">59</td><td><code>ee-gcc 2.9-ee-990721</code> (<code>cc1</code>)</td><td><code>-O2 -G0</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libgcc/frame.c"><code>src/lib/libgcc/frame.c</code></a> adds <code>-fexceptions</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/callocr.c"><code>src/lib/libc/stdlib/callocr.c</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/dtoa.c"><code>src/lib/libc/stdlib/dtoa.c</code></a> add <code>-g</code>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libm/ef_atan2.c"><code>src/lib/libm/ef_atan2.c</code></a> and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libm/sf_atan.c"><code>src/lib/libm/sf_atan.c</code></a> add <code>-fno-builtin</code>.</td></tr>
+<tr><td>Runtime C++ (<code>src/lib/libgcc/*.cc</code>)</td><td class="align-right">6</td><td><code>ee-gcc 2.9-ee-990721</code> (<code>cc1plus</code>)</td><td><code>-O2 -G0</code></td><td><code>exception.cc</code>, <code>new.cc</code>, <code>opnew.cc</code>, <code>opdel.cc</code>, <code>tinfo.cc</code>, <code>tinfo2.cc</code>. <code>tinfo.cc</code> and <code>exception.cc</code> add <code>-fkeep-inline-functions</code>.</td></tr>
+<tr><td>Executable assembly (<code>*.S</code>, <code>src/lib/*/*.s</code>)</td><td class="align-right">14</td><td><code>ee-cpp</code> + <code>ee-as 2.9-ee-991111-01</code></td><td><code>-mabi=eabi</code></td><td>3 game units (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S"><code>src/app/crt0.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sound_voice.S"><code>src/sound/sound_voice.S</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_vu0.S"><code>src/graphics/pgl/pglu_vu0.S</code></a>) and 11 library units (<code>libc/machine</code>, <code>libkernl</code>, <code>libmpeg</code>).</td></tr>
+<tr><td>VU microcode assembly (<code>*.vsm</code>)</td><td class="align-right">1 unit (+1 include)</td><td>VU0/VU1 microcode assembler (<code>EE_VU_AS</code>)</td><td><code>vu0</code> / <code>vu1</code></td><td><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu0_microcode.vsm"><code>src/graphics/pgl/vu0_microcode.vsm</code></a> (<code>.rdata</code>, 488 B) and <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/vu1_microcode.vsm"><code>src/graphics/pgl/vu1_microcode.vsm</code></a> (9,176 B, LCG-scrambled into generated <code>vu1_microcode_data.inc</code>).</td></tr>
+<tr><td>IOP CD streaming driver (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/iop/cdstream/cdstream.c"><code>src/iop/cdstream/cdstream.c</code></a>)</td><td class="align-right">1</td><td><code>iop-gcc 2.8.1</code> (<code>cpp</code> + <code>cc1</code> + <code>iop-as</code>)</td><td><code>-O0 -G0 -fno-pic -msoft-float -Wall -Werror</code></td><td><code>CDSTREAM.IRX</code>: MIPS I R3000A (<code>o32</code>), 0 exports, 9 import tables (24 functions, 246 relocations).</td></tr>
+<tr><td>IOP SIO2 &amp; controller drivers (<code>src/iop/sdk/{sio2man,padman}/</code>)</td><td class="align-right">15</td><td><code>iop-gcc 2.8.1</code> (<code>cpp</code> + <code>cc1</code> + <code>iop-as</code>)</td><td><code>-O2 -g -G0 -fno-pic -mhard-float -Wall</code></td><td><code>SIO2MAN.IRX</code> (1 unit, 1 export, 5 imports, 358 relocs) and <code>PADMAN.IRX</code> (14 units, 1 export, 9 imports, 1,267 relocs).</td></tr>
+<tr><td>IOP SPU2 sound library (<code>src/iop/sdk/libsd/</code>)</td><td class="align-right">17</td><td><code>iop-gcc 2.8.1</code> (<code>cpp</code> + <code>cc1</code> + <code>iop-as</code>)</td><td><code>-O2 -G0 -fno-pic -mhard-float -Wall</code></td><td><code>LIBSD.IRX</code>: 1 export table (26 functions), 4 import tables, 686 relocations.</td></tr>
+<tr><td>IOP sound remote driver (<code>src/iop/sdk/sdrdrv/</code>)</td><td class="align-right">4</td><td><code>iop-gcc 2.8.1</code> (<code>cpp</code> + <code>cc1</code> + <code>iop-as</code>)</td><td><code>-O0 -G0 -fno-pic -mhard-float -Wall</code></td><td><code>SDRDRV.IRX</code>: 7 import tables, 206 relocations; small <code>SHN_COMMON</code> symbols (<code>&lt;= 8</code> B) placed in <code>.sbss</code>.</td></tr>
+<tr><td>IOP remote SPU2 &amp; SEQ/VAB driver (<code>src/iop/sdk/{rspu2drv,libsnd2,libspu2}/</code>)</td><td class="align-right">201</td><td><code>iop-gcc 2.8.1</code> (<code>cpp</code> + <code>cc1</code> + <code>iop-as</code>)</td><td><code>-O0</code> (3 <code>rspu2drv</code> units) / <code>-O2</code> (198 <code>libsnd2</code>/<code>libspu2</code> units), <code>-G0 -fno-pic -mhard-float -Wall</code></td><td><code>RSPU2DRV.IRX</code>: 8 import tables, 4,966 relocations; small <code>SHN_COMMON</code> symbols (<code>&lt;= 8</code> B) placed in <code>.sbss</code> and large commons ordered in <code>.bss</code>.</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="short-loops-and-the-pinned-assembler">Short loops and the pinned assembler</h3>
+<p>Compiler-emitted EE assembly must pass through the pinned Sony <code>ee-as 2.9-ee-991111-01</code> assembler rather than a generic
+R5900 assembler. In <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libsdr/sound_rpc.c"><code>src/sdk/libsdr/sound_rpc.c</code></a>, the SIF bind failure branch enters a self-branch at <code>0x00251a2c</code>
+preceded by five short-loop <code>nop</code> instructions at <code>0x00251a18</code>, followed by a counted retry loop with another five
+<code>nop</code> instructions before its backward branch. Omitting the assembler&#39;s short-loop padding alters loop alignment,
+shrinks the routine by 24 bytes, and shifts 193 subsequent symbols. Those <code>nop</code> instructions come from <code>ee-as</code>, not
+from the C source.</p>
+<h2 id="linking-and-verification-procedure">Linking and verification procedure</h2>
+<ol>
+<li><strong>Compile and assemble all 259 EE units</strong> in the link order listed under <code>config/gt2000/</code> using the per-domain flags and exceptions above, feeding every compiler <code>.s</code> output through <code>ee-as 2.9-ee-991111-01 -mabi=eabi</code>.</li>
+<li><strong>Link <code>PAPX_902.03</code> into one <code>RWX</code> <code>PT_LOAD</code> ELF32-LSB image</strong> starting at <code>0x00200000</code> (segment alignment <code>0x1000</code>, zero fill word, stripped symbol table, entry <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/crt0.S#L24"><code>_start</code></a> at <code>0x00200008</code>), folding <code>.data</code>, <code>.eh_frame</code>, <code>.ctors</code>, and <code>.dtors</code> into <code>.data</code> with a 24-byte <code>.reginfo</code> gap after <code>.text</code>, followed by <code>.rodata</code>, <code>.rdata</code>, <code>.gcc_except_table</code>, <code>.lit4</code>, <code>.sdata</code>, <code>.sbss</code>, and <code>.bss</code> (each section aligned to 128 bytes; <code>.eh_frame</code>/<code>.ctors</code>/<code>.dtors</code> aligned to 4 bytes).</li>
+<li><strong>Provide the exact EE linker symbols:</strong> <code>_gp = 0x002ba3f0</code> (<code>.lit4</code> base <code>0x002b2400 + 0x7ff0</code>), <code>_stack = 0x01f00000</code>, <code>_stack_size = 0x00100000</code>, <code>_heap_size = 0xffffffff</code>, <code>_fbss = start(.sbss) = 0x002b2f80</code>, and <code>_end = end = end(.bss) = 0x006f0e54</code>. Units compiled with <code>-G8</code> emit <code>$gp</code>-relative loads for <code>.lit4</code>, <code>.sdata</code>, and <code>.sbss</code>; units compiled with <code>-G0</code> use <code>%hi</code>/<code>%lo</code>.</li>
+<li><strong>Compile and link all 238 IOP C units into the six <code>ET_MIPS_IOP</code> <code>.IRX</code> modules</strong> using <code>iop-gcc 2.8.1</code> and Sony&#39;s <code>iopfixup</code> layout with each module&#39;s declarative export and import tables, routing <code>&lt;= 8</code>-byte <code>SHN_COMMON</code> symbols to <code>.sbss</code> (spanning <code>.iopmod</code> BSS size across the <code>.sbss</code>-to-<code>.bss</code> alignment gap) for <code>SDRDRV.IRX</code> and <code>RSPU2DRV.IRX</code>.</li>
+<li><strong>Verify full-image identity across all seven executables:</strong> confirm each rebuilt image matches its retail byte length and SHA-256 digest in <a href="history.html">history.md</a> (<code>PAPX_902.03</code> 737,888 B, <code>CDSTREAM.IRX</code> 5,945 B, <code>SIO2MAN.IRX</code> 8,317 B, <code>LIBSD.IRX</code> 23,037 B, <code>PADMAN.IRX</code> 39,429 B, <code>SDRDRV.IRX</code> 6,201 B, and <code>RSPU2DRV.IRX</code> 133,261 B) with <code>0</code> differing bytes, and passes the 256-byte relocation shift check.</li>
+</ol>
+<h2 id="runtime-and-sdk-library-layout-srclib">Runtime and SDK library layout (<code>src/lib/</code>)</h2>
+<div class="table-wrap">
+<table>
+<thead>
+<tr><th>Directory</th><th class="align-right">C / C++ units</th><th class="align-right">Assembly units</th><th>Scope</th></tr>
+</thead>
+<tbody>
+<tr><td><code>src/lib/libc/</code></td><td class="align-right">28</td><td class="align-right">8</td><td><code>newlib</code> stdio (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/printf.c#L28"><code>printf</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/vfprintf.c#L176"><code>vfprintf</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/fflush.c#L25"><code>fflush</code></a>), <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/malloc.c#L26"><code>malloc</code></a>/<code>calloc</code>/<code>dtoa</code>/<code>mprec</code>, reentrancy stubs, and 16-byte R5900 string/memory assembly.</td></tr>
+<tr><td><code>src/lib/libgcc/</code></td><td class="align-right">21</td><td class="align-right">0</td><td><code>crtbegin.c</code>, DWARF-2 <code>frame.c</code>, C++ <code>exception.cc</code>/<code>tinfo.cc</code>/<code>tinfo2.cc</code>/<code>new.cc</code>/<code>opnew.cc</code>/<code>opdel.cc</code>, and 64-bit integer/soft-float helpers.</td></tr>
+<tr><td><code>src/lib/libm/</code></td><td class="align-right">17</td><td class="align-right">0</td><td><code>fdlibm</code> single-precision math (<code>sf_sin</code>, <code>sf_cos</code>, <code>sf_atan</code>, <code>ef_atan2</code>, <code>wf_atan2</code>, <code>ef_rem_pio2</code>, <code>ef_sqrt</code>, <code>wf_sqrt</code>, <code>sf_floor</code>, <code>sf_scalbn</code>, <code>sf_copysign</code>).</td></tr>
+<tr><td><code>src/lib/libkernl/</code></td><td class="align-right">0</td><td class="align-right">2</td><td>EE kernel syscall wrappers (<code>klib.s</code>) and SIF/cache primitives (<code>sif_cache.s</code>).</td></tr>
+<tr><td><code>src/lib/libmpeg/</code></td><td class="align-right">0</td><td class="align-right">1</td><td>EE VU0/MMI MPEG macroblock motion-compensation and copy helpers (<code>mm.s</code>).</td></tr>
+</tbody>
+</table>
+</div>
+<p>Sony PlayStation 2 EE Runtime Library 1.4.4 C modules (<code>libpad</code>, <code>libcdvd</code>, <code>libmpeg</code>, <code>libipu</code>, <code>libsdr</code>, and
+<code>libkernl</code> SIF/file/TTY wrappers) live under <code>src/sdk/</code>, and all six IOP <code>.IRX</code> modules (Polyphony Digital&#39;s
+<code>CDSTREAM.IRX</code> and Sony SDK 1.4.4&#39;s <code>SIO2MAN.IRX</code>, <code>PADMAN.IRX</code>, <code>LIBSD.IRX</code>, <code>SDRDRV.IRX</code>, and <code>RSPU2DRV.IRX</code>) live
+under <code>src/iop/</code>. See <a href="program-map.html">program-map.md</a> for section bounds and <a href="glossary.html">glossary.md</a> for the
+complete <code>include/</code> header inventory.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="findings.html">&larr; 31. Preservation findings</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="names.html">B. Naming conventions and provenance &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

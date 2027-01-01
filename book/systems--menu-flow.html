@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu flow | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="runTopMenu() (src/menu/top_menu.cpp) allocates a 1 MiB (0x100000-byte) pdistd::Allocator heap (g_menuObjectHeap), installs a stack-local TopMenu...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--menu-flow.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--menu-flow.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Menu flow | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="runTopMenu() (src/menu/top_menu.cpp) allocates a 1 MiB (0x100000-byte) pdistd::Allocator heap (g_menuObjectHeap), installs a stack-local TopMenu...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Menu flow | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="runTopMenu() (src/menu/top_menu.cpp) allocates a 1 MiB (0x100000-byte) pdistd::Allocator heap (g_menuObjectHeap), installs a stack-local TopMenu...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Menu flow","description":"runTopMenu() (src/menu/top_menu.cpp) allocates a 1 MiB (0x100000-byte) pdistd::Allocator heap (g_menuObjectHeap), installs a stack-local TopMenu...","url":"https://virtualonno.github.io/turismo2000/book/systems--menu-flow.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Menu flow","item":"https://virtualonno.github.io/turismo2000/book/systems--menu-flow.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 10. Menu flow</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 10</p>
+<h1 id="menu-flow">Menu flow</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;10.&quot;;">
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp#L51"><code>runTopMenu()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp"><code>src/menu/top_menu.cpp</code></a>) allocates a 1 MiB (<code>0x100000</code>-byte) <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/pdistd.h#L10"><code>pdistd::Allocator</code></a> heap
+(<code>g_menuObjectHeap</code>), installs a stack-local <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/top_menu.h#L11"><code>TopMenu</code></a> as the active <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/app/game_object.h#L14"><code>GameObject</code></a>, constructs <code>TaikenSequence</code> under
+<code>g_menuObjectRoot</code>, and puts the main thread to sleep via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libkernl/klib.s#L560"><code>SleepThread</code></a> until <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp#L65"><code>closeTopMenu()</code></a> frees the heap and
+wakes it with the <code>demonstration</code> flag (<code>0</code> for a player race, <code>1</code> for demo). Before the menu runs for the first time,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/opening_image.cpp#L61"><code>playOpeningImages()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/opening_image.cpp"><code>src/app/opening_image.cpp</code></a>) displays two splash images from <code>opening/logo.img</code> as separate
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/app/opening_image.h#L9"><code>OpeningImage</code></a> clients.</p>
+<h2 id="screen-state-machine-taikensequence">Screen state machine (<code>TaikenSequence</code>)</h2>
+<p><code>TaikenSequence</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp"><code>src/menu/taiken_sequence.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/taiken_sequence.h"><code>include/menu/taiken_sequence.h</code></a>) attaches a <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/control.h#L86"><code>Control</code></a> to port 0, loads
+<code>menu/texture.img</code> and <code>menu/sphere.raw</code>, opens <code>\MOVIE\TOPBG45.PSS;1</code> in <code>tmpMpeg::Background</code> looping mode, starts
+menu music index <code>0</code>, and steps through seven screens (<code>INITIALIZE</code>, <code>TITLE</code>, <code>COLOR_SELECT</code>, <code>VARIANT_SELECT</code>,
+<code>TRANSMISSION_SELECT</code>, <code>VIBRATION_SELECT</code>, <code>CLOSE</code>) at 60 Hz. Confirmation accepts any bit in
+<code>CONFIRM_BUTTONS = BUTTON_START | BUTTON_CIRCLE | BUTTON_CROSS</code> (<code>0x0860</code>), not Start alone; cancellation accepts
+<code>CANCEL_BUTTONS = BUTTON_TRIANGLE | BUTTON_SQUARE</code> (<code>0x0090</code>).</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 408.9 752.5" width="408.9" height="752.5" role="img" aria-label="State diagram">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 118.4 28 L 118.4 72" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 118.4 102 L 118.4 146" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 100 176 C 100 198 98.4 198 98.4 220" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 136.7 176 C 136.7 198 187.7 198 187.7 220 L 187.7 250 C 187.7 272 194.1 272 194.1 294 L 194.1 324 C 194.1 346 213.8 346 213.8 368 L 213.8 398 C 213.8 420 200.4 420 200.4 442 L 200.4 472 C 200.4 494 137.9 494 137.9 516" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 156.7 235 C 192.7 235 192.7 161 147 161" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 98.4 250 L 98.4 294" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 163.1 309 C 225.1 309 225.1 235 156.7 235" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 98.4 324 L 98.4 368" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 182.8 383 C 270.8 383 270.8 309 163.1 309" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 98.4 398 L 98.4 442" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 169.4 457 C 296.8 457 296.8 383 182.8 383" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 98.4 472 L 98.8 516" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 118.4 546 L 118.4 590" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<circle cx="118.4" cy="21" r="6" fill="#000000"/>
+<rect x="74.8" y="72" width="87.1" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="118.4" y="90.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="118.4">INITIALIZE</tspan></text>
+<rect x="89.7" y="146" width="57.3" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="118.4" y="164.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="118.4">TITLE</tspan></text>
+<rect x="40" y="220" width="116.7" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="98.4" y="238.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="98.4">COLOR_SELECT</tspan></text>
+<rect x="87.9" y="516" width="61.1" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="118.4" y="534.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="118.4">CLOSE</tspan></text>
+<rect x="33.7" y="294" width="129.4" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="98.4" y="312.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="98.4">VARIANT_SELECT</tspan></text>
+<rect x="14" y="368" width="168.8" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="98.4" y="386.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="98.4">TRANSMISSION_SELECT</tspan></text>
+<rect x="27.3" y="442" width="142.1" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="98.4" y="460.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="98.4">VIBRATION_SELECT</tspan></text>
+<circle cx="118.4" cy="599" r="8.5" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<circle cx="118.4" cy="599" r="4.5" fill="#000000"/>
+<rect x="43.7" y="41.5" width="149.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="118.4" y="53.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="118.4">runTopMenu() [1 MiB heap]</tspan></text>
+<rect x="50.9" y="109" width="135" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="118.4" y="120.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="118.4">initialize()</tspan><tspan x="118.4" dy="13">[countdown=900, 60 Hz]</tspan></text>
+<rect x="38" y="183" width="122.4" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="99.2" y="194.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="99.2">CONFIRM_BUTTONS</tspan><tspan x="99.2" dy="13">(0x0860)</tspan></text>
+<rect x="123.2" y="475.9" width="109.1" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="177.8" y="487.8" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="177.8">--countdown &lt; 0</tspan><tspan x="177.8" dy="13">(*demonstration=1)</tspan></text>
+<rect x="186.5" y="189.5" width="164.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="268.7" y="201.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="268.7">CANCEL_BUTTONS (0x0090)</tspan></text>
+<rect x="37.2" y="257" width="122.4" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="98.4" y="268.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="98.4">CONFIRM_BUTTONS</tspan><tspan x="98.4" dy="13">(0x0860)</tspan></text>
+<rect x="212.8" y="263.5" width="116.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="270.9" y="275.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="270.9">CANCEL_BUTTONS</tspan></text>
+<rect x="37.2" y="337.5" width="122.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="98.4" y="349.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="98.4">CONFIRM_BUTTONS</tspan></text>
+<rect x="250.3" y="337.5" width="116.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="308.4" y="349.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="308.4">CANCEL_BUTTONS</tspan></text>
+<rect x="37.2" y="411.5" width="122.4" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="98.4" y="423.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="98.4">CONFIRM_BUTTONS</tspan></text>
+<rect x="270.6" y="411.5" width="116.3" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="328.7" y="423.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="328.7">CANCEL_BUTTONS</tspan></text>
+<rect x="37.4" y="615" width="122.4" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="98.6" y="626.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="98.6">CONFIRM_BUTTONS</tspan><tspan x="98.6" dy="13">(*demonstration=0)</tspan></text>
+<rect x="44.8" y="687.5" width="147.2" height="43" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="118.4" y="699.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="118.4">fadeOut -&gt; finish layers</tspan><tspan x="118.4" dy="13">-&gt; stop movie -&gt; release()</tspan><tspan x="118.4" dy="13">-&gt; closeTopMenu()</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Each screen uses an internal <code>phase</code> counter to coordinate entrance animations, input polling, and transition timers:</p>
+<ul>
+<li><strong><code>TITLE</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1125"><code>updateTitle()</code></a>):</strong> phase 0 creates the title graphic, sets <code>countdown = 900</code> (15 seconds at 60 Hz), increments <code>phase</code> to <code>1</code>, and falls straight through into phase 1 on the same frame. Confirmation starts the showroom car and transitions to <code>COLOR_SELECT</code>; timeout sets <code>*demonstration = 1</code> and transitions to <code>CLOSE</code>.</li>
+<li><strong><code>COLOR_SELECT</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1164"><code>updateColorSelect()</code></a>):</strong> Up/Down steps <code>choices[COLOR]</code> (<code>[0, 5)</code>, <code>MenuRange::CLAMP</code>), moving <code>g_menuSideRuler-&gt;row = COLOR_ROW + index</code>. Confirming starts the 2D background blur and advances to <code>VARIANT_SELECT</code>.</li>
+<li><strong><code>VARIANT_SELECT</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1226"><code>updateVariantSelect()</code></a>):</strong> Left/Right steps <code>choices[VARIANT]</code> (<code>[0, 2)</code>, Normal vs Racing).</li>
+<li><strong><code>TRANSMISSION_SELECT</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1286"><code>updateTransmissionSelect()</code></a>):</strong> Left/Right steps <code>choices[TRANSMISSION]</code> (<code>[0, 2)</code>, Automatic vs Manual).</li>
+<li><strong><code>VIBRATION_SELECT</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1339"><code>updateVibrationSelect()</code></a>):</strong> Left increments <code>choices[VIBRATION]</code> (<code>1</code> = On, displayed on the left) and Right decrements it (<code>0</code> = Off, on the right). Confirmation sets <code>*demonstration = 0</code> and enters <code>CLOSE</code>.</li>
+<li><strong><code>CLOSE</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1381"><code>updateClosing()</code></a>):</strong> plays <code>kMenuFadeOutScript</code> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L517"><code>createMenuFadeOut()</code></a>), calls <code>finish()</code> on all layers once the transition signal clears, polls <code>g_menuMovie.stop()</code> and <code>g_menuMovie.stopped()</code>, calls <code>release()</code> (writing the four <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_range.h#L6"><code>MenuRange</code></a> indices back to <code>settings</code>, stopping music, deleting <code>tmpMpeg</code>, freeing reflection and texture buffers, detaching <code>control</code>), and calls <code>closeTopMenu(threadId)</code>.</li>
+</ul>
+<h2 id="title-timeout-clamped-color-selection-and-showroom-overrides">Title timeout, clamped color selection, and showroom overrides</h2>
+<ol>
+<li><strong>Title timeout vs confirmation precedence:</strong> because phase 0 falls through into phase 1 on the first frame of
+<p><code>TITLE</code>, <code>--countdown</code> executes on frame 1 (900 -&gt; 899). Without a confirm button press:</p>
+<ul>
+<li>The 900th evaluation decrements <code>countdown</code> from <code>1</code> to <code>0</code> (<code>0 &lt; 0</code> is false; menu stays on <code>TITLE</code>).</li>
+<li>The 901st evaluation decrements <code>countdown</code> from <code>0</code> to <code>-1</code> (<code>-1 &lt; 0</code> is true; sets <code>*demonstration = 1</code> and transitions to <code>CLOSE</code>).</li>
+<li>Because <code>if (getPressedButtons(CONFIRM_BUTTONS))</code> precedes <code>else if (--countdown &lt; 0)</code>, a fresh Cross, Circle, or Start press on that 901st frame takes precedence and enters <code>COLOR_SELECT</code> instead of demo mode.</li>
+</ul>
+</li>
+<li><strong>Clamped colour range (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_range.cpp#L10"><code>MenuRange::step()</code></a>):</strong> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_range.cpp"><code>src/menu/menu_range.cpp</code></a>, <code>MenuRange::CLAMP</code> bounds <code>index</code> to <code>[first, limit - 1]</code> and returns <code>old != index</code>. For <code>choices[COLOR]</code> (<code>first = 0</code>, <code>limit = 5</code>), stepping <code>+1</code> at <code>index = 4</code> clamps back to <code>4</code> and returns <code>0</code> (<code>MENU_SOUND_BLOCKED</code> plays instead of <code>MENU_SOUND_MOVE</code>).</li>
+<li><strong>Live showroom overrides during every screen:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1452"><code>TaikenSequence::update()</code></a> runs before and after screen dispatch, clearing <code>g_menuShowroom.antialias</code> while <code>BUTTON_SELECT</code> is held (<code>1</code> otherwise) and setting <code>g_menuShowroom.brakeLights = 1</code> whenever any shoulder button in <code>0x000f</code> is held (<a href="findings.html">findings.md</a>, <a href="systems--showroom.html">showroom</a>).</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/opening_image.cpp"><code>src/app/opening_image.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp"><code>src/menu/top_menu.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp#L51"><code>runTopMenu()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/top_menu.cpp#L65"><code>closeTopMenu()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp"><code>src/menu/taiken_sequence.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1088"><code>TaikenSequence::initialize()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1125"><code>TaikenSequence::updateTitle()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1164"><code>TaikenSequence::updateColorSelect()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1339"><code>TaikenSequence::updateVibrationSelect()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1381"><code>TaikenSequence::updateClosing()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/taiken_sequence.cpp#L1452"><code>TaikenSequence::update()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_range.cpp"><code>src/menu/menu_range.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/menu_range.cpp#L10"><code>MenuRange::step()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/select_color_unit.cpp"><code>src/menu/select_color_unit.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/side_ruler.cpp"><code>src/menu/side_ruler.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/menu/ruler_unit.cpp"><code>src/menu/ruler_unit.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/taiken_sequence.h"><code>include/menu/taiken_sequence.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/system/control.h"><code>include/system/control.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/menu/menu_widgets.h"><code>include/menu/menu_widgets.h</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--text-and-formatting.html">&larr; 9. Text and formatting</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--menu-objects-and-scripts.html">11. Menu objects and scripts &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

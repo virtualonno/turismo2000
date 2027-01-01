@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Festival and replay | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="A demo race runs under RacePS2Festival (inheriting from RaceBase, src/race/race_base.cpp, src/race/race_festival.cpp, include/race/race.h...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--festival-and-replay.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--festival-and-replay.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Festival and replay | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="A demo race runs under RacePS2Festival (inheriting from RaceBase, src/race/race_base.cpp, src/race/race_festival.cpp, include/race/race.h...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Festival and replay | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="A demo race runs under RacePS2Festival (inheriting from RaceBase, src/race/race_base.cpp, src/race/race_festival.cpp, include/race/race.h...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Festival and replay","description":"A demo race runs under RacePS2Festival (inheriting from RaceBase, src/race/race_base.cpp, src/race/race_festival.cpp, include/race/race.h...","url":"https://virtualonno.github.io/turismo2000/book/systems--festival-and-replay.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Festival and replay","item":"https://virtualonno.github.io/turismo2000/book/systems--festival-and-replay.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 17. Festival and replay</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 17</p>
+<h1 id="festival-and-replay">Festival and replay</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;17.&quot;;">
+<p>A demo race runs under <code>RacePS2Festival</code> (inheriting from <code>RaceBase</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_base.cpp"><code>src/race/race_base.cpp</code></a>,
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_festival.cpp"><code>src/race/race_festival.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race.h"><code>include/race/race.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race_festival.h"><code>include/race/race_festival.h</code></a>), bound to the six-entry <code>RaceContext</code>
+allocated by <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_factory.cpp#L15"><code>createRaceContext()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_factory.cpp"><code>src/race/entry_factory.cpp</code></a>) with default <code>timeLimit = 2 * 60 * FRAME_RATE = 7200</code>
+frames (120 seconds at 60 Hz). Replays do not save vehicle position snapshots; they replay recorded 12-byte <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race_input.h#L12"><code>DriverInput</code></a>
+structures from <code>g_raceInputRecording</code> (<code>0x006cd560</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp"><code>src/race/race_input.cpp</code></a>: 8 bytes for <code>position</code> and <code>count</code> plus
+<code>RECORDING_LENGTH = 7260</code> × 12-byte entries = 87,128 bytes total).</p>
+<h2 id="lifecycle-modes-and-pause-state-machine">Lifecycle, modes, and pause state machine</h2>
+<p><code>RacePS2Festival::start(mode)</code> resets <code>finished = 0</code>, calls <code>race-&gt;resetClock()</code> (<code>timeRemaining = timeLimit</code>), assigns
+<code>camera.focusCar = cars[0]</code>, attaches <code>RaceInput</code> to <code>cars[0]</code> only when <code>mode != RACE_DEMO</code> (<code>RACE_PLAYER = 0</code>,
+<code>RACE_REPLAY = 1</code>, <code>RACE_DEMO = 2</code>), sets <code>input-&gt;playback = mode</code>, calls <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L15"><code>rewindRaceInputRecording()</code></a>, seeds particles
+and flare, initializes the simulation via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_base.cpp#L20"><code>RaceBase::start()</code></a>, and uploads course textures with <code>PGL_GIF_PATH</code> disabled.</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410.9 665" width="410.9" height="665" role="img" aria-label="State diagram">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 142.8 115.5 L 142.8 159.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 142.8 189.5 L 142.8 233.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 179.7 242.5 C 207.7 234.5 207.7 262.5 179.7 254.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 179.7 242.5 C 207.7 234.5 207.7 262.5 179.7 254.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 119.2 263.5 C 119.2 285.5 69 285.5 69 307.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 103.6 322.5 C 287.2 322.5 287.2 248.5 179.7 248.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 69 337.5 C 69 359.5 106.4 359.5 106.4 381.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 166.4 263.5 C 166.4 285.5 188.4 285.5 188.4 307.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 188.4 337.5 C 188.4 359.5 179.2 359.5 179.2 381.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 142.8 411.5 L 142.8 455.5" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<circle cx="142.8" cy="108.5" r="6" fill="#000000"/>
+<rect x="112.3" y="159.5" width="61.1" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="142.8" y="178.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="142.8">START</tspan></text>
+<rect x="105.9" y="233.5" width="73.7" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="142.8" y="252.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="142.8">RUNNING</tspan></text>
+<rect x="34.3" y="307.5" width="69.3" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="69" y="326.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="69">PAUSED</tspan></text>
+<rect x="85.9" y="381.5" width="113.7" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="142.8" y="400.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="142.8">FINISHED_EXIT</tspan></text>
+<rect x="125.6" y="307.5" width="125.7" height="30" rx="7" ry="7" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="188.4" y="326.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="188.4">FINISHED_LATCH</tspan></text>
+<circle cx="142.8" cy="464.5" r="8.5" fill="#ffffff" stroke="#000000" stroke-width="1"/>
+<circle cx="142.8" cy="464.5" r="4.5" fill="#000000"/>
+<rect x="57.4" y="22" width="170.7" height="43" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="142.8" y="33.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="142.8">RacePS2Festival::start(mode)</tspan><tspan x="142.8" dy="13">[rewind recording,</tspan><tspan x="142.8" dy="13">resetClock 7200]</tspan></text>
+<rect x="77.5" y="203" width="130.5" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="142.8" y="214.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="142.8">setFrameObject(&amp;race)</tspan></text>
+<rect x="213.7" y="233.5" width="144.4" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="285.8" y="245.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="285.8">held == 0x0101 (L2+Select</tspan><tspan x="285.8" dy="13">exact) -&gt; return early</tspan></text>
+<rect x="213.7" y="160.5" width="167.1" height="56" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="297.2" y="172.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="297.2">tickClock() -&gt;</tspan><tspan x="297.2" dy="13">course-&gt;update() -&gt;</tspan><tspan x="297.2" dy="13">stepRaceSimulation() -&gt;</tspan><tspan x="297.2" dy="13">camera -&gt; sounds -&gt; particles</tspan></text>
+<rect x="22" y="270.5" width="144.2" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="94.1" y="282.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="94.1">pressed BUTTON_START</tspan><tspan x="94.1" dy="13">-&gt; stopSounds()</tspan></text>
+<rect x="254.8" y="270.5" width="134.1" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="321.9" y="282.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="321.9">RacePause::CONTINUE</tspan><tspan x="321.9" dy="13">-&gt; startSounds()</tspan></text>
+<rect x="28.5" y="344.5" width="118.3" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="87.7" y="356.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="87.7">RacePause::QUIT -&gt;</tspan><tspan x="87.7" dy="13">finish(RACE_QUIT)</tspan></text>
+<rect x="98.1" y="499" width="158.7" height="43" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="177.4" y="510.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="177.4">isRaceInputRecordingDone()</tspan><tspan x="177.4" dy="13">|| isTimeUp() -&gt;</tspan><tspan x="177.4" dy="13">stopSounds(), finished=1</tspan></text>
+<rect x="113.5" y="548.5" width="140.5" height="30" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="183.8" y="560.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="183.8">next update() -&gt;</tspan><tspan x="183.8" dy="13">finish(RACE_FINISHED)</tspan></text>
+<rect x="81" y="600" width="123.5" height="43" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="142.8" y="611.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="142.8">RaceBase::finish()</tspan><tspan x="142.8" dy="13">-&gt; setFrameObject(0)</tspan><tspan x="142.8" dy="13">+ WakeupThread()</tspan></text>
+</svg>
+</div>
+</figure>
+<ul>
+<li><strong>Freeze chord:</strong> before checking <code>paused</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_festival.cpp#L53"><code>RacePS2Festival::update()</code></a> tests <code>input-&gt;getHeldButtons() == (BUTTON_L2 | BUTTON_SELECT)</code> (<code>0x0101</code>). On exact equality it returns immediately, leaving <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/game_object.cpp#L19"><code>runFrameThread()</code></a> drawing the frozen scene and polling audio/controllers without ticking the clock, physics, pause menu, or particles (<a href="findings.html">findings.md</a>).</li>
+<li><strong>Timeout vs recording limit:</strong> on <code>RACE_PLAYER</code>, <code>isRaceInputRecordingDone(0)</code> returns <code>1</code> at <code>position &gt;= 7260</code>; on <code>RACE_REPLAY</code>, <code>isRaceInputRecordingDone(1)</code> returns <code>1</code> at <code>position == count</code>; on <code>RACE_DEMO</code>, only <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_list.cpp#L65"><code>RaceContext::isTimeUp()</code></a> (<code>timeLimit &amp;&amp; timeRemaining &lt;= 0</code>) terminates the run. Setting <code>timeLimit = 0</code> disables the frame-clock timeout completely.</li>
+<li><strong>Two-frame finish handoff:</strong> reaching completion sets <code>finished = 1</code> and calls <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_base.cpp#L56"><code>stopSounds()</code></a>; on the <strong>next</strong> <code>update()</code>, <code>if (finished)</code> calls <code>finish(RACE_FINISHED)</code>, which stops sounds, clears <code>setFrameObject(0)</code>, and wakes <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/app/main.cpp#L78"><code>main()</code></a>. Choosing <code>RacePause::QUIT</code> calls <code>finish(RACE_QUIT)</code> immediately on that frame.</li>
+</ul>
+<h2 id="worked-recording-replay-and-pause-boundary-traces">Worked recording, replay, and pause boundary traces</h2>
+<ol>
+<li><strong>One-record player run and replay:</strong>
+<ul>
+<li>During <code>RACE_PLAYER</code>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L15"><code>rewindRaceInputRecording()</code></a> sets <code>position = 0</code> without zeroing <code>count</code>. Recording one <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race_input.h#L12"><code>DriverInput</code></a> via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L23"><code>recordRaceInput()</code></a> writes <code>records[0]</code>, increments <code>position</code> to <code>1</code>, and assigns <code>count = position = 1</code>. Recording stops silently once <code>position &gt;= 7260</code>.</li>
+<li>Entering <code>RACE_REPLAY</code> rewinds <code>position = 0</code> while preserving <code>count = 1</code>.</li>
+<li>The first <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L32"><code>readRecordedRaceInput()</code></a> returns <code>&amp;records[0]</code> and increments <code>position</code> to <code>1</code>. On that same frame, <code>isRaceInputRecordingDone(1)</code> sees <code>position == count</code> (<code>1 == 1</code>) and latches <code>finished = 1</code>.</li>
+<li>Any further call to <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L32"><code>readRecordedRaceInput()</code></a> sees <code>position &gt;= count</code> and returns <code>&amp;g_emptyRaceInputRecord</code> (12 zero bytes at <code>0x0026c268</code> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp"><code>src/race/race_input.cpp</code></a>) without incrementing <code>position</code>.</li>
+</ul>
+</li>
+<li><strong>Simultaneous pause buttons (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_pause.cpp#L26"><code>RacePause::update()</code></a>):</strong> in <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_pause.cpp"><code>src/race/race_pause.cpp</code></a>, <code>if (buttons &amp; BUTTON_UP)</code> sets <code>selection = CONTINUE</code>, immediately followed by <code>if (buttons &amp; BUTTON_DOWN)</code> setting <code>selection = QUIT</code>, followed by <code>if (buttons &amp; (BUTTON_CIRCLE | BUTTON_CROSS)) return selection;</code>. Pressing Up, Down, and Cross on the same frame therefore returns <code>QUIT</code> because the Down assignment overwrites Up before confirmation is tested. Pressing Triangle or Square without Circle or Cross returns <code>1</code> (<code>CONTINUE</code>).</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_base.cpp"><code>src/race/race_base.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_base.cpp#L20"><code>RaceBase::start()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_base.cpp#L40"><code>RaceBase::finish()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_festival.cpp"><code>src/race/race_festival.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_festival.cpp#L311"><code>RacePS2Festival::start()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_festival.cpp#L53"><code>RacePS2Festival::update()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_list.cpp"><code>src/race/entry_list.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_list.cpp#L47"><code>RaceContext::resetClock()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_list.cpp#L54"><code>RaceContext::tickClock()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_list.cpp#L65"><code>RaceContext::isTimeUp()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_factory.cpp"><code>src/race/entry_factory.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/entry_factory.cpp#L15"><code>createRaceContext()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_entry.cpp"><code>src/race/race_entry.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp"><code>src/race/race_input.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L15"><code>rewindRaceInputRecording()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L23"><code>recordRaceInput()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L32"><code>readRecordedRaceInput()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp#L40"><code>isRaceInputRecordingDone()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_pause.cpp"><code>src/race/race_pause.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_pause.cpp#L26"><code>RacePause::update()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_driver.cpp"><code>src/ai/ai_driver.cpp</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race.h"><code>include/race/race.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race_festival.h"><code>include/race/race_festival.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race_input.h"><code>include/race/race_input.h</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_input.cpp"><code>src/race/race_input.cpp</code></a>, <code>g_raceInputRecording</code>, <code>g_emptyRaceInputRecord</code>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--race-hud.html">&larr; 16. Race HUD</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--timing-and-order.html">18. Timing and order &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

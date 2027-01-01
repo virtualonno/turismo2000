@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kept compiler constructs | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/kept-constructs.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/kept-constructs.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Kept compiler constructs | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Kept compiler constructs | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Kept compiler constructs","description":"The original's code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no...","url":"https://virtualonno.github.io/turismo2000/book/kept-constructs.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Appendices"},{"@type":"ListItem","position":3,"name":"Kept compiler constructs","item":"https://virtualonno.github.io/turismo2000/book/kept-constructs.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Appendix D. Kept compiler constructs</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Appendix D</p>
+<h1 id="kept-compiler-constructs">Kept compiler constructs</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;D.&quot;;">
+<p>The original&#39;s code has constructs that plain C would not write: a local it declares and never uses, two arms of a test that are the same, a jump where no loop compiles alike. Each one below is in the source because the original&#39;s bytes need it; the first list says what each is and why, the second keeps the few whose cause is not established.</p>
+<p>19 constructs in 11 routines: 19 whose cause is established and 0 whose cause is not; 92 more in 7 routines written so in a published source.</p>
+<h2 id="what-the-original-has-and-why">What the original has, and why</h2>
+<p>A jump the original takes where every loop and conditional tried compiles differently. (17)</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp"><code>src/ai/ai_line_control.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/ai/ai_line_control.cpp#L629"><code>updateAiDrivingControls</code></a>: <code>goto stay;</code>; <code>goto tryRight;</code> Goto tryRight and goto stay jump into the arms of the choice of a line to pass on.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c"><code>src/graphics/pgl/pglu_textures.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/graphics/pgl/pglu_textures.c#L814"><code>pglDmaHandler</code></a>: <code>goto stopped;</code> Goto stopped sends case 6 to the stop block of the default arm.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/movie_demux.c"><code>src/movie/movie_demux.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/movie_demux.c#L43"><code>pcmCallback</code></a>: <code>goto retry;</code> Replacing backward goto retry with a structured for or do-while loop triggers ee-gcc loop optimization and alignment notes absent from the original binary.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/movie_demux.c"><code>src/movie/movie_demux.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/movie/movie_demux.c#L13"><code>videoCallback</code></a>: <code>goto retry;</code> Replacing backward goto retry with a structured for or do-while loop triggers ee-gcc loop optimization and alignment notes absent from the original binary.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp"><code>src/race/course_surface.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L9"><code>getCameraPathEnd</code></a>: <code>goto end;</code> Replacing goto end with switch break, direct case return, or if-else alters branch layout and adds 4 to 8 bytes.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp"><code>src/race/course_surface.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/course_surface.cpp#L41"><code>getCameraShotEnd</code></a>: <code>goto variable;</code> Replacing goto variable with switch break, direct case return, or if-else alters branch layout and changes routine size by -28 to +4 bytes.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/sif_command.c"><code>src/sdk/libkernl/sif_command.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/sif_command.c#L134"><code>_printf</code></a>: <code>goto modifier;</code> (3 places) Replacing goto modifier with a structured for loop around the switch inserts loop notes that reorder registers and basic blocks.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sequencer.c"><code>src/sound/sequencer.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sound/sequencer.c#L556"><code>stepSequenceTracks</code></a>: <code>goto trackDone;</code> Replacing goto trackDone with switch break and an if guard or while loop exit adds loop-body checks and alters register allocation.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp"><code>src/system/print_format.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/system/print_format.cpp#L197"><code>formatToTarget</code></a>: <code>goto convert;</code>; <code>goto defaultPrecision;</code>; <code>goto floating;</code>; <code>goto integer;</code> (2 places); <code>goto output;</code> Goto output, goto integer, goto convert, goto defaultPrecision and goto floating join arms of one switch to blocks they share, and every structured form tried changes the routine&#39;s size.</li>
+</ul>
+<p>A declaration nothing uses whose presence still changes how the compiler lays out the routine. (1)</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/file_rpc.c"><code>src/sdk/libkernl/file_rpc.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/sdk/libkernl/file_rpc.c#L346"><code>sceIoctl</code></a>: <code>struct IoctlRequest { int fd, command; unsigned int arg; } packet;</code> The SDK ioctl stub keeps a 64-byte frame with an unused request slot at the bottom.</li>
+</ul>
+<p>An operation and its inverse that compute nothing, which the original&#39;s code still reflects. (1)</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/feedback_curve.cpp"><code>src/physics/feedback_curve.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/feedback_curve.cpp#L4"><code>loadEnvironmentSettings</code></a>: <code>(volatile int &amp;)g_wallImpactSpeedRetentionAlternate</code> Without the volatile reference EE GCC schedules the last store into the return delay slot.</li>
+</ul>
+<h2 id="written-so-in-a-published-source">Written so in a published source</h2>
+<p>Each construct below is written this way in a published source the routine derives from: it is not kept only for the compiled bytes, and is counted apart from the constructs above. (92)</p>
+<p>A jump the routine&#39;s published source writes: the routine derives from that source and keeps its form. (91)</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/findfp.c"><code>src/lib/libc/stdio/findfp.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/findfp.c#L69"><code>__sfp</code></a>: <code>goto found;</code> Cygnus newlib 1.8.2 stdio slot allocator uses goto found verbatim.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/fvwrite.c"><code>src/lib/libc/stdio/fvwrite.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/fvwrite.c#L42"><code>__sfvwrite</code></a>: <code>goto err;</code> (6 places) Cygnus newlib 1.8.2 stdio vector writer jumps to err verbatim.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/vfprintf.c"><code>src/lib/libc/stdio/vfprintf.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdio/vfprintf.c#L182"><code>_vfprintf_r</code></a>: <code>goto done;</code> (2 places); <code>goto error;</code> (36 places); <code>goto hex;</code>; <code>goto nosign;</code> (3 places); <code>goto number;</code>; <code>goto reswitch;</code> (2 places); <code>goto rflag;</code> (11 places); <code>goto skipsize;</code> Cygnus newlib 1.8.2 formatted printer uses its upstream state-machine gotos verbatim.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/dtoa.c"><code>src/lib/libc/stdlib/dtoa.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/dtoa.c#L180"><code>_dtoa_r</code></a>: <code>goto bump_up;</code> (2 places); <code>goto fast_failed;</code>; <code>goto no_digits;</code> (2 places); <code>goto one_digit;</code> (2 places); <code>goto ret1;</code> (3 places); <code>goto ret;</code> (6 places); <code>goto round_9_up;</code> (2 places); <code>goto roundoff;</code> David M. Gay 1991 dtoa in Cygnus newlib 1.8.2 uses these exit and rounding gotos verbatim.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/mprec.c"><code>src/lib/libc/stdlib/mprec.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/mprec.c#L677"><code>_b2d</code></a>: <code>goto ret_d;</code> David M. Gay 1991 multiprecision helper in Cygnus newlib 1.8.2 uses the k &lt; Ebits guard and goto ret_d verbatim.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libgcc/tinfo2.cc"><code>src/lib/libgcc/tinfo2.cc</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libgcc/tinfo2.cc#L99"><code>__throw_type_match_rtti</code></a>: <code>goto fail;</code> (6 places) GNU GCC 2.9 C++ RTTI runtime uses goto fail across pointer-conversion checks verbatim.</li>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libm/kernels.c"><code>src/lib/libm/kernels.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libm/kernels.c#L108"><code>__kernel_rem_pio2f</code></a>: <code>goto recompute;</code> SunPro FDLIBM 1993 range reduction __kernel_rem_pio2f in Cygnus newlib 1.8.2 uses goto recompute verbatim.</li>
+</ul>
+<p>A construct the routine&#39;s published source writes: the routine derives from that source and keeps its form. (1)</p>
+<ul>
+<li><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/mprec.c"><code>src/lib/libc/stdlib/mprec.c</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/lib/libc/stdlib/mprec.c#L677"><code>_b2d</code></a>: <code>if (k &lt; Ebits)</code> David M. Gay 1991 multiprecision helper in Cygnus newlib 1.8.2 uses the k &lt; Ebits guard and goto ret_d verbatim.</li>
+</ul>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="assembly.html">&larr; C. Assembly</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="glossary.html">E. Glossary and naming rules &rarr;</a>
+</footer>
+</main>
+</body>
+</html>

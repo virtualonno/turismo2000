@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Timing and order | Gran Turismo 2000 Technical Reference</title>
+<meta name="description" content="RaceSimulation separates three clocks: the 60 Hz festival countdown (RaceContext::timeRemaining), the 3,000-unit/s simulation clock (race-&gt;clock...">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://virtualonno.github.io/turismo2000/book/systems--timing-and-order.html">
+<meta property="og:url" content="https://virtualonno.github.io/turismo2000/book/systems--timing-and-order.html">
+<meta property="og:type" content="article">
+<meta property="og:title" content="Timing and order | Gran Turismo 2000 Technical Reference">
+<meta property="og:description" content="RaceSimulation separates three clocks: the 60 Hz festival countdown (RaceContext::timeRemaining), the 3,000-unit/s simulation clock (race-&gt;clock...">
+<meta property="og:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Timing and order | Gran Turismo 2000 Technical Reference">
+<meta name="twitter:description" content="RaceSimulation separates three clocks: the 60 Hz festival countdown (RaceContext::timeRemaining), the 3,000-unit/s simulation clock (race-&gt;clock...">
+<meta name="twitter:image" content="https://virtualonno.github.io/turismo2000/assets/social-preview.png">
+<script type="application/ld+json">{"@context":"https://schema.org","@graph":[{"@type":"TechArticle","headline":"Timing and order","description":"RaceSimulation separates three clocks: the 60 Hz festival countdown (RaceContext::timeRemaining), the 3,000-unit/s simulation clock (race-\u003eclock...","url":"https://virtualonno.github.io/turismo2000/book/systems--timing-and-order.html","isPartOf":{"@type":"WebSite","name":"Gran Turismo 2000","url":"https://virtualonno.github.io/turismo2000/"},"image":"https://virtualonno.github.io/turismo2000/assets/social-preview.png","dateModified":"2027-01-01T20:06:14Z"},{"@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"Gran Turismo 2000","item":"https://virtualonno.github.io/turismo2000/"},{"@type":"ListItem","position":2,"name":"Systems"},{"@type":"ListItem","position":3,"name":"Timing and order","item":"https://virtualonno.github.io/turismo2000/book/systems--timing-and-order.html"}]}]}</script>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main class="page">
+<header class="running-head">
+<a href="../index.html#contents">&larr; Contents</a>
+<span class="running-title">Chapter 18. Timing and order</span>
+</header>
+<header class="chapter-head">
+<p class="chapter-label">Chapter 18</p>
+<h1 id="timing-and-order">Timing and order</h1>
+</header>
+<article class="prose chapter-prose" style="--ch-prefix: &quot;18.&quot;;">
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race_simulation.h#L40"><code>RaceSimulation</code></a> separates three clocks: the 60 Hz festival countdown (<code>RaceContext::timeRemaining</code>), the 3,000-unit/s
+simulation clock (<code>race-&gt;clock</code>, advancing by <code>CLOCK_STEP = 50</code> per step so <code>clock / 3</code> equals elapsed milliseconds),
+and each vehicle&#39;s scaled Q16 integration step (<code>vehicle-&gt;timeStep = (car-&gt;timeScale * FRAME_TIME) &gt;&gt; 12</code>, nominal
+<code>FRAME_TIME = 1092</code>). Default race rules live in <code>g_defaultRaceSettings</code> at <code>0x0028f130</code> (4 bytes into
+<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/default_race_settings.cpp"><code>src/physics/default_race_settings.cpp</code></a>), configuring four timed sectors (<code>RACE_SECTORS = 4</code>), six cars, <code>scaleByNeighbour = 1</code>,
+<code>basePercent = 100</code>, <code>slowdownPercent = 10</code> (<code>10–20 m</code>), and <code>boostPercent = 10</code> (<code>15–30 m</code>).</p>
+<h2 id="per-step-execution-order-stepracesimulation">Per-step execution order (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L114"><code>stepRaceSimulation()</code></a>)</h2>
+<p><a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L114"><code>stepRaceSimulation()</code></a> (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp"><code>src/race/race_step.cpp</code></a>) executes all vehicles in strict stage order rather than stepping one
+car from start to finish:</p>
+<figure class="diagram-figure">
+<div class="diagram-scroll" tabindex="0">
+<svg class="tikz-diagram" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 603.7 596" width="603.7" height="596" role="img" aria-label="Flowchart">
+<defs>
+<marker id="tikz-arr-0" viewBox="0 0 10 9" refX="8.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 0 1 L 9 4.5 L 0 8 L 2.2 4.5 Z" fill="#000000"/></marker>
+<marker id="tikz-arr-s-0" viewBox="0 0 10 9" refX="1.5" refY="4.5" markerWidth="7.5" markerHeight="6.5" orient="auto"><path d="M 10 1 L 1 4.5 L 10 8 L 7.8 4.5 Z" fill="#000000"/></marker>
+</defs>
+<path d="M 301.8 44 L 301.8 76" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 301.8 106 L 301.8 138" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 301.8 168 L 301.8 200" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 301.8 244 L 301.8 276" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 301.8 306 L 301.8 338" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 301.8 368 L 301.8 400" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 301.8 446 C 301.8 468 132.9 468 132.9 490" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 301.8 446 C 301.8 468 431.7 468 431.7 490" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 132.9 520 C 132.9 536 222.9 536 222.9 552" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<path d="M 431.7 520 C 431.7 536 380.7 536 380.7 552" fill="none" stroke="#000000" stroke-width="0.9" marker-end="url(#tikz-arr-0)"/>
+<rect x="152.2" y="14" width="299.3" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="32.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">1. for each car: updateVehicleControlsAndForces()</tspan></text>
+<rect x="126" y="76" width="351.6" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="94.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">2. updateCarCollisions() [wall sweep, car pairs, proximity]</tspan></text>
+<rect x="143.4" y="138" width="316.8" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="156.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">3. for each car: updateVehicleMotionAndOrientation()</tspan></text>
+<rect x="160.3" y="200" width="283.1" height="44" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="218.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">4. updateRaceTrackProgress() [in</tspan><tspan x="301.8" dy="15">race-&gt;order[], processLapAndSplitCrossings()]</tspan></text>
+<rect x="172.7" y="276" width="258.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="294.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">5. advanceRaceClock() [race-&gt;clock += 50]</tspan></text>
+<rect x="104.1" y="338" width="395.4" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="356.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">6. updateRacePositions() [insertion sort via compareCarProgress()]</tspan></text>
+<polygon points="301.8,400 438.5,423 301.8,446 165.2,423" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="426.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">7. settings.scaleByNeighbour?</tspan></text>
+<rect x="14" y="490" width="237.7" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="132.9" y="508.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="132.9">adjustTimeScaleForGap(player, car[i])</tspan></text>
+<rect x="273.7" y="490" width="316" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="431.7" y="508.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="431.7">adjustTimeScaleForGap(next car in race-&gt;order, car)</tspan></text>
+<rect x="178.6" y="552" width="246.5" height="30" fill="#ffffff" stroke="#000000" stroke-width="0.9"/>
+<text x="301.8" y="570.9" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="11.5" fill="#000000"><tspan x="301.8">8. for each car: updateVehicleVibration()</tspan></text>
+<rect x="209.3" y="459.5" width="16.1" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="217.3" y="471.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="217.3">0</tspan></text>
+<rect x="305.5" y="459.5" width="122.6" height="17" rx="1.5" fill="#ffffff" stroke="none"/>
+<text x="366.8" y="471.4" text-anchor="middle" font-family='"CMU Serif", "Computer Modern Serif", "Latin Modern Roman", "Linux Libertine G", "Libertinus Serif", "STIX Two Text", "Times New Roman", Times, serif' font-size="10" font-style="italic" fill="#000000"><tspan x="366.8">1 (default 0x0028f130)</tspan></text>
+</svg>
+</div>
+</figure>
+<p>Because <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L148"><code>updateRaceTrackProgress()</code></a> runs <strong>before</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L155"><code>advanceRaceClock()</code></a>, sector and lap crossing interpolations read
+<code>race-&gt;clock</code> at the start of the 50-unit step.</p>
+<h2 id="sector-splits-start-line-wraps-ranking-and-catch-up-scaling">Sector splits, start-line wraps, ranking, and catch-up scaling</h2>
+<ul>
+<li><strong>Sector boundaries (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L15"><code>getSectorDistance()</code></a>):</strong> returns <code>getCourseLengthFixed(race) * (sector + 1) / 4</code> for sectors <code>0, 1, 2</code> and <code>-1</code> for sector <code>3</code> (which ends at the start line). On a 1,000 m course (Q16 <code>1000 &lt;&lt; 16</code>), sector ends are 250 m, 500 m, 750 m, and <code>-1</code>.</li>
+<li><strong>Wrap detection (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L52"><code>processLapAndSplitCrossings()</code></a>):</strong> a jump of strictly more than half a lap (<code>previous + length/2 &lt; current</code> backwards, or <code>current + length/2 &lt; previous</code> forwards) marks a start-line crossing; a jump of <strong>exactly</strong> half a lap is not a wrap. Backward crossing sets <code>LAP_BEFORE_START</code>; forward crossing clears <code>LAP_BEFORE_START</code>, advances lap <code>0 -&gt; 1</code> without timing on a standing start, or interpolates <code>delta = (length - previous) * 50 / (length - previous + current)</code> and calls the empty <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/lap_time.cpp#L64"><code>handleLapCompletion()</code></a> hook (<a href="findings.html">findings.md</a>).</li>
+<li><strong>Sector insertion quirk:</strong> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L21"><code>recordSectorCrossing()</code></a> shifts <code>sectorTimes[sector]</code> without shifting <code>sectorCars[sector]</code> when inserting an earlier same-lap time (<a href="findings.html">findings.md</a>).</li>
+<li><strong>Ranking (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L60"><code>updateRacePositions()</code></a>):</strong> sorts <code>race-&gt;order[0..vehicleCount-1]</code> by insertion sort using <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L32"><code>compareCarProgress()</code></a> (which compares <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L4"><code>getAdjustedLap()</code></a>, then <code>linePosition</code> if unfinished or <code>lapStartTime</code> if finished). The loop moves an entry only while <code>compareCarProgress() &lt; 0</code>, so exact ties keep their prior order.</li>
+<li><strong>Gap scaling (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L91"><code>adjustTimeScaleForGap()</code></a>):</strong> computes <code>(laps, distance)</code> via <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L13"><code>getCarProgressDifference()</code></a> (which adds course length on both opposite-sign lap/distance branches, see <a href="findings.html">findings.md</a>), calls <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L59"><code>setTrailingTimeScale()</code></a> or <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L76"><code>setLeadingTimeScale()</code></a>, and multiplies by <code>gapScale.base &gt;&gt; 12</code>. <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L122"><code>updateVehicleTimeStep()</code></a> then updates <code>vehicle-&gt;timeStep</code> and <code>car-&gt;inverseTimeStep = (FRAME_RATE &lt;&lt; 24) / scale</code>.</li>
+</ul>
+<h2 id="worked-timing-and-gap-scaling-traces">Worked timing and gap-scaling traces</h2>
+<ol>
+<li><strong>Sector split interpolation:</strong> on a 1,000 m lap, sector 0 ends at 250 m (<code>split = 250 &lt;&lt; 16</code>). For an unfinished
+<p>car on lap 1, sector 0, not before start, moving from 249 m (<code>previous</code>) to 251 m (<code>current</code>) at <code>race-&gt;clock = 3000</code>:</p>
+<ul>
+<li><code>previous &lt; split &amp;&amp; current &gt;= split</code> holds.</li>
+<li><code>delta = (250 - 249) * 50 / (251 - 249) = 25</code> clock units.</li>
+<li>Crossing timestamp is <code>(3000 + 25) / 3 = 1008</code> ms (computed before <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L155"><code>advanceRaceClock()</code></a> adds 50).</li>
+<li>Starting <strong>on</strong> the split (<code>previous = 250</code>, <code>current = 251</code>) fails <code>previous &lt; split</code> and does not trigger the sector crossing.</li>
+</ul>
+</li>
+<li><strong>Default 10% catch-up boost (<a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L5"><code>configureGapTimeScaling()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L59"><code>setTrailingTimeScale()</code></a>):</strong> from <code>g_defaultRaceSettings</code>:
+<ul>
+<li><code>boostStart = 15 &lt;&lt; 16</code> (15 m), <code>boostFull = 3 * (10 &lt;&lt; 16) = 30 &lt;&lt; 16</code> (30 m), <code>boost = (10 &lt;&lt; 12) / 100 = 409</code>, and <code>base = (100 &lt;&lt; 12) / 100 = 4096</code>.</li>
+<li>For a non-pit trailing car (<code>laps = 0</code>) at <code>distance = 15 m</code>: <code>distance &gt; boostStart</code> is false, so <code>scale = 4096</code>.</li>
+<li>At <code>distance = 30 m</code>: <code>distance &gt;= boostFull</code> is true, so <code>scale = 4096 + 409 = 4505</code> before multiplying by <code>base = 4096 &gt;&gt; 12</code> (<code>4505</code> unchanged).</li>
+<li>If <code>car-&gt;lapFlags &amp; LAP_IN_PIT_LANE</code> is set, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L59"><code>setTrailingTimeScale()</code></a> returns <code>4096</code> regardless of distance.</li>
+</ul>
+</li>
+</ol>
+<p class="evidence-block"><span class="evidence-label">Sources:</span> <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp"><code>src/race/race_step.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L9"><code>getCourseLengthFixed()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L15"><code>getSectorDistance()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_step.cpp#L114"><code>stepRaceSimulation()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp"><code>src/race/race_timing.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L21"><code>recordSectorCrossing()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L52"><code>processLapAndSplitCrossings()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L148"><code>updateRaceTrackProgress()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_timing.cpp#L155"><code>advanceRaceClock()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp"><code>src/race/race_order.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L4"><code>getAdjustedLap()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L13"><code>getCarProgressDifference()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L32"><code>compareCarProgress()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_order.cpp#L60"><code>updateRacePositions()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp"><code>src/race/race_gaps.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L5"><code>configureGapTimeScaling()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L59"><code>setTrailingTimeScale()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L76"><code>setLeadingTimeScale()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L91"><code>adjustTimeScaleForGap()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/race_gaps.cpp#L122"><code>updateVehicleTimeStep()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/lap_time.cpp"><code>src/race/lap_time.cpp</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/lap_time.cpp#L59"><code>recordSplitTime()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/lap_time.cpp#L64"><code>handleLapCompletion()</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/race/lap_time.cpp#L6"><code>formatLapTime()</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/race/race_simulation.h"><code>include/race/race_simulation.h</code></a>, <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/include/physics/car_physics.h"><code>include/physics/car_physics.h</code></a>; <a class="src-ref" href="https://github.com/virtualonno/turismo2000/blob/master/src/physics/default_race_settings.cpp"><code>src/physics/default_race_settings.cpp</code></a>.</p>
+</article>
+<footer class="running-foot">
+<a class="foot-prev" href="systems--festival-and-replay.html">&larr; 17. Festival and replay</a>
+<a class="foot-center" href="../index.html#contents">Contents</a>
+<a class="foot-next" href="systems--car-setup.html">19. Car setup &rarr;</a>
+</footer>
+</main>
+</body>
+</html>
