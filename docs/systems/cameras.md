@@ -34,7 +34,7 @@ stateDiagram-v2
   2. `CAMERA_SHOT_MOUNT`: attaches one of `g_mountCameras` (`MOUNT_DRIVER` sets `VIEW_FROM_CAR`, hiding the car model).
   3. `CAMERA_SHOT_PATH`: samples a linear (`CameraPathPoint`, 16 B) or curved (`CameraPathCurve`, 56 B) path and aims at
      `vehicle->position + (0, 0.8, 0)` with linearly interpolated zoom.
-  4. `CAMERA_SHOT_TRACKING`: samples a path and sets zoom dynamically to `clamp(distance / 3.0f, minZoom, maxZoom)`.
+  4. `CAMERA_SHOT_TRACKING`: samples a path and clamps `distance / 3.0f` dynamically to `[minZoom, maxZoom]`.
 - **Curved-path stride defect:** `sampleCurvedPath()` scans segment lengths using `path->points[i].length` (16-byte
   stride) instead of `path->curves[i].start.length` (56-byte stride), reading `curves[0].scale` at `i = 1` and
   potentially indexing `path->curves[i]` out of bounds ([findings.md](../findings.md)).

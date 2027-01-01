@@ -13,7 +13,7 @@ via `SetupHeap` (syscall 61 with `_end` and `_heap_size = 0xffffffff`). After `F
 
 | Tier | Backing source | Manager | Capacity / alignment | Lifetime |
 | --- | --- | --- | --- | --- |
-| Kernel / `newlib` heap | `SetupHeap(_end, 0xffffffff)` | `malloc()` / `free()` via `sbrk()` | Main RAM above `0x006f0e54` | Process lifetime |
+| Kernel / `newlib` heap | EE kernel syscall 61 (`SetupHeap`: `_end`, `0xffffffff`) | `malloc()` / `free()` via `sbrk()` | Main RAM above `0x006f0e54` | Process lifetime |
 | Race object heap (`g_raceHeap`) | `malloc(0x8000)` in `initializeCarData()` | `pdistd::Allocator` (best-fit, `firstFit = 0`) | At most `0x4000` (16 KiB) passed to `addRaceHeapMemory()` | Process lifetime |
 | Menu object heap (`g_menuObjectHeap`) | `malloc(0x100000)` in `runTopMenu()` | `pdistd::Allocator` (best-fit, `firstFit = 0`) | 1 MiB (`0x100000`) | Single menu visit (`runTopMenu()` to `closeTopMenu()`) |
 | Course arena (`g_courseArena`) | `malloc(0x788080)` in `initializeCourseArena()` | `UnitArena<64>` | One `0x788000`-byte 64-byte-aligned unit (+128 B headroom) | Race + replay (`shutdownCourseArena()` after demo, quit, or replay) |

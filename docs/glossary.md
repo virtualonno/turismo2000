@@ -109,7 +109,7 @@ assertions and RTTI: `tmpmpeg.cxx`, `videodec.c`, and `vsprintf.cxx`.
 | Constants and macros | `UPPER_CASE` with subsystem prefix (`PascalCase` permitted for class enums) | `PGL_DIRTY_FRAME`, `LINE_ATTACK`, `tmpMpeg::Stop` |
 | Globals | `g_camelCase` (game), `gPascalCase` (PGL, movie, SDK), `kPascalCase` (library constants) | `g_raceCarSpecs`, `gPglContext`, `kPowersOfTen` |
 | Strings and literals | `k*` for named constant tables; plain float literals emit directly into `.lit4` | `kEngineSoundPaths`, `0.016666666f` |
-| Data-unit containers | Aggregate structs matching contiguous section layout live in owning units; alignment gaps use explicit `aligned(...)` attributes | `g_raceCarSpecs`, `kSmokeTexture` |
+| Data-unit containers | Aggregate structs matching contiguous section layout live in owning units; alignment gaps use explicit alignment attributes | `g_raceCarSpecs`, `kSmokeTexture` |
 
 Preferred canonical vocabulary across descriptive identifiers: `buffer` (except `ViBuf`/`VoBuf`/`ReadBuf`), `position`
 (except `sceCdPosToInt`), `texture` (except `Tex*`/`pglTex*`/`UTexPool`), `prev` for list links vs `previous` for
